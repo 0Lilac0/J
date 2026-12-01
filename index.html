@@ -22,17 +22,18 @@ h1 span{color:var(--acc)}
 #dot{width:10px;height:10px;border-radius:50%;background:#45545c}
 #dot.on{background:var(--acc);box-shadow:0 0 12px var(--acc)}
 #dot.listen{background:var(--warm);box-shadow:0 0 14px var(--warm)}
-main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;padding:0 20px 16px;min-height:0}
-@media (max-width:860px),(orientation:portrait){main{grid-template-columns:1fr;grid-template-rows:minmax(300px,1fr) minmax(0,auto)}aside{max-height:42dvh}}
-.stage{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#000;min-height:300px}
+#dot.think{background:#b98bff;box-shadow:0 0 14px #b98bff}
+main{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;padding:0 20px 16px;min-height:0}
+@media (max-width:900px),(orientation:portrait){main{grid-template-columns:1fr;grid-template-rows:minmax(280px,1fr) minmax(0,auto)}aside{max-height:50dvh}}
+.stage{position:relative;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#000;min-height:280px}
 video{position:absolute;width:1px;height:1px;opacity:0}
 canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 .hud{position:absolute;left:16px;top:14px;right:16px;pointer-events:none}
-#gesture{font:700 clamp(28px,5vw,50px)/1 Rajdhani,sans-serif;text-shadow:0 2px 14px #000}
+#gesture{font:700 clamp(26px,4.5vw,48px)/1 Rajdhani,sans-serif;text-shadow:0 2px 14px #000}
 #conf{font-size:13px;color:var(--dim);text-shadow:0 1px 6px #000}
 #holdbar{height:5px;width:180px;max-width:70%;background:rgba(255,255,255,.12);border-radius:3px;margin-top:8px;overflow:hidden}
 #hold{height:100%;width:0;background:var(--acc)}
-#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) scale(.9);opacity:0;background:rgba(6,18,26,.9);border:1px solid var(--acc);padding:12px 24px;border-radius:999px;font:700 22px Rajdhani,sans-serif;white-space:nowrap;transition:opacity .2s,transform .2s;pointer-events:none;z-index:20}
+#toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) scale(.9);opacity:0;background:rgba(6,18,26,.92);border:1px solid var(--acc);padding:12px 24px;border-radius:999px;font:700 20px Rajdhani,sans-serif;max-width:90vw;text-align:center;transition:opacity .2s,transform .2s;pointer-events:none;z-index:40}
 #toast.show{opacity:1;transform:translateX(-50%) scale(1)}
 #start{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:16px;background:radial-gradient(circle at 50% 38%,#0f2e3d,#02080c 70%);padding:24px}
 #start h2{font:700 30px/1.1 Rajdhani,sans-serif;margin:0}
@@ -40,23 +41,38 @@ canvas#cv{position:absolute;inset:0;width:100%;height:100%}
 .reactor{width:120px;height:120px;margin:0 auto;border-radius:50%;border:3px solid var(--acc);box-shadow:0 0 40px var(--acc),inset 0 0 30px var(--acc);animation:pulse 2.4s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 70px var(--acc),inset 0 0 50px var(--acc)}}
 @media (prefers-reduced-motion:reduce){.reactor{animation:none}}
-button,.btn{font:600 17px Inter,sans-serif;background:var(--acc);color:#04202a;border:0;border-radius:12px;padding:12px 26px;min-height:46px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-button:disabled{opacity:.6}
-.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:14px;padding:8px 14px;min-height:44px}
+button,.btn{font:600 16px Inter,sans-serif;background:var(--acc);color:#04202a;border:0;border-radius:12px;padding:10px 22px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:disabled{opacity:.55}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-size:14px;padding:8px 14px}
 #err{color:#ff9a9a;max-width:440px;font-size:15px;margin:0 auto}
 aside{display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding-bottom:8px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
-.panel h3{font:700 15px Rajdhani,sans-serif;letter-spacing:.05em;margin:0 0 8px;color:var(--dim)}
-.row{display:grid;grid-template-columns:96px minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px;min-height:44px}
+.panel h3,summary{font:700 15px Rajdhani,sans-serif;letter-spacing:.05em;margin:0 0 8px;color:var(--dim)}
+summary{cursor:pointer;margin:0;min-height:28px;display:flex;align-items:center}
+details[open] summary{margin-bottom:8px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:14px;min-height:44px}
+.row.two{grid-template-columns:96px minmax(0,1fr)}
 .row output{text-align:right;color:var(--dim);font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--acc);height:32px}
-select{width:100%;font:15px Inter,sans-serif;background:#081822;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+select,input[type=text],input[type=password]{width:100%;font:16px Inter,sans-serif;background:#081822;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px;-webkit-user-select:text;user-select:text}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center}
 label.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:14px}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
+.note{font-size:13px;color:var(--dim);margin:6px 0 0}
+.bar{height:6px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+/* Sohbet */
+#chat{list-style:none;margin:0 0 10px;padding:0;max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#chat li{padding:8px 12px;border-radius:14px;font-size:15px;line-height:1.4;max-width:92%;-webkit-user-select:text;user-select:text;white-space:pre-wrap}
+#chat .u{align-self:flex-end;background:#12384a}
+#chat .a{align-self:flex-start;background:#0a2a36;border:1px solid var(--line)}
+#chat .a.err{border-color:#ff8a8a;color:#ffc2c2}
+#chat .hint{color:var(--dim);font-size:14px;padding:0}
+#askf{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+#mic{background:transparent;border:1px solid var(--line);color:var(--ink);font-size:20px;padding:0 12px}
+#mic.on{background:var(--warm);color:#2a1800;border-color:var(--warm)}
+#bstat{font-size:13px;color:var(--dim);margin:0 0 8px}
 .cmds{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media (max-width:860px),(orientation:portrait){.cmds{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:520px){.cmds{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cmd{border:1px solid var(--line);border-radius:12px;padding:7px 10px;transition:background .15s,border-color .15s}
 .cmd b{display:block;font-size:14px}
 .cmd small{color:var(--dim);font-size:13px}
@@ -66,7 +82,13 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
 #log li:last-child{border:0}
 #log time{color:var(--dim);font-size:13px;white-space:nowrap}
 #log .empty{color:var(--dim)}
-/* PDF modu: belge büyük, kamera köşede küçük */
+/* Hava faresi */
+#cursor{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid var(--acc);box-shadow:0 0 14px var(--acc);pointer-events:none;z-index:50;transition:width .1s,height .1s,margin .1s,background .1s;will-change:transform}
+#cursor.down{width:22px;height:22px;margin:-11px 0 0 -11px;background:var(--acc)}
+.hov{outline:3px solid var(--acc)!important;outline-offset:2px}
+.ripple{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid var(--acc);pointer-events:none;z-index:49;animation:rip .45s ease-out forwards}
+@keyframes rip{to{transform:scale(4);opacity:0}}
+/* PDF modu */
 #pdfwrap{display:none;position:relative;border:1px solid var(--line);border-radius:18px;background:#1b2a33;min-height:0}
 #pdf{position:absolute;inset:0;overflow:auto;padding:12px;-webkit-overflow-scrolling:touch}
 #pdf canvas{display:block;margin:0 auto 12px;background:#fff;border-radius:4px;box-shadow:0 4px 18px rgba(0,0,0,.4);max-width:none}
@@ -77,8 +99,8 @@ body.pdf .stage{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset
 body.pdf #gesture{font-size:18px}
 body.pdf #conf{display:none}
 body.pdf #holdbar{width:90px}
-body.pdf .pdfonly{display:block}
 .pdfonly{display:none}
+body.pdf .pdfonly{display:block}
 </style>
 </head>
 <body>
@@ -112,51 +134,93 @@ body.pdf .pdfonly{display:block}
 
   <aside>
     <div class="panel">
+      <h3>JARVIS</h3>
+      <p id="bstat">Beyin: —</p>
+      <ul id="chat"><li class="hint">✋ Avucunu göster ya da 🎙️ butonuna dokun ve konuş. Yazarak da sorabilirsin.</li></ul>
+      <form id="askf">
+        <input type="text" id="q" placeholder="Jarvis'e sor…" autocomplete="off" enterkeyhint="send">
+        <button type="button" id="mic" aria-label="Konuş">🎙️</button>
+        <button type="submit" id="send">Sor</button>
+      </form>
+    </div>
+
+    <details class="panel" id="braind">
+      <summary>BEYİN AYARLARI</summary>
+      <div class="row two"><span>Beyin</span>
+        <select id="brain">
+          <option value="local">iPad içinde (ücretsiz, çevrimdışı)</option>
+          <option value="groq">Groq (ücretsiz anahtar, daha akıllı)</option>
+        </select></div>
+      <div id="localbox">
+        <div class="row two"><span>Model</span>
+          <select id="lmodel">
+            <option value="Qwen2.5-1.5B-Instruct">Qwen 2.5 · 1.5B (önerilen, ~1 GB)</option>
+            <option value="gemma-2-2b-it">Gemma 2 · 2B (Türkçesi daha iyi, ~1.5 GB)</option>
+            <option value="Llama-3.2-1B-Instruct">Llama 3.2 · 1B (en hafif, ~0.7 GB)</option>
+            <option value="Qwen2.5-3B-Instruct">Qwen 2.5 · 3B (en akıllı, ~2 GB, ağır)</option>
+          </select></div>
+        <div class="btns"><button type="button" id="lload">Modeli indir ve yükle</button></div>
+        <div class="bar"><i id="lbar"></i></div>
+        <p class="note" id="lprog">İlk seferde model indirilir, sonra cihazda saklanır ve internetsiz çalışır.</p>
+      </div>
+      <div id="groqbox" hidden>
+        <div class="row two"><span>API anahtarı</span><input type="password" id="gkey" placeholder="gsk_…" autocomplete="off"></div>
+        <div class="row two"><span>Model</span><input type="text" id="gmodel" value="openai/gpt-oss-120b" autocomplete="off"></div>
+        <p class="note">Ücretsiz anahtarı console.groq.com adresinden alırsın. Anahtar yalnızca bu cihazda saklanır, GitHub'a gitmez. Groq'a yalnızca yazdığın/söylediğin metin gider; kamera asla gitmez.</p>
+      </div>
+    </details>
+
+    <div class="panel">
       <h3>BELGE</h3>
       <label class="btn" for="pdffile">PDF aç</label>
       <input type="file" id="pdffile" accept="application/pdf" hidden>
-      <p class="pdfonly" style="margin:10px 0 0;font-size:14px;color:var(--dim)">🤏 Çimdikle tut + yukarı/aşağı: kaydır · 👉👈 sayfa · 👍👎 yakınlaştır/uzaklaştır</p>
+      <p class="pdfonly note">🤏 Çimdikle tut + yukarı/aşağı: kaydır · 👉👈 sayfa · 👍👎 yakınlaştır/uzaklaştır</p>
     </div>
-    <div class="panel">
-      <h3>AYARLAR</h3>
+
+    <details class="panel">
+      <summary>AYARLAR</summary>
+      <label class="chk"><input type="checkbox" id="mouse"> Hava faresi (☝️ imleç, 🤏 tıkla)</label>
       <div class="row"><span>Hassasiyet</span><input type="range" id="sens" min="1" max="5" step="1" value="4"><output id="sensv">4</output></div>
-      <div class="row" style="grid-template-columns:96px minmax(0,1fr)"><span>Ses</span><select id="vsel"></select></div>
+      <div class="row two"><span>Ses</span><select id="vsel"></select></div>
       <div class="row"><span>Ses tonu</span><input type="range" id="pitch" min="0.5" max="1.5" step="0.05" value="1"><output id="pitchv">1</output></div>
-      <div class="btns"><button class="ghost" id="vtest">Sesi dene</button>
+      <div class="btns"><button type="button" class="ghost" id="vtest">Sesi dene</button>
         <label class="chk"><input type="checkbox" id="voice" checked> Sesli yanıt</label></div>
-    </div>
-    <div class="panel">
-      <h3>KOMUTLAR</h3>
+    </details>
+
+    <details class="panel">
+      <summary>KOMUTLAR</summary>
       <div class="cmds" id="cmds"></div>
-    </div>
-    <div class="panel">
-      <h3>GEÇMİŞ</h3>
+    </details>
+
+    <details class="panel">
+      <summary>GEÇMİŞ</summary>
       <ul id="log"><li class="empty">Henüz komut yok</li></ul>
-      <div class="btns"><button class="ghost" id="stop" hidden>Kamerayı kapat</button></div>
-    </div>
+      <div class="btns"><button type="button" class="ghost" id="stop" hidden>Kamerayı kapat</button></div>
+    </details>
   </aside>
 </main>
 <div id="toast"></div>
+<div id="cursor" hidden></div>
 
 <script type="module">
 import { GestureRecognizer, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 
 const WASM = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/gesture_recognizer/gesture_recognizer/float16/1/gesture_recognizer.task';
+const WEBLLM = 'https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.84/+esm';
 if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 const CMDS = {
-  Open_Palm:   { icon: '✋', name: 'Açık avuç',   act: 'Dinlemeye başla', say: 'Dinliyorum efendim' },
-  Closed_Fist: { icon: '✊', name: 'Yumruk',      act: 'Durdur',          say: 'Durdurdum' },
+  Open_Palm:   { icon: '✋', name: 'Açık avuç',   act: 'Dinle',           say: '' },
+  Closed_Fist: { icon: '✊', name: 'Yumruk',      act: 'Sus / durdur',    say: '' },
   Thumb_Up:    { icon: '👍', name: 'Başparmak ↑', act: 'Onayla',          say: 'Onaylandı',      pdf: 'Yakınlaştır' },
   Thumb_Down:  { icon: '👎', name: 'Başparmak ↓', act: 'Reddet',          say: 'İptal edildi',   pdf: 'Uzaklaştır' },
-  Victory:     { icon: '✌️', name: 'Zafer',       act: 'Mod değiştir',    say: 'Mod değiştirildi' },
-  Pointing_Up: { icon: '☝️', name: 'İşaret',      act: 'Dikkat',          say: 'Buradayım' },
-  Pinch:       { icon: '🤏', name: 'Çimdik',      act: 'Tıkla',           say: 'Tıklandı',       pdf: 'Tut ve kaydır' },
+  Victory:     { icon: '✌️', name: 'Zafer',       act: 'Hava faresi aç/kapat', say: '' },
+  Pointing_Up: { icon: '☝️', name: 'İşaret',      act: 'Dikkat',          say: 'Buradayım efendim' },
+  Pinch:       { icon: '🤏', name: 'Çimdik',      act: 'Tıkla',           say: '',               pdf: 'Tut ve kaydır' },
   Swipe_L:     { icon: '👈', name: 'Sola kaydır', act: 'Geri',            say: 'Geri',           pdf: 'Önceki sayfa' },
   Swipe_R:     { icon: '👉', name: 'Sağa kaydır', act: 'İleri',           say: 'İleri',          pdf: 'Sonraki sayfa' },
 };
-// Hassasiyet 1 (sakin) … 5 (çok hızlı)
 const SENS = {
   hold:  [500, 360, 260, 180, 120],
   cool:  [900, 700, 520, 380, 260],
@@ -175,15 +239,18 @@ let rec = null, stream = null, running = false, lastVT = -1, lastRes = null;
 let cur = 'None', holdStart = 0, fired = false, cool = 0, hist = [], votes = [], warm = false;
 let lvl = +store.get('sens', 4) - 1;
 let pdfDoc = null, zoom = 1, renderToken = 0, dragY = null, dragV = 0;
+let state = 'off';
 
 $('cmds').innerHTML = Object.entries(CMDS).map(([k, c]) =>
   `<div class="cmd" data-k="${k}"><b>${c.icon} ${c.name}</b><small data-n="${esc(c.act)}" data-p="${esc(c.pdf || c.act)}">${c.act}</small></div>`).join('');
 
-/* ---------- Ayarlar ---------- */
+/* ================= Ayarlar ================= */
 $('sens').value = lvl + 1; $('sensv').textContent = lvl + 1;
 $('sens').addEventListener('input', e => { lvl = +e.target.value - 1; $('sensv').textContent = lvl + 1; store.set('sens', lvl + 1); });
+$('mouse').checked = store.get('mouse', '0') === '1';
+$('mouse').addEventListener('change', e => { store.set('mouse', e.target.checked ? '1' : '0'); if (!e.target.checked) hideCursor(); });
 
-/* ---------- Ses (erkek ses tercihi) ---------- */
+/* ================= Ses ================= */
 const MALE_PREF = [/reed/i, /eddy/i, /rocko/i, /grandpa/i, /(cem|erkek|male|daniel|aaron|arthur|fred|gordon|rishi|alex)/i];
 let vlist = [], voice = null;
 function loadVoices() {
@@ -197,7 +264,7 @@ function loadVoices() {
   if (!pick) for (const r of MALE_PREF) { pick = tr.find(v => r.test(v.name)); if (pick) break; }
   if (!pick) pick = tr[0] || vlist[0];
   voice = pick; $('vsel').value = vlist.indexOf(pick);
-  if (store.get('pitch', null) === null) setPitch(isMale(pick) ? 1 : 0.7);   // erkek ses yoksa tonu kalınlaştır
+  if (store.get('pitch', null) === null) setPitch(isMale(pick) ? 1 : 0.7);
 }
 function setPitch(p) { $('pitch').value = p; $('pitchv').textContent = (+p).toFixed(2); }
 setPitch(+store.get('pitch', 1));
@@ -205,22 +272,29 @@ if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged
 $('vsel').addEventListener('change', e => { voice = vlist[+e.target.value]; store.set('voice', voice?.name || ''); speak('Merhaba, ben Jarvis', true); });
 $('pitch').addEventListener('input', e => { setPitch(e.target.value); store.set('pitch', e.target.value); });
 $('vtest').addEventListener('click', () => speak('Merhaba efendim, ben Jarvis. Tüm sistemler çalışıyor.', true));
-function speak(t, force) {
-  if ((!$('voice').checked && !force) || !('speechSynthesis' in window)) return;
-  speechSynthesis.cancel();
+function utter(t) {
   const u = new SpeechSynthesisUtterance(t);
   u.lang = voice?.lang || 'tr-TR'; if (voice) u.voice = voice;
-  u.pitch = +$('pitch').value; u.rate = 1.05;
-  speechSynthesis.speak(u);
+  u.pitch = +$('pitch').value; u.rate = 1.05; return u;
+}
+function speak(t, force) {   // öncekini keser
+  if ((!$('voice').checked && !force) || !('speechSynthesis' in window) || !t) return;
+  speechSynthesis.cancel(); speechSynthesis.speak(utter(t));
+}
+function speakQ(t) {          // sıraya ekler (akış hâlinde cümle cümle okuma)
+  t = t.replace(/[*_#`>|]/g, '').trim();
+  if (!t || !$('voice').checked || !('speechSynthesis' in window)) return;
+  speechSynthesis.speak(utter(t));
 }
 
-/* ---------- Arayüz yardımcıları ---------- */
+/* ================= Arayüz yardımcıları ================= */
 function setState(s) {
-  $('dot').className = s === 'off' ? '' : s === 'listen' ? 'listen' : 'on';
-  $('stxt').textContent = { off: 'Kapalı', on: 'Hazır', listen: 'Dinliyor…' }[s];
+  state = s;
+  $('dot').className = s === 'off' ? '' : s;
+  $('stxt').textContent = { off: 'Kapalı', on: 'Hazır', listen: 'Dinliyor…', think: 'Düşünüyor…' }[s];
 }
 let toastT;
-function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), 1100); }
+function toast(t, ms = 1200) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); }
 function addLog(text) {
   const log = $('log'); log.querySelector('.empty')?.remove();
   const li = document.createElement('li');
@@ -228,8 +302,160 @@ function addLog(text) {
   li.firstChild.textContent = text; log.prepend(li);
   while (log.children.length > 25) log.lastChild.remove();
 }
+function bubble(cls, text) {
+  const chat = $('chat'); chat.querySelector('.hint')?.remove();
+  const li = document.createElement('li'); li.className = cls; li.textContent = text;
+  chat.append(li); chat.scrollTop = chat.scrollHeight;
+  while (chat.children.length > 30) chat.firstChild.remove();
+  return li;
+}
 
-/* ---------- PDF ---------- */
+/* ================= BEYİN ================= */
+const SYSTEM = () => `Sen J.A.R.V.I.S.'sin: kullanıcının kişisel yapay zekâ asistanısın. Her zaman Türkçe konuş. Cevapların kısa olsun (en fazla 2-3 cümle), çünkü sesli okunacak. Kullanıcıya "efendim" diye hitap et. Markdown, liste, emoji kullanma. Bilmediğin şeyi uydurma; emin değilsen söyle. Şu anki tarih ve saat: ${new Date().toLocaleString('tr-TR', { dateStyle: 'full', timeStyle: 'short' })}.`;
+let history = [], busy = false, abortCtl = null, engine = null, engineId = '', loading = false;
+
+$('brain').value = store.get('brain', 'local');
+$('lmodel').value = store.get('lmodel', 'Qwen2.5-1.5B-Instruct');
+$('gkey').value = store.get('gkey', '');
+$('gmodel').value = store.get('gmodel', 'openai/gpt-oss-120b');
+function syncBrainUI() {
+  const b = $('brain').value;
+  $('localbox').hidden = b !== 'local'; $('groqbox').hidden = b !== 'groq';
+  $('bstat').textContent = b === 'groq'
+    ? ($('gkey').value ? `Beyin: Groq · ${$('gmodel').value}` : 'Beyin: Groq · anahtar girilmedi')
+    : (engine ? `Beyin: iPad içinde · ${engineId}` : 'Beyin: iPad içinde · model yüklenmedi');
+}
+$('brain').addEventListener('change', e => { store.set('brain', e.target.value); syncBrainUI(); });
+$('lmodel').addEventListener('change', e => store.set('lmodel', e.target.value));
+$('gkey').addEventListener('change', e => { store.set('gkey', e.target.value.trim()); syncBrainUI(); });
+$('gmodel').addEventListener('change', e => { store.set('gmodel', e.target.value.trim()); syncBrainUI(); });
+syncBrainUI();
+if (store.get('brain', 'local') === 'local' && store.get('autoload', '0') === '1') setTimeout(loadLocal, 1500);
+
+async function loadLocal() {
+  if (loading) return;
+  if (!navigator.gpu) { $('lprog').textContent = 'Bu tarayıcıda WebGPU yok. iPadOS\'u güncelle ya da Groq beynini kullan.'; return; }
+  loading = true; $('lload').disabled = true;
+  try {
+    const webllm = await import(WEBLLM);
+    const adapter = await navigator.gpu.requestAdapter();
+    const f16 = adapter?.features?.has('shader-f16');
+    const want = $('lmodel').value + (f16 ? '-q4f16_1-MLC' : '-q4f32_1-MLC');
+    const ids = webllm.prebuiltAppConfig.model_list.map(m => m.model_id);
+    const id = ids.includes(want) ? want : (ids.find(i => i.startsWith($('lmodel').value)) || ids.find(i => /Qwen2\.5-1\.5B/.test(i)));
+    if (!id) throw new Error('Model listede bulunamadı');
+    if (engine) { try { await engine.unload(); } catch {} engine = null; }
+    $('lprog').textContent = 'Hazırlanıyor…';
+    engine = await webllm.CreateMLCEngine(id, {
+      initProgressCallback: r => { $('lprog').textContent = r.text; $('lbar').style.width = Math.round((r.progress || 0) * 100) + '%'; },
+    });
+    engineId = id; store.set('autoload', '1');
+    $('lprog').textContent = 'Hazır. Model bu cihazda saklandı.'; $('lbar').style.width = '100%';
+    toast('🧠 Beyin hazır'); speak('Beyin çevrimiçi efendim');
+  } catch (e) {
+    console.error(e); engine = null;
+    $('lprog').textContent = 'Yüklenemedi: ' + (e.message || e) + '. Daha küçük bir model dene ya da diğer sekmeleri kapat.';
+  } finally { loading = false; $('lload').disabled = false; syncBrainUI(); }
+}
+$('lload').addEventListener('click', loadLocal);
+
+async function* streamGroq(messages, signal) {
+  const key = $('gkey').value.trim(); if (!key) throw new Error('Groq anahtarı girilmedi (Beyin ayarları).');
+  const model = $('gmodel').value.trim() || 'openai/gpt-oss-120b';
+  const body = { model, messages, stream: true, temperature: 0.6, max_completion_tokens: 600 };
+  if (/gpt-oss/.test(model)) body.reasoning_effort = 'low';
+  const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    method: 'POST', signal, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key }, body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const msg = res.status === 401 ? 'Anahtar geçersiz.' : res.status === 429 ? 'Ücretsiz limit doldu, biraz bekle.' : `Groq hatası (${res.status}).`;
+    throw new Error(msg);
+  }
+  const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+  while (true) {
+    const { value, done } = await reader.read(); if (done) break;
+    buf += dec.decode(value, { stream: true });
+    const lines = buf.split('\n'); buf = lines.pop();
+    for (const ln of lines) {
+      const s = ln.trim(); if (!s.startsWith('data:')) continue;
+      const data = s.slice(5).trim(); if (data === '[DONE]') return;
+      try { const d = JSON.parse(data).choices?.[0]?.delta?.content; if (d) yield d; } catch {}
+    }
+  }
+}
+async function* streamLocal(messages) {
+  if (!engine) throw new Error(loading ? 'Model hâlâ yükleniyor, birazdan tekrar dene.' : 'Önce Beyin ayarlarından modeli indir.');
+  const chunks = await engine.chat.completions.create({ messages, stream: true, temperature: 0.6, max_tokens: 220 });
+  for await (const ch of chunks) { const d = ch.choices?.[0]?.delta?.content; if (d) yield d; }
+}
+
+async function ask(text) {
+  text = text.trim(); if (!text) return;
+  stopAll(false);
+  bubble('u', text); $('q').value = '';
+  history.push({ role: 'user', content: text }); history = history.slice(-10);
+  const out = bubble('a', '…'); busy = true; setState('think');
+  abortCtl = new AbortController();
+  let full = '', pending = '', first = true;
+  try {
+    const messages = [{ role: 'system', content: SYSTEM() }, ...history];
+    const gen = $('brain').value === 'groq' ? streamGroq(messages, abortCtl.signal) : streamLocal(messages);
+    for await (const d of gen) {
+      if (!busy) break;
+      full += d; pending += d; out.textContent = full; $('chat').scrollTop = $('chat').scrollHeight;
+      let m;
+      while ((m = pending.match(/^([\s\S]*?[.!?…:])(\s+)/))) {
+        if (first) { window.speechSynthesis?.cancel(); first = false; }
+        speakQ(m[1]); pending = pending.slice(m[0].length);
+      }
+    }
+    if (first) window.speechSynthesis?.cancel();
+    speakQ(pending);
+    if (!full) out.textContent = '(cevap gelmedi)';
+    history.push({ role: 'assistant', content: full }); history = history.slice(-10);
+  } catch (e) {
+    if (e.name !== 'AbortError') { out.textContent = '⚠️ ' + e.message; out.classList.add('err'); speak(e.message); history.pop(); }
+  } finally { busy = false; abortCtl = null; if (state === 'think') setState(running ? 'on' : 'off'); }
+}
+$('askf').addEventListener('submit', e => { e.preventDefault(); ask($('q').value); });
+
+function stopAll(say = true) {
+  if (recog) { try { recog.abort(); } catch {} recog = null; $('mic').classList.remove('on'); }
+  if (busy) { busy = false; abortCtl?.abort(); try { engine?.interruptGenerate(); } catch {} }
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  if (say) setState(running ? 'on' : 'off');
+}
+
+/* ================= Dinleme (konuşmayı yazıya çevirme) ================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null;
+function listen() {
+  if (!SR) { toast('Bu tarayıcı ses tanımayı desteklemiyor, yazarak sor.', 2200); return; }
+  stopAll(false);
+  const r = new SR(); recog = r;
+  r.lang = 'tr-TR'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
+  let finalText = '';
+  r.onresult = e => {
+    let interim = ''; finalText = '';
+    for (const res of e.results) (res.isFinal ? (finalText += res[0].transcript) : (interim += res[0].transcript));
+    $('q').value = finalText || interim;
+  };
+  r.onerror = e => {
+    const m = e.error === 'not-allowed' ? 'Mikrofon izni yok. 🎙️ butonuna dokunup izin ver.' : e.error === 'no-speech' ? 'Seni duyamadım efendim.' : 'Dinleme hatası: ' + e.error;
+    if (e.error !== 'aborted') toast(m, 2200);
+  };
+  r.onend = () => {
+    if (recog !== r) return;
+    recog = null; $('mic').classList.remove('on');
+    const t = finalText || $('q').value;
+    if (t.trim()) ask(t); else setState(running ? 'on' : 'off');
+  };
+  try { r.start(); $('mic').classList.add('on'); setState('listen'); toast('🎙️ Dinliyorum…'); }
+  catch (e) { recog = null; toast('Dinleme başlatılamadı, 🎙️ butonuna dokun.', 2200); }
+}
+$('mic').addEventListener('click', () => recog ? stopAll() : listen());
+
+/* ================= PDF ================= */
 $('pdffile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   if (!window.pdfjsLib) { toast('PDF okuyucu yüklenemedi'); return; }
@@ -238,8 +464,7 @@ $('pdffile').addEventListener('change', async e => {
     zoom = 1; document.body.classList.add('pdf'); setCmdLabels(); renderPdf(); addLog('📄 ' + f.name);
   } catch (err) { console.error(err); toast('PDF açılamadı'); }
 });
-$('pdfclose').addEventListener('click', closePdf);
-function closePdf() { pdfDoc = null; renderToken++; $('pdf').innerHTML = ''; document.body.classList.remove('pdf'); setCmdLabels(); }
+$('pdfclose').addEventListener('click', () => { pdfDoc = null; renderToken++; $('pdf').innerHTML = ''; document.body.classList.remove('pdf'); setCmdLabels(); });
 function setCmdLabels() { document.querySelectorAll('.cmd small').forEach(s => s.textContent = pdfDoc ? s.dataset.p : s.dataset.n); }
 async function renderPdf() {
   const token = ++renderToken, box = $('pdf');
@@ -258,16 +483,61 @@ async function renderPdf() {
     updatePdfInfo();
   }
 }
-function curPage() {
-  const box = $('pdf'), pages = [...box.children]; const mid = box.scrollTop + box.clientHeight / 3;
-  let i = 0; pages.forEach((p, k) => { if (p.offsetTop <= mid) i = k; }); return i;
-}
+function curPage() { const box = $('pdf'), mid = box.scrollTop + box.clientHeight / 3; let i = 0; [...box.children].forEach((p, k) => { if (p.offsetTop <= mid) i = k; }); return i; }
 function updatePdfInfo() { if (pdfDoc) $('pdfinfo').textContent = `Sayfa ${curPage() + 1} / ${pdfDoc.numPages} · %${Math.round(zoom * 100)}`; }
 $('pdf').addEventListener('scroll', updatePdfInfo, { passive: true });
 function goPage(d) { const pages = $('pdf').children, n = Math.max(0, Math.min(pages.length - 1, curPage() + d)); pages[n]?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function setZoom(z) { zoom = Math.max(0.6, Math.min(2.5, z)); renderPdf(); }
 
-/* ---------- Komut çalıştırma ---------- */
+/* ================= HAVA FARESİ ================= */
+const cursorEl = $('cursor');
+let cx = innerWidth / 2, cy = innerHeight / 2, cHist = [], hoverEl = null, wasPinch = false, pinchTarget = null, dragRange = null;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+function hideCursor() { cursorEl.hidden = true; hoverEl?.classList.remove('hov'); hoverEl = null; }
+const CLICKABLE = 'button,label,summary,a,input,select,.cmd';
+function targetAt(x, y) {
+  const el = document.elementFromPoint(x, y);
+  if (!el || el === cursorEl) return null;
+  if (el.closest('#pdf')) return $('pdf');
+  return el.closest(CLICKABLE);
+}
+function airClick(el, x, y) {
+  const rp = document.createElement('div'); rp.className = 'ripple'; rp.style.left = x + 'px'; rp.style.top = y + 'px';
+  document.body.append(rp); setTimeout(() => rp.remove(), 500);
+  if (!el) return;
+  if (el.matches('input[type=range]')) { dragRange = el; setRange(el, x); return; }
+  if (el.matches('input[type=text],input[type=password]')) { el.focus(); return; }
+  if (el.matches('select')) { el.selectedIndex = (el.selectedIndex + 1) % el.options.length; el.dispatchEvent(new Event('change', { bubbles: true })); return; }
+  if (el.matches('label[for=pdffile]')) { toast('Dosya seçmek için ekrana dokunman gerekiyor.', 2000); return; }
+  el.click();
+}
+function setRange(el, x) {
+  const r = el.getBoundingClientRect(), f = clamp((x - r.left) / r.width, 0, 1);
+  el.value = +el.min + f * (+el.max - +el.min); el.dispatchEvent(new Event('input', { bubbles: true }));
+}
+function airMouse(lm, rawPinch, now) {
+  const tx = clamp(((1 - lm[8].x) - 0.12) / 0.76, 0, 1) * innerWidth;
+  const ty = clamp((lm[8].y - 0.1) / 0.65, 0, 1) * innerHeight;
+  if (!rawPinch) {   // çimdik sırasında imleci dondur (parmak ucu kayar)
+    const sp = Math.hypot(tx - cx, ty - cy), a = clamp(sp / 140, 0.2, 0.75);
+    cx += (tx - cx) * a; cy += (ty - cy) * a;
+  }
+  cHist.push({ t: now, x: cx, y: cy }); cHist = cHist.filter(h => now - h.t < 300);
+  cursorEl.hidden = false; cursorEl.style.transform = `translate(${cx}px,${cy}px)`;
+  cursorEl.classList.toggle('down', rawPinch);
+  const t = targetAt(cx, cy);
+  if (t !== hoverEl) { hoverEl?.classList.remove('hov'); hoverEl = t; if (t && t.id !== 'pdf') t.classList.add('hov'); }
+  if (rawPinch && !wasPinch) {   // çimdik başladı → ~120 ms önceki konumda tıkla
+    const p = cHist.find(h => now - h.t < 140) || { x: cx, y: cy };
+    pinchTarget = targetAt(p.x, p.y);
+    if (pinchTarget?.id !== 'pdf') airClick(pinchTarget, p.x, p.y);
+  }
+  if (rawPinch && dragRange) setRange(dragRange, tx);
+  if (!rawPinch) { pinchTarget = null; dragRange = null; }
+  wasPinch = rawPinch;
+}
+
+/* ================= Komutlar ================= */
 function fire(k, now) {
   const c = CMDS[k]; if (!c) return;
   cool = now + SENS.cool[lvl];
@@ -282,22 +552,26 @@ function fire(k, now) {
     if (k === 'Thumb_Down') setZoom(zoom - 0.25);
     return;
   }
+  if (k === 'Open_Palm') { listen(); return; }
+  if (k === 'Closed_Fist') { stopAll(); return; }
+  if (k === 'Victory') {
+    $('mouse').checked = !$('mouse').checked; store.set('mouse', $('mouse').checked ? '1' : '0');
+    if (!$('mouse').checked) hideCursor();
+    speak($('mouse').checked ? 'Hava faresi açık' : 'Hava faresi kapalı'); return;
+  }
   speak(c.say);
-  if (k === 'Open_Palm') setState('listen');
-  if (k === 'Closed_Fist' || k === 'Thumb_Down') setState('on');
-  if (k === 'Victory') { warm = !warm; document.documentElement.style.setProperty('--acc', warm ? '#ffb547' : '#3ee6ff'); }
 }
 
-/* ---------- Hareket tanıma ---------- */
+/* ================= Hareket tanıma ================= */
 function classify(res) {
-  if (!res || !res.landmarks.length) return { g: 'None', s: 0 };
+  if (!res || !res.landmarks.length) return { g: 'None', s: 0, pinch: false };
   const lm = res.landmarks[0], top = res.gestures[0]?.[0];
   let g = top?.categoryName || 'None', s = top?.score || 0;
   const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), size = d(lm[0], lm[9]) || 1;
-  const pinch = d(lm[4], lm[8]) / size;
-  if (pinch < 0.3 && g !== 'Closed_Fist') { g = 'Pinch'; s = 1; }
+  const pinch = d(lm[4], lm[8]) / size < 0.3 && g !== 'Closed_Fist';
+  if (pinch) { g = 'Pinch'; s = 1; }
   if (s < SENS.thr[lvl]) g = 'None';
-  return { g, s, lm };
+  return { g, s, lm, pinch };
 }
 
 function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
@@ -327,24 +601,27 @@ function loop() {
     lastVT = video.currentTime;
     try { lastRes = rec.recognizeForVideo(video, now); } catch (e) { console.warn(e); }
   }
-  const { g: raw, s, lm } = classify(lastRes);
+  const { g: raw, s, lm, pinch } = classify(lastRes);
   draw(lm);
-
-  // Titremeyi önlemek için son 3 karede çoğunluk oylaması (hızlı geçişlere hâlâ ~2 karede uyar)
   votes.push(raw); if (votes.length > 3) votes.shift();
   const g = votes.filter(v => v === raw).length >= 2 ? raw : cur;
+  const mouseOn = $('mouse').checked;
 
-  const dragging = !!pdfDoc && g === 'Pinch' && lm;
-  // PDF'de çimdikle tutup sürükleme
+  if (mouseOn && lm) airMouse(lm, pinch, now);
+  else if (mouseOn && !lm) { hideCursor(); wasPinch = false; }
+
+  // PDF: çimdikle tutup sürükle (hava faresinde yalnızca PDF üzerinde başlarsa)
+  const dragging = !!pdfDoc && g === 'Pinch' && lm && (!mouseOn || pinchTarget?.id === 'pdf');
   if (dragging) {
     const y = (lm[4].y + lm[8].y) / 2;
     if (dragY !== null) { const dv = (dragY - y) * $('pdf').clientHeight * 2.6; dragV = dragV * 0.4 + dv * 0.6; $('pdf').scrollTop += dragV; }
     dragY = y;
   } else { dragY = null; dragV = 0; }
 
-  // Kaydırma: bilek son 280 ms'de yatayda hızlı gittiyse
+  // Kaydırma hareketi (hava faresi açıkken yalnızca açık avuçla)
   let moving = false;
-  if (lm && !dragging) {
+  const swipeOK = lm && !dragging && (!mouseOn || g === 'Open_Palm');
+  if (swipeOK) {
     hist.push({ t: now, x: 1 - lm[0].x, y: lm[0].y });
     hist = hist.filter(h => now - h.t < 280);
     const a = hist[0], b = hist[hist.length - 1];
@@ -355,14 +632,15 @@ function loop() {
     }
   } else hist = [];
 
-  // Sabit hareketler: hassasiyete göre kısa süre tutulunca tetiklenir
+  // Sabit hareketler
   if (g !== cur) { fired = false; cur = g; holdStart = now; }
   else if (moving) holdStart = now;
   const c = CMDS[g], HOLD = SENS.hold[lvl];
+  const suppressed = (mouseOn && (g === 'Pointing_Up' || g === 'Pinch')) || (!mouseOn && g === 'Pinch' && !pdfDoc) || dragging;
   const label = c ? (pdfDoc && c.pdf ? c.pdf : c.act) : '';
   $('gesture').textContent = c ? `${c.icon} ${c.name}` : (lm ? 'El görüldü' : '—');
-  $('conf').textContent = c ? `${label} · %${Math.round(s * 100)}` : (lm ? 'Bir hareket yap' : 'El bekleniyor');
-  const ready = g !== 'None' && !fired && now > cool && !dragging;
+  $('conf').textContent = mouseOn && lm && (g === 'Pointing_Up' || g === 'Pinch' || g === 'None') ? 'Hava faresi' : c ? `${label} · %${Math.round(s * 100)}` : (lm ? 'Bir hareket yap' : 'El bekleniyor');
+  const ready = g !== 'None' && !fired && now > cool && !suppressed;
   $('hold').style.width = (ready ? Math.min(1, (now - holdStart) / HOLD) * 100 : (dragging ? 100 : 0)) + '%';
   if (ready && now - holdStart > HOLD) { fire(g, now); fired = true; }
 
@@ -401,7 +679,7 @@ $('go').addEventListener('click', async () => {
 
 $('stop').addEventListener('click', () => {
   running = false; stream?.getTracks().forEach(t => t.stop()); stream = null;
-  ctx.clearRect(0, 0, cv.width, cv.height); setState('off');
+  ctx.clearRect(0, 0, cv.width, cv.height); setState('off'); hideCursor();
   $('start').hidden = false; $('stop').hidden = true;
 });
 </script>
