@@ -94,13 +94,20 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
 #pdf canvas{display:block;margin:0 auto 12px;background:#fff;border-radius:4px;box-shadow:0 4px 18px rgba(0,0,0,.4);max-width:none}
 #pdfbar{position:absolute;left:12px;top:12px;z-index:2;display:flex;gap:8px;align-items:center;background:rgba(6,18,26,.88);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-size:14px}
 #pdfbar button{min-height:36px;padding:4px 12px;font-size:14px}
-body.pdf #pdfwrap{display:block}
-body.pdf .stage{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:min(30vw,240px);aspect-ratio:4/3;min-height:0;z-index:10;box-shadow:0 8px 30px rgba(0,0,0,.6)}
-body.pdf #gesture{font-size:18px}
-body.pdf #conf{display:none}
-body.pdf #holdbar{width:90px}
+body.pdf #pdfwrap,body.holo #holowrap{display:block}
+body.pdf .stage,body.holo .stage{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:min(30vw,240px);aspect-ratio:4/3;min-height:0;z-index:10;box-shadow:0 8px 30px rgba(0,0,0,.6)}
+body.pdf #gesture,body.holo #gesture{font-size:18px}
+body.pdf #conf,body.holo #conf{display:none}
+body.pdf #holdbar,body.holo #holdbar{width:90px}
 .pdfonly{display:none}
 body.pdf .pdfonly{display:block}
+/* Hologram */
+#holowrap{display:none;position:relative;border:1px solid var(--line);border-radius:18px;background:radial-gradient(ellipse at 50% 62%,#0c3040,#02080c 72%);min-height:0;overflow:hidden}
+#holo{position:absolute;inset:0}
+#holo canvas{display:block;width:100%;height:100%}
+#holowrap::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(62,230,255,.05) 0 1px,transparent 1px 3px);pointer-events:none}
+#holobar{position:absolute;left:12px;top:12px;z-index:2;display:flex;gap:8px;align-items:center;background:rgba(6,18,26,.88);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-size:14px}
+#holobar button{min-height:36px;padding:4px 12px;font-size:14px}
 </style>
 </head>
 <body>
@@ -130,6 +137,11 @@ body.pdf .pdfonly{display:block}
   <section id="pdfwrap">
     <div id="pdfbar"><span id="pdfinfo">—</span><button class="ghost" id="pdfclose">Kapat</button></div>
     <div id="pdf"></div>
+  </section>
+
+  <section id="holowrap">
+    <div id="holobar"><span id="holoinfo">—</span><button class="ghost" id="holoprev">◀</button><button class="ghost" id="holonext2">▶</button><button class="ghost" id="holoclose">Kapat</button></div>
+    <div id="holo"></div>
   </section>
 
   <aside>
@@ -171,10 +183,16 @@ body.pdf .pdfonly{display:block}
     </details>
 
     <div class="panel">
+      <h3>HOLOGRAM</h3>
+      <div class="btns"><button type="button" id="holobtn">Hologramı aç</button></div>
+      <p class="note">🤏 Tek elle tut ve çevir · 🙌 iki elle çimdik: büyüt ve döndür · 👉👈 model değiştir · 👍👎 büyüt/küçült. "Hologramı aç" diye de söyleyebilirsin.</p>
+    </div>
+
+    <div class="panel">
       <h3>BELGE</h3>
       <label class="btn" for="pdffile">PDF aç</label>
       <input type="file" id="pdffile" accept="application/pdf" hidden>
-      <p class="pdfonly note">🤏 Çimdikle tut + yukarı/aşağı: kaydır · 👉👈 sayfa · 👍👎 yakınlaştır/uzaklaştır</p>
+      <p class="pdfonly note">🤏 Çimdikle tut + yukarı/aşağı: kaydır · 👉👈 sayfa · 👍👎 yakınlaştır/uzaklaştır · 🙌 iki elle çimdik: serbest yakınlaştır</p>
     </div>
 
     <details class="panel">
@@ -213,13 +231,14 @@ if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.clo
 const CMDS = {
   Open_Palm:   { icon: '✋', name: 'Açık avuç',   act: 'Dinle',           say: '' },
   Closed_Fist: { icon: '✊', name: 'Yumruk',      act: 'Sus / durdur',    say: '' },
-  Thumb_Up:    { icon: '👍', name: 'Başparmak ↑', act: 'Onayla',          say: 'Onaylandı',      pdf: 'Yakınlaştır' },
-  Thumb_Down:  { icon: '👎', name: 'Başparmak ↓', act: 'Reddet',          say: 'İptal edildi',   pdf: 'Uzaklaştır' },
+  Thumb_Up:    { icon: '👍', name: 'Başparmak ↑', act: 'Onayla',          say: 'Onaylandı',      pdf: 'Yakınlaştır', holo: 'Büyüt' },
+  Thumb_Down:  { icon: '👎', name: 'Başparmak ↓', act: 'Reddet',          say: 'İptal edildi',   pdf: 'Uzaklaştır', holo: 'Küçült' },
   Victory:     { icon: '✌️', name: 'Zafer',       act: 'Hava faresi aç/kapat', say: '' },
   Pointing_Up: { icon: '☝️', name: 'İşaret',      act: 'Dikkat',          say: 'Buradayım efendim' },
-  Pinch:       { icon: '🤏', name: 'Çimdik',      act: 'Tıkla',           say: '',               pdf: 'Tut ve kaydır' },
-  Swipe_L:     { icon: '👈', name: 'Sola kaydır', act: 'Geri',            say: 'Geri',           pdf: 'Önceki sayfa' },
-  Swipe_R:     { icon: '👉', name: 'Sağa kaydır', act: 'İleri',           say: 'İleri',          pdf: 'Sonraki sayfa' },
+  Pinch:       { icon: '🤏', name: 'Çimdik',      act: 'Tıkla',           say: '',               pdf: 'Tut ve kaydır', holo: 'Tut ve çevir' },
+  Two:         { icon: '🙌', name: 'İki el çimdik', act: '—',             say: '',               pdf: 'Yakınlaştır',   holo: 'Büyüt / döndür' },
+  Swipe_L:     { icon: '👈', name: 'Sola kaydır', act: 'Geri',            say: 'Geri',           pdf: 'Önceki sayfa', holo: 'Önceki model' },
+  Swipe_R:     { icon: '👉', name: 'Sağa kaydır', act: 'İleri',           say: 'İleri',          pdf: 'Sonraki sayfa', holo: 'Sonraki model' },
 };
 const SENS = {
   hold:  [500, 360, 260, 180, 120],
@@ -242,7 +261,7 @@ let pdfDoc = null, zoom = 1, renderToken = 0, dragY = null, dragV = 0;
 let state = 'off';
 
 $('cmds').innerHTML = Object.entries(CMDS).map(([k, c]) =>
-  `<div class="cmd" data-k="${k}"><b>${c.icon} ${c.name}</b><small data-n="${esc(c.act)}" data-p="${esc(c.pdf || c.act)}">${c.act}</small></div>`).join('');
+  `<div class="cmd" data-k="${k}"><b>${c.icon} ${c.name}</b><small data-n="${esc(c.act)}" data-p="${esc(c.pdf || c.act)}" data-h="${esc(c.holo || c.act)}">${c.act}</small></div>`).join('');
 
 /* ================= Ayarlar ================= */
 $('sens').value = lvl + 1; $('sensv').textContent = lvl + 1;
@@ -389,9 +408,26 @@ async function* streamLocal(messages) {
   for await (const ch of chunks) { const d = ch.choices?.[0]?.delta?.content; if (d) yield d; }
 }
 
+function intent(t) {
+  const s = t.toLocaleLowerCase('tr');
+  if (/hologram/.test(s)) {
+    if (/kapat|gizle/.test(s)) { closeHolo(); return 'Hologram kapatıldı efendim.'; }
+    const m = MODELS.findIndex(x => s.includes(x.key)); openHolo(m >= 0 ? m : undefined); return 'Hologram açılıyor efendim.';
+  }
+  if (holoOn) { const m = MODELS.findIndex(x => s.includes(x.key)); if (m >= 0 && /göster|aç|geç/.test(s)) { setModel(m); return MODELS[m].name + ' modeli efendim.'; } }
+  if (/fare/.test(s) && /aç|kapat/.test(s)) {
+    const on = !/kapat/.test(s); $('mouse').checked = on; store.set('mouse', on ? '1' : '0'); if (!on) hideCursor();
+    return on ? 'Hava faresi açık efendim.' : 'Hava faresi kapalı efendim.';
+  }
+  if (/pdf|belge/.test(s) && /kapat/.test(s) && pdfDoc) { closePdf(); return 'Belge kapatıldı efendim.'; }
+  return null;
+}
+
 async function ask(text) {
   text = text.trim(); if (!text) return;
   stopAll(false);
+  const quick = intent(text);
+  if (quick) { bubble('u', text); $('q').value = ''; bubble('a', quick); speak(quick); setState(running ? 'on' : 'off'); return; }
   bubble('u', text); $('q').value = '';
   history.push({ role: 'user', content: text }); history = history.slice(-10);
   const out = bubble('a', '…'); busy = true; setState('think');
@@ -461,11 +497,14 @@ $('pdffile').addEventListener('change', async e => {
   if (!window.pdfjsLib) { toast('PDF okuyucu yüklenemedi'); return; }
   try {
     pdfDoc = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+    if (holoOn) closeHolo();
     zoom = 1; document.body.classList.add('pdf'); setCmdLabels(); renderPdf(); addLog('📄 ' + f.name);
   } catch (err) { console.error(err); toast('PDF açılamadı'); }
 });
-$('pdfclose').addEventListener('click', () => { pdfDoc = null; renderToken++; $('pdf').innerHTML = ''; document.body.classList.remove('pdf'); setCmdLabels(); });
-function setCmdLabels() { document.querySelectorAll('.cmd small').forEach(s => s.textContent = pdfDoc ? s.dataset.p : s.dataset.n); }
+function closePdf() { pdfDoc = null; renderToken++; $('pdf').innerHTML = ''; $('pdf').style.transform = ''; document.body.classList.remove('pdf'); setCmdLabels(); }
+$('pdfclose').addEventListener('click', closePdf);
+function setCmdLabels() { document.querySelectorAll('.cmd small').forEach(s => s.textContent = holoOn ? s.dataset.h : pdfDoc ? s.dataset.p : s.dataset.n); }
+const labelOf = c => holoOn && c.holo ? c.holo : pdfDoc && c.pdf ? c.pdf : c.act;
 async function renderPdf() {
   const token = ++renderToken, box = $('pdf');
   const keep = box.scrollHeight ? box.scrollTop / box.scrollHeight : 0;
@@ -499,6 +538,7 @@ function targetAt(x, y) {
   const el = document.elementFromPoint(x, y);
   if (!el || el === cursorEl) return null;
   if (el.closest('#pdf')) return $('pdf');
+  if (el.closest('#holo')) return $('holo');
   return el.closest(CLICKABLE);
 }
 function airClick(el, x, y) {
@@ -526,16 +566,138 @@ function airMouse(lm, rawPinch, now) {
   cursorEl.hidden = false; cursorEl.style.transform = `translate(${cx}px,${cy}px)`;
   cursorEl.classList.toggle('down', rawPinch);
   const t = targetAt(cx, cy);
-  if (t !== hoverEl) { hoverEl?.classList.remove('hov'); hoverEl = t; if (t && t.id !== 'pdf') t.classList.add('hov'); }
+  if (t !== hoverEl) { hoverEl?.classList.remove('hov'); hoverEl = t; if (t && t.id !== 'pdf' && t.id !== 'holo') t.classList.add('hov'); }
   if (rawPinch && !wasPinch) {   // çimdik başladı → ~120 ms önceki konumda tıkla
     const p = cHist.find(h => now - h.t < 140) || { x: cx, y: cy };
     pinchTarget = targetAt(p.x, p.y);
-    if (pinchTarget?.id !== 'pdf') airClick(pinchTarget, p.x, p.y);
+    if (pinchTarget?.id !== 'pdf' && pinchTarget?.id !== 'holo') airClick(pinchTarget, p.x, p.y);
   }
   if (rawPinch && dragRange) setRange(dragRange, tx);
   if (!rawPinch) { pinchTarget = null; dragRange = null; }
   wasPinch = rawPinch;
 }
+
+/* ================= İKİ EL ================= */
+let twoStart = null, pendingZoom = null, grabP = null;
+function twoHands(hands) {
+  const [a, b] = hands[0].mid.x < hands[1].mid.x ? [hands[0].mid, hands[1].mid] : [hands[1].mid, hands[0].mid];
+  const d = Math.hypot(b.x - a.x, b.y - a.y) || 0.001, ang = Math.atan2(b.y - a.y, b.x - a.x);
+  if (!twoStart) twoStart = { d, ang, scale: holo?.tscale ?? 1, rz: holo?.tz ?? 0, zoom };
+  const ratio = d / twoStart.d;
+  if (holoOn) { holo.tscale = clamp(twoStart.scale * ratio, 0.3, 3); holo.tz = twoStart.rz - (ang - twoStart.ang); holo.grab = true; holo.vx = holo.vy = 0; }
+  else if (pdfDoc) {
+    pendingZoom = clamp(twoStart.zoom * ratio, 0.6, 2.5);
+    const box = $('pdf'); box.style.transformOrigin = 'center top'; box.style.transform = `scale(${pendingZoom / zoom})`;
+    $('pdfinfo').textContent = `Yakınlaştırma %${Math.round(pendingZoom * 100)}`;
+  }
+}
+function endTwo() {
+  if (!twoStart) return; twoStart = null;
+  if (holo) holo.grab = false;
+  if (pdfDoc && pendingZoom) { $('pdf').style.transform = ''; setZoom(pendingZoom); }
+  pendingZoom = null;
+}
+
+/* ================= HOLOGRAM (Three.js) ================= */
+const THREE_URL = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+let THREE = null, holo = null, holoOn = false;
+const C1 = 0x3ee6ff, C2 = 0xffb547;
+const lineMat = (c, o) => new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false });
+const meshMat = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const ptsMat = (c, sz, o = 1) => new THREE.PointsMaterial({ color: c, size: sz, transparent: true, opacity: o, blending: THREE.AdditiveBlending, depthWrite: false });
+const circle = (r, n) => Array.from({ length: n }, (_, k) => new THREE.Vector3(Math.cos(k / n * Math.PI * 2) * r, Math.sin(k / n * Math.PI * 2) * r, 0));
+
+function mkPlanet() {
+  const g = new THREE.Group();
+  g.add(new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(1, 3)), lineMat(C1, 0.16)));
+  for (let i = -4; i <= 4; i++) {
+    const lat = i * Math.PI / 10, r = Math.cos(lat), y = Math.sin(lat), pts = [];
+    for (let k = 0; k <= 72; k++) { const a = k / 72 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r)); }
+    g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat(C1, 0.35)));
+  }
+  const n = 800, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, q = Math.sqrt(1 - u * u) * 1.01; pos.set([Math.cos(a) * q, u * 1.01, Math.sin(a) * q], i * 3); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.add(new THREE.Points(geo, ptsMat(C1, 0.028)));
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(0.98, 32, 16), meshMat(C1, 0.07)));
+  const tilt = Math.PI / 2.3;
+  const ring = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.75, 96, 1), meshMat(C2, 0.16)); ring.rotation.x = tilt; g.add(ring);
+  for (const r of [1.45, 1.75]) { const e = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(circle(r, 128)), lineMat(C2, 0.6)); e.rotation.x = tilt; g.add(e); }
+  const moon = new THREE.Mesh(new THREE.IcosahedronGeometry(0.12, 1), meshMat(C2, 0.7)); g.add(moon);
+  return { group: g, anim: t => moon.position.set(Math.cos(t * 0.6) * 2.1, Math.sin(t * 0.6) * 0.5, Math.sin(t * 0.6) * 2.1) };
+}
+function mkReactor() {
+  const g = new THREE.Group(), rings = [];
+  [0.38, 0.72, 1.06, 1.4].forEach((r, i) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, 0.022 + i * 0.008, 8, 120), meshMat(i % 2 ? C2 : C1, 0.75)); rings.push(m); g.add(m); });
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 16), meshMat(0xffffff, 0.9)));
+  const halo = new THREE.Mesh(new THREE.SphereGeometry(0.3, 24, 16), meshMat(C1, 0.25)); g.add(halo);
+  const coils = new THREE.Group();
+  for (let i = 0; i < 10; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.08), meshMat(C1, 0.45)); const a = i / 10 * Math.PI * 2; b.position.set(Math.cos(a) * 0.89, Math.sin(a) * 0.89, 0); b.rotation.z = a; coils.add(b); }
+  g.add(coils);
+  return { group: g, anim: t => { rings.forEach((r, i) => { r.rotation.x = t * (0.3 + i * 0.15) * (i % 2 ? -1 : 1); r.rotation.y = t * (0.2 + i * 0.1); }); coils.rotation.z = t * 0.4; halo.scale.setScalar(1 + Math.sin(t * 3) * 0.1); } };
+}
+function mkDNA() {
+  const g = new THREE.Group(), N = 64, sph = new THREE.SphereGeometry(0.05, 10, 8);
+  const a = new THREE.InstancedMesh(sph, meshMat(C1, 0.9), N), b = new THREE.InstancedMesh(sph, meshMat(C2, 0.9), N);
+  const m = new THREE.Matrix4(), rungs = [];
+  for (let i = 0; i < N; i++) {
+    const y = (i / N - 0.5) * 3, ang = i * 0.35;
+    const p1 = new THREE.Vector3(Math.cos(ang) * 0.5, y, Math.sin(ang) * 0.5), p2 = new THREE.Vector3(-p1.x, y, -p1.z);
+    m.makeTranslation(p1.x, p1.y, p1.z); a.setMatrixAt(i, m); m.makeTranslation(p2.x, p2.y, p2.z); b.setMatrixAt(i, m);
+    if (i % 2 === 0) rungs.push(p1, p2);
+  }
+  g.add(a, b, new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(rungs), lineMat(0xffffff, 0.3)));
+  return { group: g, anim: t => { g.rotation.y = t * 0.5; } };
+}
+const MODELS = [{ name: 'Gezegen', key: 'gezegen', mk: mkPlanet }, { name: 'Reaktör', key: 'reaktör', mk: mkReactor }, { name: 'DNA', key: 'dna', mk: mkDNA }];
+
+function initHolo() {
+  const box = $('holo');
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); box.append(renderer.domElement);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+  cam.position.set(0, 0.7, 4.6); cam.lookAt(0, 0, 0);
+  const grid = new THREE.GridHelper(10, 40, C1, 0x1d3a4a); grid.position.y = -1.7; grid.material.transparent = true; grid.material.opacity = 0.35; scene.add(grid);
+  const pivot = new THREE.Group(); scene.add(pivot);
+  const h = { renderer, scene, cam, pivot, idx: 0, obj: null, tx: 0.25, ty: 0, tz: 0, vx: 0, vy: 0, scale: 1, tscale: 1, grab: false, run: false, info: '' };
+  new ResizeObserver(() => { const w = box.clientWidth, hh = box.clientHeight; if (!w || !hh) return; renderer.setSize(w, hh, false); cam.aspect = w / hh; cam.updateProjectionMatrix(); }).observe(box);
+  return h;
+}
+function setModel(i) {
+  const n = MODELS.length; holo.idx = ((i % n) + n) % n;
+  if (holo.obj) { holo.pivot.remove(holo.obj.group); holo.obj.group.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); }
+  holo.obj = MODELS[holo.idx].mk(); holo.pivot.add(holo.obj.group);
+  store.set('holo', holo.idx);
+}
+function holoFrame(now) {
+  if (!holo?.run) return;
+  const h = holo, t = now / 1000;
+  if (!h.grab) { h.ty += h.vy; h.tx += h.vx; h.vy *= 0.94; h.vx *= 0.94; if (Math.abs(h.vy) < 0.002) h.ty += 0.004; }
+  h.tx = clamp(h.tx, -1.4, 1.4);
+  const p = h.pivot.rotation;
+  p.x += (h.tx - p.x) * 0.2; p.y += (h.ty - p.y) * 0.2; p.z += (h.tz - p.z) * 0.2;
+  h.scale += (h.tscale - h.scale) * 0.2; h.pivot.scale.setScalar(h.scale);
+  h.obj?.anim(t); h.renderer.render(h.scene, h.cam);
+  const info = `${MODELS[h.idx].name} · %${Math.round(h.tscale * 100)}`;
+  if (info !== h.info) { h.info = info; $('holoinfo').textContent = info; }
+  requestAnimationFrame(holoFrame);
+}
+async function openHolo(model) {
+  if (!THREE) { try { THREE = await import(THREE_URL); } catch (e) { console.error(e); toast('3D kütüphanesi yüklenemedi', 2000); return; } }
+  if (pdfDoc) closePdf();
+  if (!holo) holo = initHolo();
+  if (model !== undefined || !holo.obj) setModel(model ?? +store.get('holo', 0));
+  if (!holoOn) { holoOn = true; document.body.classList.add('holo'); holo.run = true; requestAnimationFrame(holoFrame); }
+  $('holobtn').textContent = 'Hologramı kapat'; setCmdLabels();
+}
+function closeHolo() {
+  holoOn = false; document.body.classList.remove('holo'); if (holo) holo.run = false;
+  $('holobtn').textContent = 'Hologramı aç'; setCmdLabels();
+}
+$('holobtn').addEventListener('click', () => holoOn ? closeHolo() : (openHolo(), speak('Hologram aktif efendim')));
+$('holoclose').addEventListener('click', closeHolo);
+$('holoprev').addEventListener('click', () => setModel(holo.idx - 1));
+$('holonext2').addEventListener('click', () => setModel(holo.idx + 1));
 
 /* ================= Komutlar ================= */
 function fire(k, now) {
@@ -543,8 +705,15 @@ function fire(k, now) {
   cool = now + SENS.cool[lvl];
   const el = document.querySelector(`.cmd[data-k="${k}"]`);
   el?.classList.add('active'); setTimeout(() => el?.classList.remove('active'), 700);
-  const label = pdfDoc && c.pdf ? c.pdf : c.act;
+  const label = labelOf(c);
   toast(`${c.icon} ${label}`); addLog(`${c.icon} ${label}`);
+  if (holoOn && c.holo) {
+    if (k === 'Swipe_R') setModel(holo.idx + 1);
+    if (k === 'Swipe_L') setModel(holo.idx - 1);
+    if (k === 'Thumb_Up') holo.tscale = clamp(holo.tscale * 1.25, 0.3, 3);
+    if (k === 'Thumb_Down') holo.tscale = clamp(holo.tscale / 1.25, 0.3, 3);
+    return;
+  }
   if (pdfDoc && c.pdf) {
     if (k === 'Swipe_R') goPage(1);
     if (k === 'Swipe_L') goPage(-1);
@@ -563,6 +732,19 @@ function fire(k, now) {
 }
 
 /* ================= Hareket tanıma ================= */
+function analyze(res) {
+  const hands = [];
+  if (res) for (let i = 0; i < res.landmarks.length; i++) {
+    const lm = res.landmarks[i], top = res.gestures[i]?.[0];
+    let g = top?.categoryName || 'None', s = top?.score || 0;
+    const d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), size = d(lm[0], lm[9]) || 1;
+    const pinch = d(lm[4], lm[8]) / size < 0.3 && g !== 'Closed_Fist';
+    if (pinch) { g = 'Pinch'; s = 1; }
+    if (s < SENS.thr[lvl]) g = 'None';
+    hands.push({ g, s, lm, pinch, mid: { x: 1 - (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 } });
+  }
+  return hands;
+}
 function classify(res) {
   if (!res || !res.landmarks.length) return { g: 'None', s: 0, pinch: false };
   const lm = res.landmarks[0], top = res.gestures[0]?.[0];
@@ -578,20 +760,23 @@ function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(deviceP
 new ResizeObserver(resize).observe($('stage'));
 let pdfResizeT; new ResizeObserver(() => { if (pdfDoc) { clearTimeout(pdfResizeT); pdfResizeT = setTimeout(renderPdf, 250); } }).observe($('pdfwrap'));
 
-function draw(lm) {
+function draw(hands) {
   const cw = cv.width, ch = cv.height, vw = video.videoWidth, vh = video.videoHeight;
   ctx.clearRect(0, 0, cw, ch); if (!vw) return;
   const sc = Math.max(cw / vw, ch / vh), dw = vw * sc, dh = vh * sc, dx = (cw - dw) / 2, dy = (ch - dh) / 2;
   ctx.save(); ctx.translate(cw, 0); ctx.scale(-1, 1); ctx.drawImage(video, dx, dy, dw, dh); ctx.restore();
-  if (!lm) return;
+  if (!hands.length) return;
   const P = p => [cw - (dx + p.x * dw), dy + p.y * dh];
   const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
   ctx.lineWidth = Math.max(2, cw / 400); ctx.strokeStyle = acc; ctx.shadowColor = acc; ctx.shadowBlur = 10;
+  for (const { lm } of hands) {
   ctx.beginPath();
   for (const [a, b] of BONES) { const [x1, y1] = P(lm[a]), [x2, y2] = P(lm[b]); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); }
   ctx.stroke(); ctx.shadowBlur = 0;
   const r = Math.max(2.5, cw / 200);
   for (let i = 0; i < lm.length; i++) { const [x, y] = P(lm[i]); ctx.fillStyle = (i === 4 || i === 8) ? '#fff' : acc; ctx.beginPath(); ctx.arc(x, y, i === 4 || i === 8 ? r * 1.5 : r, 0, 7); ctx.fill(); }
+  ctx.shadowBlur = 10;
+  }
 }
 
 function loop() {
@@ -601,17 +786,27 @@ function loop() {
     lastVT = video.currentTime;
     try { lastRes = rec.recognizeForVideo(video, now); } catch (e) { console.warn(e); }
   }
-  const { g: raw, s, lm, pinch } = classify(lastRes);
-  draw(lm);
+  const hands = analyze(lastRes);
+  const { g: raw, s, lm, pinch } = hands[0] || { g: 'None', s: 0, pinch: false };
+  draw(hands);
+  const two = hands.length === 2 && hands[0].pinch && hands[1].pinch && (holoOn || pdfDoc);
+  if (two) twoHands(hands); else endTwo();
   votes.push(raw); if (votes.length > 3) votes.shift();
   const g = votes.filter(v => v === raw).length >= 2 ? raw : cur;
   const mouseOn = $('mouse').checked;
 
-  if (mouseOn && lm) airMouse(lm, pinch, now);
+  if (mouseOn && lm && !two) airMouse(lm, pinch, now);
   else if (mouseOn && !lm) { hideCursor(); wasPinch = false; }
 
   // PDF: çimdikle tutup sürükle (hava faresinde yalnızca PDF üzerinde başlarsa)
-  const dragging = !!pdfDoc && g === 'Pinch' && lm && (!mouseOn || pinchTarget?.id === 'pdf');
+  const dragging = !!pdfDoc && !two && g === 'Pinch' && lm && (!mouseOn || pinchTarget?.id === 'pdf');
+  // Hologram: tek elle çimdikle tutup çevir
+  const grabbing = holoOn && !two && g === 'Pinch' && lm && (!mouseOn || pinchTarget?.id === 'holo');
+  if (grabbing) {
+    const p = hands[0].mid;
+    if (grabP) { const dx = p.x - grabP.x, dy = p.y - grabP.y; holo.ty += dx * 5; holo.tx += dy * 5; holo.vy = dx * 2.5; holo.vx = dy * 2.5; }
+    grabP = p; holo.grab = true;
+  } else { grabP = null; if (holo && !two) holo.grab = false; }
   if (dragging) {
     const y = (lm[4].y + lm[8].y) / 2;
     if (dragY !== null) { const dv = (dragY - y) * $('pdf').clientHeight * 2.6; dragV = dragV * 0.4 + dv * 0.6; $('pdf').scrollTop += dragV; }
@@ -620,7 +815,7 @@ function loop() {
 
   // Kaydırma hareketi (hava faresi açıkken yalnızca açık avuçla)
   let moving = false;
-  const swipeOK = lm && !dragging && (!mouseOn || g === 'Open_Palm');
+  const swipeOK = lm && !dragging && !grabbing && !two && (!mouseOn || g === 'Open_Palm');
   if (swipeOK) {
     hist.push({ t: now, x: 1 - lm[0].x, y: lm[0].y });
     hist = hist.filter(h => now - h.t < 280);
@@ -636,9 +831,9 @@ function loop() {
   if (g !== cur) { fired = false; cur = g; holdStart = now; }
   else if (moving) holdStart = now;
   const c = CMDS[g], HOLD = SENS.hold[lvl];
-  const suppressed = (mouseOn && (g === 'Pointing_Up' || g === 'Pinch')) || (!mouseOn && g === 'Pinch' && !pdfDoc) || dragging;
-  const label = c ? (pdfDoc && c.pdf ? c.pdf : c.act) : '';
-  $('gesture').textContent = c ? `${c.icon} ${c.name}` : (lm ? 'El görüldü' : '—');
+  const suppressed = (mouseOn && (g === 'Pointing_Up' || g === 'Pinch')) || g === 'Pinch' || dragging || grabbing || two;
+  const label = c ? labelOf(c) : '';
+  $('gesture').textContent = two ? '🙌 İki el' : c ? `${c.icon} ${c.name}` : (lm ? 'El görüldü' : '—');
   $('conf').textContent = mouseOn && lm && (g === 'Pointing_Up' || g === 'Pinch' || g === 'None') ? 'Hava faresi' : c ? `${label} · %${Math.round(s * 100)}` : (lm ? 'Bir hareket yap' : 'El bekleniyor');
   const ready = g !== 'None' && !fired && now > cool && !suppressed;
   $('hold').style.width = (ready ? Math.min(1, (now - holdStart) / HOLD) * 100 : (dragging ? 100 : 0)) + '%';
@@ -649,7 +844,7 @@ function loop() {
 
 async function loadModel() {
   const fs = await FilesetResolver.forVisionTasks(WASM);
-  const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 1,
+  const opts = d => ({ baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', numHands: 2,
     minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.4 });
   try { return await GestureRecognizer.createFromOptions(fs, opts('GPU')); }
   catch (e) { console.warn('GPU yok, CPU kullanılıyor', e); return await GestureRecognizer.createFromOptions(fs, opts('CPU')); }
