@@ -84,8 +84,8 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--acc)}
 #log time{color:var(--dim);font-size:13px;white-space:nowrap}
 #log .empty{color:var(--dim)}
 /* Hava faresi */
-#cursor{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid var(--acc);box-shadow:0 0 14px var(--acc);pointer-events:none;z-index:70;transition:width .1s,height .1s,margin .1s,background .1s;will-change:transform}
-#cursor.down{width:22px;height:22px;margin:-11px 0 0 -11px;background:var(--acc)}
+.cursor{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid var(--acc);box-shadow:0 0 14px var(--acc);pointer-events:none;z-index:70;transition:width .1s,height .1s,margin .1s,background .1s;will-change:transform}
+.cursor.down{width:22px;height:22px;margin:-11px 0 0 -11px;background:var(--acc)}
 .hov{outline:3px solid var(--acc)!important;outline-offset:2px}
 .ripple{position:fixed;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;border:2px solid var(--acc);pointer-events:none;z-index:69;animation:rip .45s ease-out forwards}
 @keyframes rip{to{transform:scale(4);opacity:0}}
@@ -215,6 +215,49 @@ body.holo aside{display:none}
 .ok{color:#6ee7a8} .bad{color:#ff9a9a}
 #chat .src{font-size:12px;color:var(--dim);margin-top:6px}
 .nh{grid-template-columns:minmax(0,1fr) auto auto!important}
+/* Panel durumları: üstüne gelince yeşil, tutunca turuncu */
+.hp.hv{border-color:#6ee7a8;box-shadow:0 0 26px rgba(110,231,168,.35)}
+.hp.dragging{border-color:var(--warm)!important;box-shadow:0 0 44px rgba(255,181,71,.55)!important}
+#trash{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:64;padding:12px 26px;border-radius:999px;border:1.5px dashed #ff8a8a;background:rgba(40,8,12,.7);color:#ffc2c2;font:700 16px Rajdhani,sans-serif;display:none;pointer-events:none}
+#trash.show{display:block}
+#trash.on{background:rgba(255,80,100,.45);color:#fff;border-style:solid;transform:translateX(-50%) scale(1.08)}
+/* Avuç menüsü */
+.radial{position:fixed;width:0;height:0;z-index:65;pointer-events:none;animation:rin .22s ease-out}
+.radial::before{content:'';position:absolute;left:-158px;top:-158px;width:316px;height:316px;border-radius:50%;background:radial-gradient(circle,rgba(62,230,255,.05),rgba(8,34,46,.6));border:1px solid rgba(62,230,255,.5);box-shadow:0 0 34px rgba(62,230,255,.25)}
+.radial button{position:absolute;width:66px;height:66px;margin:-33px 0 0 -33px;border-radius:50%;padding:0;flex-direction:column;gap:0;background:rgba(6,18,26,.8);border:1.5px solid var(--acc);color:var(--ink);pointer-events:auto;min-height:0;transition:transform .12s,background .12s}
+.radial button i{font-style:normal;font-size:23px;line-height:1.1}
+.radial button small{font-size:10px;font-weight:600}
+.radial button.hov{background:rgba(110,231,168,.3);border-color:#6ee7a8;outline:none!important;transform:scale(1.14)}
+.radial.out{opacity:0;transform:scale(.8);transition:.2s}
+@keyframes rin{from{opacity:0;transform:scale(.55)}}
+/* Yuvarlak alt çubuk */
+#dock{height:78px}
+#ws{bottom:78px}
+#dock button{flex-direction:column;gap:1px;width:60px;height:60px;min-height:0;padding:0;border-radius:50%;background:rgba(10,28,40,.82);border:1.5px solid rgba(62,230,255,.55);color:var(--ink)}
+#dock button i{font-style:normal;font-size:20px;line-height:1.1}
+#dock button small{font-size:9.5px;font-weight:600;color:var(--dim)}
+#dock #wsclose{border-color:#ff6b7a}
+/* Sistem paneli */
+.sys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
+.rw{position:relative;display:grid;place-items:center}
+.rw>*{grid-area:1/1}
+.rw svg{width:100%;max-width:76px;transform:rotate(-90deg)}
+.rw circle{fill:none;stroke-width:3}
+.rw .bg{stroke:rgba(255,255,255,.1)}
+.rw .fg{stroke:var(--acc);stroke-linecap:round;transition:stroke-dasharray .5s}
+.ring.warn .fg{stroke:#ff6b7a}
+.rw b{font:700 15px Rajdhani,sans-serif;font-variant-numeric:tabular-nums}
+.ring small{font-size:12px;color:var(--dim)}
+/* AR modu: kamera tam ekran, paneller havada */
+body.holo.ar main{padding:0}
+body.holo.ar #holowrap{background:transparent;border:0;border-radius:0;z-index:2;pointer-events:none}
+body.holo.ar #holowrap::after{display:none}
+body.holo.ar #dock,body.holo.ar .hp{pointer-events:auto}
+body.holo.ar #plane{transform:none}
+body.holo.ar .hp{background:rgba(8,30,42,.48)}
+body.holo.ar .stage{position:fixed;inset:0;width:auto;height:auto;aspect-ratio:auto;border:0;border-radius:0;z-index:0;opacity:1;box-shadow:none}
+body.holo.ar header{position:relative;z-index:3;background:linear-gradient(rgba(2,8,12,.75),rgba(2,8,12,0))}
+body.holo.ar .hud{top:auto;bottom:calc(92px + env(safe-area-inset-bottom));left:16px}
 /* Uyku */
 #sleep{position:fixed;inset:0;z-index:80;background:rgba(1,6,9,.94);display:grid;place-content:center;text-align:center;gap:14px;color:var(--dim)}
 #sleep .reactor{opacity:.35;animation-duration:5s}
@@ -253,18 +296,21 @@ body.holo aside{display:none}
   <section id="holowrap">
     <div id="ws"><div id="plane"></div></div>
     <nav id="dock">
-      <button type="button" data-add="news">📰 Haber</button>
-      <button type="button" data-add="weather">🌤️ Hava</button>
-      <button type="button" data-add="market">💹 Piyasa</button>
-      <button type="button" data-add="clock">🕒 Saat</button>
-      <button type="button" data-add="cal">📅 Takvim</button>
-      <button type="button" data-add="notes">📝 Notlar</button>
-      <button type="button" data-add="timer">⏱️ Sayaç</button>
-      <button type="button" data-add="music">🎵 Müzik</button>
-      <button type="button" data-add="model">🌐 3D</button>
-      <button type="button" data-add="jarvis">💬 Jarvis</button>
-      <button type="button" id="arrange">▦ Düzenle</button>
-      <button type="button" id="wsclose">✕ Çık</button>
+      <button type="button" data-add="clock"><i>🕒</i><small>Saat</small></button>
+      <button type="button" data-add="system"><i>📊</i><small>Sistem</small></button>
+      <button type="button" data-add="weather"><i>🌤️</i><small>Hava</small></button>
+      <button type="button" data-add="news"><i>📰</i><small>Haber</small></button>
+      <button type="button" data-add="notes"><i>📝</i><small>Notlar</small></button>
+      <button type="button" data-add="cal"><i>📅</i><small>Takvim</small></button>
+      <button type="button" data-add="market"><i>💹</i><small>Piyasa</small></button>
+      <button type="button" data-add="timer"><i>⏱️</i><small>Sayaç</small></button>
+      <button type="button" data-add="music"><i>🎵</i><small>Müzik</small></button>
+      <button type="button" data-add="model"><i>🌐</i><small>3D</small></button>
+      <button type="button" data-add="jarvis"><i>💬</i><small>Jarvis</small></button>
+      <button type="button" data-a="mic"><i>🎙️</i><small>Dinle</small></button>
+      <button type="button" data-a="ar"><i>🪞</i><small>AR</small></button>
+      <button type="button" id="arrange"><i>▦</i><small>Düzen</small></button>
+      <button type="button" id="wsclose"><i>✕</i><small>Çık</small></button>
     </nav>
   </section>
 
@@ -285,7 +331,7 @@ body.holo aside{display:none}
     <div class="panel">
       <h3>HOLOGRAM MASASI</h3>
       <div class="btns"><button type="button" id="holobtn">Masayı aç</button></div>
-      <p class="note">Haber, saat, takvim, müzik ve 3D panelleri. ☝️ imleç · 🤏 dokun-bırak: tıkla · 🤏 başlıktan tut: taşı (başka panelin üstüne bırak: yer değiştirir) · 🤏 içerikten tut: kaydır · 🙌 iki elle: paneli büyüt.</p>
+      <p class="note">✋ Avucunu açık tut: menü açılır, parmağınla seç ve 🤏 · 🤏 paneli tut ve taşı (başka panelin üstüne bırak: yer değiştirir, 🗑️'ye bırak: kapanır) · 🤏 liste içinde: kaydır · 🙌 iki elle: büyüt. Her elin kendi imleci var.</p>
     </div>
 
     <details class="panel" id="braind">
@@ -339,6 +385,7 @@ body.holo aside{display:none}
       <div class="row two"><span>Uyku süresi</span>
         <select id="away"><option value="15">15 saniye</option><option value="30" selected>30 saniye</option><option value="60">1 dakika</option><option value="120">2 dakika</option></select></div>
       <label class="chk"><input type="checkbox" id="mouse"> Hava faresi (☝️ imleç, 🤏 tıkla)</label>
+      <label class="chk"><input type="checkbox" id="armode" checked> AR modu: masada paneller kameranın üstünde</label>
       <div class="row"><span>Hassasiyet</span><input type="range" id="sens" min="1" max="5" step="1" value="4"><output id="sensv">4</output></div>
       <div class="row two"><span>Ses</span><select id="vsel"></select></div>
       <div class="row"><span>Ses tonu</span><input type="range" id="pitch" min="0.5" max="1.5" step="0.05" value="1"><output id="pitchv">1</output></div>
@@ -361,7 +408,7 @@ body.holo aside{display:none}
 <input type="file" id="pdffile" accept="application/pdf" hidden>
 <input type="file" id="mfiles" accept="audio/*" multiple hidden>
 <div id="toast"></div>
-<div id="cursor" hidden></div>
+<div id="trash">🗑️ Buraya bırak: kapat</div>
 <div id="sleep" hidden><div class="reactor"></div><b>Uyku modu</b><span>Seni görünce uyanacağım · uyandırmak için dokun</span></div>
 
 <script type="module">
@@ -622,8 +669,13 @@ function intent(t) {
   }
   // Hava durumu
   if (/(hava|yağmur|kar yağ|kaç derece|sıcaklık|şemsiye)/.test(s) && !/fare/.test(s)) {
-    const day = /yarın/.test(s) ? 1 : 0, cm = t.match(/([A-ZÇĞİÖŞÜ][a-zçğıöşü]+)'?(?:da|de|ta|te)\b/);
-    return (async () => { let loc = getLoc(); if (cm) loc = await geocode(cm[1]); if (!loc) loc = await locate(); return wxSay(await getWeather(loc), day); })();
+    const day = /yarın/.test(s) ? 1 : 0, cm = t.match(/([A-ZÇĞİÖŞÜ][a-zçğıöşü]+)['’](?:da|de|ta|te|ın|in|un|ün|nın|nin|nun|nün)\b/);
+    return (async () => {
+      let loc = getLoc(); if (cm) loc = await geocode(cm[1]); if (!loc) loc = await locate();
+      const w = await getWeather(loc);
+      if (holoOn) openPanel('weather', { state: { loc: cm ? loc : null, edit: false } });   // masada paneli de göster
+      return wxSay(w, day);
+    })();
   }
   // Piyasa
   const mk = Object.keys(MKW).find(k => s.includes(k));
@@ -919,7 +971,7 @@ audio.addEventListener('pause', () => refreshPanels('music'));
 audio.addEventListener('timeupdate', () => {
   for (const p of ws.panels.values()) if (p.type === 'music') {
     const r = p.body.querySelector('.mp'), t = p.body.querySelector('.mtime');
-    if (isFinite(audio.duration) && audio.duration > 0 && !(press?.el === r)) r.value = Math.round(audio.currentTime / audio.duration * 1000);
+    if (isFinite(audio.duration) && audio.duration > 0 && ![...ptrs.values()].some(q => q.press?.el === r)) r.value = Math.round(audio.currentTime / audio.duration * 1000);
     const f = s => `${Math.floor(s / 60)}:${pad(Math.floor(s % 60))}`;
     t.textContent = isFinite(audio.duration) ? `${f(audio.currentTime)} / ${f(audio.duration)}` : (audio.paused ? '' : 'Canlı');
   }
@@ -969,18 +1021,18 @@ function wxSay(w, day = 0) {
 function initWeather(p) {
   p.body.addEventListener('click', async e => {
     const a = e.target.closest('[data-a]')?.dataset.a;
-    if (a === 'loc') { const msg = p.body.querySelector('.wxmsg'); if (msg) msg.textContent = 'Konum alınıyor…'; try { await locate(); p.state.edit = false; renderWeather(p); } catch (err) { toast(err.message, 2500); if (msg) msg.textContent = err.message; } }
+    if (a === 'loc') { const msg = p.body.querySelector('.wxmsg'); if (msg) msg.textContent = 'Konum alınıyor…'; try { await locate(); p.state.edit = false; p.state.loc = null; renderWeather(p); } catch (err) { toast(err.message, 2500); if (msg) msg.textContent = err.message; } }
     if (a === 'ref') { wxCache = null; renderWeather(p); }
-    if (a === 'chg') { p.state.edit = true; renderWeather(p); }
+    if (a === 'chg') { p.state.edit = true; p.state.loc = null; renderWeather(p); }
   });
   p.body.addEventListener('submit', async e => {
     e.preventDefault(); const v = e.target.querySelector('input').value.trim(); if (!v) return;
-    try { const loc = await geocode(v); store.set('wloc', JSON.stringify(loc)); wxCache = null; p.state.edit = false; renderWeather(p); } catch (err) { toast(err.message, 2200); }
+    try { const loc = await geocode(v); store.set('wloc', JSON.stringify(loc)); wxCache = null; p.state.edit = false; p.state.loc = null; renderWeather(p); } catch (err) { toast(err.message, 2200); }
   });
   p.timer = setInterval(() => ws.panels.has(p.id) && renderWeather(p, true), 15 * 60000);
 }
 async function renderWeather(p, quiet) {
-  const loc = getLoc();
+  const loc = p.state.loc || getLoc();
   const form = `<form class="wxf"><input type="text" placeholder="Şehir yaz (örn. Ankara)"><button type="submit">Ara</button></form><div class="btns"><button type="button" class="ghost" data-a="loc">📍 Konumumu kullan</button></div><p class="note wxmsg"></p>`;
   if (!loc || p.state.edit) { p.body.innerHTML = form; return; }
   if (!quiet) p.body.innerHTML = '<p class="note">Hava durumu alınıyor…</p>';
@@ -1229,6 +1281,7 @@ const PTYPES = {
   weather:{ title: '🌤️ Hava', w: 360, h: 460, single: true, init: initWeather, render: p => renderWeather(p), destroy: p => clearInterval(p.timer) },
   market: { title: '💹 Piyasa', w: 330, h: 380, single: true, init: initMarket, render: p => renderMarket(p), destroy: p => clearInterval(p.timer) },
   notes:  { title: '📝 Notlar', w: 340, h: 440, single: true, init: initNotes, render: renderNotes },
+  system: { title: '📊 Sistem', w: 380, h: 340, single: true, init: initSystem, render: renderSystem, destroy: p => clearInterval(p.timer) },
   timer:  { title: '⏱️ Zamanlayıcı', w: 340, h: 420, single: true, init: initTimer, render: renderTimer },
   jarvis: { title: '💬 Jarvis', w: 380, h: 420, single: true,
             init: p => p.body.append($('jhome')),
@@ -1289,22 +1342,30 @@ function arrange() {
 function openWS() {
   if (holoOn) return;
   if (pdfDoc) closePdf();
-  holoOn = true; document.body.classList.add('holo'); $('holobtn').textContent = 'Masayı kapat'; setCmdLabels();
+  holoOn = true; document.body.classList.add('holo'); $('holobtn').textContent = 'Masayı kapat'; setCmdLabels(); applyAR();
   const saved = loadJSON('layout', null);
   if (saved?.length) saved.forEach(s => PTYPES[s.type] && openPanel(s.type, s));
-  else { openPanel('clock'); openPanel('weather'); openPanel('news'); openPanel('notes'); openPanel('market'); }
+  else { openPanel('clock'); openPanel('news'); openPanel('system'); openPanel('weather'); }
 }
 function closeWS() {
   if (!holoOn) return;
   saveLayoutNow();
   for (const id of [...ws.panels.keys()]) closePanel(id, true);
-  holoOn = false; document.body.classList.remove('holo'); $('holobtn').textContent = 'Masayı aç'; setCmdLabels();
-  if (!$('mouse').checked) hideCursor();
+  holoOn = false; document.body.classList.remove('holo'); $('holobtn').textContent = 'Masayı aç'; setCmdLabels(); applyAR();
+  hideCursor();
 }
 $('holobtn').addEventListener('click', () => holoOn ? closeWS() : openWS());
 $('wsclose').addEventListener('click', closeWS);
 $('arrange').addEventListener('click', arrange);
-$('dock').addEventListener('click', e => { const b = e.target.closest('[data-add]'); if (b) { const p = openPanel(b.dataset.add); if (b.dataset.add === 'model') showModel(); } });
+$('dock').addEventListener('click', e => {
+  const b = e.target.closest('[data-add]'), a = e.target.closest('[data-a]')?.dataset.a;
+  if (b) { if (b.dataset.add === 'model') showModel(); else openPanel(b.dataset.add); }
+  if (a === 'mic') listen();
+  if (a === 'ar') { $('armode').checked = !$('armode').checked; store.set('armode', $('armode').checked ? '1' : '0'); applyAR(); toast($('armode').checked ? '🪞 AR modu' : '🪞 Masa modu'); }
+});
+$('armode').checked = store.get('armode', '1') === '1';
+$('armode').addEventListener('change', e => { store.set('armode', e.target.checked ? '1' : '0'); applyAR(); });
+function applyAR() { document.body.classList.toggle('ar', isAR()); requestAnimationFrame(resize); }
 new ResizeObserver(() => { for (const p of ws.panels.values()) { p.el.style.left = clamp(p.el.offsetLeft, 0, Math.max(0, plane.clientWidth - 60)) + 'px'; p.el.style.top = clamp(p.el.offsetTop, 0, Math.max(0, plane.clientHeight - 60)) + 'px'; } }).observe(plane);
 
 /* ---------- Saat paneli ---------- */
@@ -1561,7 +1622,7 @@ async function greet() {
 }
 function goSleep() {
   if (asleep) return; asleep = true;
-  stopAll(); hideCursor(); press = null;
+  stopAll(); hideCursor();
   $('sleep').hidden = false; addLog('😴 Uyku modu');
 }
 function wake() { if (!asleep) return; asleep = false; $('sleep').hidden = true; lastSeen = performance.now(); }
@@ -1573,11 +1634,35 @@ async function loadFace() {
   } catch (e) { console.warn('Yüz algılama yüklenemedi', e); }
 }
 
-/* ================= HAVA FARESİ ================= */
-const cursorEl = $('cursor');
-let cx = innerWidth / 2, cy = innerHeight / 2, cHist = [], hoverEl = null, press = null, pinchOff = null;
+/* ================= HAVA FARESİ (her ele bir imleç) ================= */
 const CLICKABLE = 'button,label,summary,a,input,select,.cmd';
-function hideCursor() { cursorEl.hidden = true; hoverEl?.classList.remove('hov'); hoverEl = null; }
+const ptrs = new Map();          // el kimliği → imleç durumu
+let lastPtr = null;              // en son kullanılan imleç (tek elli komutlar için)
+const isAR = () => holoOn && $('armode').checked;
+const anyPress = () => [...ptrs.values()].some(q => q.press);
+const anyMenu = () => [...ptrs.values()].some(q => q.menu);
+function cancelPresses() { for (const q of ptrs.values()) if (q.press) pressEnd(q, true); }
+function getPtr(id) {
+  let q = ptrs.get(id);
+  if (!q) {
+    const el = document.createElement('div'); el.className = 'cursor'; el.hidden = true; document.body.append(el);
+    q = { id, el, x: innerWidth / 2, y: innerHeight / 2, hist: [], pinchOff: null, press: null, hover: null, hoverPanel: null, palmT: 0, menu: null, seen: 0 };
+    ptrs.set(id, q);
+  }
+  return q;
+}
+function setHover(q, t, hp) {
+  if (t !== q.hover) { q.hover?.classList.remove('hov'); q.hover = t; t?.classList.add('hov'); }
+  if (hp !== q.hoverPanel) { q.hoverPanel?.classList.remove('hv'); q.hoverPanel = hp; hp?.classList.add('hv'); }
+}
+function hidePtr(q) { if (q.el.hidden && !q.menu && !q.press) return; q.el.hidden = true; setHover(q, null, null); if (q.press) pressEnd(q, true); q.pinchOff = null; closeRadial(q); }
+function hideCursor() { for (const q of ptrs.values()) hidePtr(q); }
+// Kamera noktasını ekran noktasına çevir. AR'da imleç tam parmak ucunun üstünde durur.
+let view = null;
+function toScreen(nx, ny) {
+  if (isAR() && view) return [view.left + (view.cw - (view.dx + (1 - nx) * view.dw)) / view.k, view.top + (view.dy + ny * view.dh) / view.k];
+  return [clamp((nx - 0.12) / 0.76, 0, 1) * innerWidth, clamp((ny - 0.1) / 0.65, 0, 1) * innerHeight];
+}
 function scrollableOf(el) {
   for (let e = el; e && e !== document.body; e = e.parentElement) {
     const oy = getComputedStyle(e).overflowY;
@@ -1599,72 +1684,136 @@ function airClick(el, x, y) {
   if (el.matches('label[for=pdffile],label[for=mfiles]')) { toast('Dosya seçmek için ekrana dokunman gerekiyor.', 2000); return; }
   el.click();
 }
-function pressStart() {
-  const el = document.elementFromPoint(cx, cy), hp = el?.closest('.hp');
-  press = { el, x0: cx, y0: cy, lx: cx, ly: cy, moved: false, mode: null, panel: hp ? ws.panels.get(hp.dataset.id) : null };
-  if (press.panel) front(press.panel);
+function pressStart(q, now) {
+  const el = document.elementFromPoint(q.x, q.y), hp = el?.closest('.hp');
+  q.press = { el, t0: now, x0: q.x, y0: q.y, lx: q.x, ly: q.y, moved: false, mode: null, panel: hp ? ws.panels.get(hp.dataset.id) : null };
+  if (q.press.panel) front(q.press.panel);
 }
-function pressMove() {
-  const dx = cx - press.lx, dy = cy - press.ly; press.lx = cx; press.ly = cy;
-  if (!press.moved && Math.hypot(cx - press.x0, cy - press.y0) > 14) {
-    press.moved = true;
-    const el = press.el;
-    if (!el) press.mode = 'none';
-    else if (el.matches('input[type=range]')) press.mode = 'range';
-    else if (press.panel && el.closest('.hp-h') && !el.closest('.hp-x')) {
-      press.mode = 'move'; const k = plane.offsetWidth / plane.getBoundingClientRect().width;
-      Object.assign(press, { k, ox: press.panel.el.offsetLeft, oy: press.panel.el.offsetTop, sx: cx, sy: cy });
-      press.panel.el.classList.add('dragging');
+function startMove(q) {
+  const pr = q.press, k = plane.offsetWidth / (plane.getBoundingClientRect().width || 1);
+  Object.assign(pr, { mode: 'move', k, ox: pr.panel.el.offsetLeft, oy: pr.panel.el.offsetTop, sx: pr.x0, sy: pr.y0 });
+  pr.panel.el.classList.add('dragging'); $('trash').classList.add('show');
+}
+function pressMove(q) {
+  const pr = q.press, dx = q.x - pr.lx, dy = q.y - pr.ly; pr.lx = q.x; pr.ly = q.y;
+  if (!pr.moved && Math.hypot(q.x - pr.x0, q.y - pr.y0) > 14) {
+    pr.moved = true; const el = pr.el;
+    if (!el) pr.mode = 'none';
+    else if (el.matches('input[type=range]')) pr.mode = 'range';
+    else if (el.closest('.m3d') && !el.closest('button') && holo) { pr.mode = 'rotate'; holo.grab = true; }
+    else {   // başlıktan ya da kaydırılmayan bir yerden tutulduysa paneli taşı, liste içindeyse kaydır
+      const inHead = !!el.closest('.hp-h'); pr.scroller = inHead ? null : scrollableOf(el);
+      if (pr.panel && (inHead || !pr.scroller)) startMove(q); else pr.mode = pr.scroller ? 'scroll' : 'none';
     }
-    else if (el.closest('.m3d') && !el.closest('button') && holo) { press.mode = 'rotate'; holo.grab = true; }
-    else { press.scroller = scrollableOf(el); press.mode = press.scroller ? 'scroll' : 'none'; }
   }
-  if (!press.moved) return;
-  if (press.mode === 'move') {
-    const p = press.panel;
-    p.el.style.left = clamp(press.ox + (cx - press.sx) * press.k, -40, plane.clientWidth - 60) + 'px';
-    p.el.style.top = clamp(press.oy + (cy - press.sy) * press.k, 0, plane.clientHeight - 40) + 'px';
-  } else if (press.mode === 'scroll') press.scroller.scrollTop -= dy * 1.6;
-  else if (press.mode === 'range') setRange(press.el, cx);
-  else if (press.mode === 'rotate' && holo) { holo.ty += dx / 120; holo.tx += dy / 120; holo.vy = dx / 240; holo.vx = dy / 240; }
+  if (!pr.moved) return;
+  if (pr.mode === 'move') {
+    const p = pr.panel;
+    p.el.style.left = clamp(pr.ox + (q.x - pr.sx) * pr.k, -60, plane.clientWidth - 60) + 'px';
+    p.el.style.top = clamp(pr.oy + (q.y - pr.sy) * pr.k, 0, plane.clientHeight - 40) + 'px';
+    const tr = $('trash').getBoundingClientRect();
+    pr.overTrash = q.x > tr.left - 30 && q.x < tr.right + 30 && q.y > tr.top - 30 && q.y < tr.bottom + 40;
+    $('trash').classList.toggle('on', pr.overTrash);
+  } else if (pr.mode === 'scroll') pr.scroller.scrollTop -= dy * 1.6;
+  else if (pr.mode === 'range') setRange(pr.el, q.x);
+  else if (pr.mode === 'rotate' && holo) { holo.ty += dx / 120; holo.tx += dy / 120; holo.vy = dx / 240; holo.vx = dy / 240; }
 }
-function pressEnd(cancel) {
-  const pr = press; press = null; if (!pr) return;
+function pressEnd(q, cancel) {
+  const pr = q.press; q.press = null; if (!pr) return;
   if (pr.mode === 'rotate' && holo) holo.grab = false;
-  if (pr.mode === 'move') dropPanel(pr);
+  if (pr.mode === 'move') dropPanel(pr, cancel);
   if (!pr.moved && !cancel && !pr.el?.closest('.m3d canvas')) airClick(pr.el, pr.x0, pr.y0);
 }
-function dropPanel(pr) {
+function dropPanel(pr, cancel) {
   const p = pr.panel; p.el.classList.remove('dragging');
+  $('trash').classList.remove('show', 'on');
+  if (pr.overTrash && !cancel) { closePanel(p.id); toast('🗑️ Panel kapatıldı'); return; }
   const r = rectOf(p), mx = r.x + r.w / 2, my = r.y + r.h / 2;
-  const other = [...ws.panels.values()].find(q => q !== p && (() => { const o = rectOf(q); return mx > o.x && mx < o.x + o.w && my > o.y && my < o.y + o.h; })());
-  if (other) {   // başka panelin üstüne bırakıldı → yer değiştir
-    const o = rectOf(other);
-    p.el.style.left = o.x + 'px'; p.el.style.top = o.y + 'px';
+  const other = [...ws.panels.values()].find(o => { if (o === p) return false; const b = rectOf(o); return mx > b.x && mx < b.x + b.w && my > b.y && my < b.y + b.h; });
+  if (other && !cancel) {   // başka panelin üstüne bırakıldı → yer değiştir
+    const b = rectOf(other);
+    p.el.style.left = b.x + 'px'; p.el.style.top = b.y + 'px';
     other.el.style.left = pr.ox + 'px'; other.el.style.top = pr.oy + 'px';
     toast('⇄ Yer değiştirildi');
   }
   saveLayout();
 }
 function airMouse(h, now) {
+  const q = getPtr(h.id); q.seen = now; lastPtr = q;
   const tipN = { x: 1 - h.lm[8].x, y: h.lm[8].y };
   let src;
   if (h.pinch) {
-    if (!pinchOff) {   // çimdik başladı: imleci ~120 ms önceki yerine sabitle, sonra çimdik noktasıyla taşı
-      const back = cHist.find(c => now - c.t < 140) || cHist[cHist.length - 1];
-      if (back) { cx = back.x; cy = back.y; pinchOff = { x: back.nx - h.mid.x, y: back.ny - h.mid.y }; }
-      else pinchOff = { x: tipN.x - h.mid.x, y: tipN.y - h.mid.y };
+    if (!q.pinchOff) {   // çimdik başladı: imleci ~120 ms önceki yerine sabitle, sonra çimdik noktasıyla taşı
+      const back = q.hist.find(c => now - c.t < 140) || q.hist[q.hist.length - 1];
+      if (back) { q.x = back.x; q.y = back.y; q.pinchOff = { x: back.nx - h.mid.x, y: back.ny - h.mid.y }; }
+      else q.pinchOff = { x: tipN.x - h.mid.x, y: tipN.y - h.mid.y };
     }
-    src = { x: h.mid.x + pinchOff.x, y: h.mid.y + pinchOff.y };
-  } else { pinchOff = null; src = tipN; }
-  const tx = clamp((src.x - 0.12) / 0.76, 0, 1) * innerWidth, ty = clamp((src.y - 0.1) / 0.65, 0, 1) * innerHeight;
-  const sp = Math.hypot(tx - cx, ty - cy), a = clamp(sp / 140, 0.2, 0.75);
-  cx += (tx - cx) * a; cy += (ty - cy) * a;
-  if (!h.pinch) { cHist.push({ t: now, x: cx, y: cy, nx: src.x, ny: src.y }); cHist = cHist.filter(c => now - c.t < 300); }
-  cursorEl.hidden = false; cursorEl.style.transform = `translate(${cx}px,${cy}px)`; cursorEl.classList.toggle('down', h.pinch);
-  const t = document.elementFromPoint(cx, cy)?.closest(CLICKABLE) || null;
-  if (t !== hoverEl) { hoverEl?.classList.remove('hov'); hoverEl = t; t?.classList.add('hov'); }
-  if (h.pinch && !press) pressStart(); else if (h.pinch && press) pressMove(); else if (!h.pinch && press) pressEnd();
+    src = { x: h.mid.x + q.pinchOff.x, y: h.mid.y + q.pinchOff.y };
+  } else { q.pinchOff = null; src = tipN; }
+  const [tx, ty] = toScreen(src.x, src.y);
+  const sp = Math.hypot(tx - q.x, ty - q.y), a = clamp(sp / 140, 0.25, 0.8);
+  q.x += (tx - q.x) * a; q.y += (ty - q.y) * a;
+  if (!h.pinch) { q.hist.push({ t: now, x: q.x, y: q.y, nx: src.x, ny: src.y }); q.hist = q.hist.filter(c => now - c.t < 300); }
+  q.el.hidden = false; q.el.style.transform = `translate(${q.x}px,${q.y}px)`; q.el.classList.toggle('down', h.pinch);
+  const under = document.elementFromPoint(q.x, q.y);
+  setHover(q, under?.closest(CLICKABLE) || null, under?.closest('.hp') || null);
+  if (h.pinch && !q.press) pressStart(q, now); else if (h.pinch && q.press) pressMove(q); else if (!h.pinch && q.press) pressEnd(q);
+  if (holoOn) palmMenu(q, h, now);
+}
+
+/* ================= AVUÇ MENÜSÜ ================= */
+const RADIAL = [['news', '📰', 'Haber'], ['weather', '🌤️', 'Hava'], ['market', '💹', 'Piyasa'], ['clock', '🕒', 'Saat'], ['cal', '📅', 'Takvim'],
+                ['notes', '📝', 'Notlar'], ['timer', '⏱️', 'Sayaç'], ['system', '📊', 'Sistem'], ['model', '🌐', '3D'], ['mic', '🎙️', 'Dinle']];
+function palmMenu(q, h, now) {
+  if (q.menu) {
+    if ([...ptrs.values()].some(o => o.hover?.closest('.radial') === q.menu.el)) q.menu.t = now;   // kullanılıyor
+    if (h.g === 'Closed_Fist' || now - q.menu.t > 6000) closeRadial(q);
+    return;
+  }
+  const H = q.hist, steady = H.length > 2 && Math.hypot(H[H.length - 1].x - H[0].x, H[H.length - 1].y - H[0].y) < 45;
+  if (h.g === 'Open_Palm' && steady && !q.press) { q.palmT ||= now; if (now - q.palmT > 450) openRadial(q, h); }
+  else q.palmT = 0;
+}
+function openRadial(q, h) {
+  const [px, py] = isAR() ? toScreen(1 - h.lm[9].x, h.lm[9].y) : [q.x, q.y];
+  const R = 118, mx = clamp(px, R + 50, innerWidth - R - 50), my = clamp(py, R + 70, innerHeight - R - 100);
+  const m = document.createElement('div'); m.className = 'radial'; m.style.left = mx + 'px'; m.style.top = my + 'px';
+  m.innerHTML = RADIAL.map(([k, ic, n], i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / RADIAL.length; return `<button type="button" data-r="${k}" style="left:${(Math.cos(a) * R).toFixed(1)}px;top:${(Math.sin(a) * R).toFixed(1)}px"><i>${ic}</i><small>${n}</small></button>`; }).join('');
+  m.addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b) return; closeRadial(q); radialPick(b.dataset.r, mx, my); });
+  document.body.append(m); q.menu = { el: m, t: performance.now() };
+}
+function closeRadial(q) {
+  if (!q.menu) return; const el = q.menu.el; q.menu = null; q.palmT = performance.now() + 900;   // hemen tekrar açılmasın
+  el.classList.add('out'); setTimeout(() => el.remove(), 220);
+}
+function radialPick(k, x, y) {
+  if (k === 'mic') { listen(); return; }
+  const p = k === 'model' ? showModel() : openPanel(k); if (!p) return;
+  const r = plane.getBoundingClientRect(), f = plane.offsetWidth / (r.width || 1);
+  p.el.style.left = clamp((x - r.left) * f - p.el.offsetWidth / 2, 0, Math.max(0, plane.clientWidth - 80)) + 'px';
+  p.el.style.top = clamp((y - r.top) * f - 60, 0, Math.max(0, plane.clientHeight - 60)) + 'px';
+  front(p); saveLayout(); addLog('✋ ' + PTYPES[k].title);
+}
+
+/* ================= SİSTEM PANELİ ================= */
+const stats = { fps: 0, ms: 0, last: 0, hands: 0 };
+const RING_C = 97.4;
+function initSystem(p) {
+  p.body.innerHTML = `<div class="sys">${[['fps', 'FPS'], ['ms', 'Takip'], ['hands', 'Eller'], ['net', 'Ağ']].map(([k, n]) =>
+    `<div class="ring" data-k="${k}"><div class="rw"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" class="bg"/><circle cx="18" cy="18" r="15.5" class="fg" stroke-dasharray="0 ${RING_C}"/></svg><b>–</b></div><small>${n}</small></div>`).join('')}</div>
+    <ul class="ctl sysl"></ul><p class="note">iPad'in işlemci ve bellek verisini web sayfaları okuyamıyor; burada Jarvis'in kendi durumu var.</p>`;
+  p.timer = setInterval(() => ws.panels.has(p.id) ? renderSystem(p) : clearInterval(p.timer), 1000);
+}
+function renderSystem(p) {
+  const set = (k, pct, txt, warn) => { const r = p.body.querySelector(`.ring[data-k="${k}"]`); if (!r) return; r.querySelector('.fg').setAttribute('stroke-dasharray', `${(clamp(pct, 0, 1) * RING_C).toFixed(1)} ${RING_C}`); r.querySelector('b').textContent = txt; r.classList.toggle('warn', !!warn); };
+  set('fps', stats.fps / 60, running ? Math.round(stats.fps) : '–', running && stats.fps < 15);
+  set('ms', stats.ms / 50, running ? Math.round(stats.ms) + 'ms' : '–', stats.ms > 40);
+  set('hands', stats.hands / 2, String(stats.hands));
+  set('net', navigator.onLine ? 1 : 0, navigator.onLine ? 'Açık' : 'Yok', !navigator.onLine);
+  p.body.querySelector('.sysl').innerHTML = [
+    ['Beyin', $('bstat').textContent.replace(/^Beyin:\s*/, '')], ['Kamera', video.videoWidth ? `${video.videoWidth}×${video.videoHeight}` : 'kapalı'],
+    ['Açık panel', ws.panels.size], ['Ses', voice?.name || '—'], ['Mod', isAR() ? 'AR' : 'Masa'],
+  ].map(([a, b]) => `<li><span>${esc(a)}</span><b>${esc(b)}</b></li>`).join('');
 }
 
 /* ================= İKİ EL ================= */
@@ -1673,8 +1822,9 @@ function twoHands(hands) {
   const [a, b] = hands[0].mid.x < hands[1].mid.x ? [hands[0].mid, hands[1].mid] : [hands[1].mid, hands[0].mid];
   const d = Math.hypot(b.x - a.x, b.y - a.y) || 0.001, ang = Math.atan2(b.y - a.y, b.x - a.x);
   if (!twoStart) {
-    if (press) pressEnd(true);
-    const tp = holoOn ? panelAt(cx, cy) : null;
+    cancelPresses();
+    const [ax, ay] = toScreen(a.x, a.y), [bx, by] = toScreen(b.x, b.y);
+    const tp = holoOn ? panelAt((ax + bx) / 2, (ay + by) / 2) : null;
     twoStart = { d, ang, tp, scale: tp ? (tp.type === 'model' && holo ? holo.tscale : tp.scale) : 1, rz: holo?.tz ?? 0, zoom };
   }
   const ratio = d / twoStart.d, tp = twoStart.tp;
@@ -1699,6 +1849,7 @@ function endTwo() {
 /* ================= Komutlar ================= */
 function fire(k, now) {
   const c = CMDS[k]; if (!c) return;
+  if (holoOn && k === 'Open_Palm') return;   // masada açık avuç menüyü açar (palmMenu)
   cool = now + SENS.cool[lvl];
   const el = document.querySelector(`.cmd[data-k="${k}"]`);
   el?.classList.add('active'); setTimeout(() => el?.classList.remove('active'), 700);
@@ -1707,7 +1858,7 @@ function fire(k, now) {
   if (holoOn && c.holo) {
     if (k === 'Swipe_R' || k === 'Swipe_L') { if (holo) setModel(holo.idx + (k === 'Swipe_R' ? 1 : -1)); else showModel(); return; }
     if (k === 'Thumb_Up' || k === 'Thumb_Down') {
-      const f = k === 'Thumb_Up' ? 1.15 : 1 / 1.15, p = panelAt(cx, cy);
+      const f = k === 'Thumb_Up' ? 1.15 : 1 / 1.15, p = lastPtr && !lastPtr.el.hidden ? panelAt(lastPtr.x, lastPtr.y) : null;
       if (p?.type === 'model' && holo) holo.tscale = clamp(holo.tscale * f, 0.3, 3);
       else if (p) { p.scale = clamp(p.scale * f, 0.6, 1.8); applyScale(p); saveLayout(); }
       else toast('İmleci bir panelin üstüne getir');
@@ -1742,11 +1893,15 @@ function analyze(res) {
     const pinch = d(lm[4], lm[8]) / size < 0.3 && g !== 'Closed_Fist';
     if (pinch) { g = 'Pinch'; s = 1; }
     if (s < SENS.thr[lvl]) g = 'None';
-    hands.push({ g, s, lm, pinch, mid: { x: 1 - (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 } });
+    let id = (res.handedness?.[i]?.[0] || res.handednesses?.[i]?.[0])?.categoryName || 'h' + i;
+    if (hands.some(o => o.id === id)) id += '2';
+    hands.push({ id, g, s, lm, pinch, mid: { x: 1 - (lm[4].x + lm[8].x) / 2, y: (lm[4].y + lm[8].y) / 2 } });
   }
   return hands;
 }
-function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+let cvRect = { left: 0, top: 0, width: 1, height: 1 };
+function resize() { const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2); cvRect = r; cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+addEventListener('scroll', () => { cvRect = cv.getBoundingClientRect(); }, { passive: true });
 new ResizeObserver(resize).observe($('stage'));
 let pdfResizeT; new ResizeObserver(() => { if (pdfDoc) { clearTimeout(pdfResizeT); pdfResizeT = setTimeout(renderPdf, 250); } }).observe($('pdfwrap'));
 function draw(hands) {
@@ -1754,7 +1909,9 @@ function draw(hands) {
   ctx.clearRect(0, 0, cw, ch); if (!vw) return;
   const sc = Math.max(cw / vw, ch / vh), dw = vw * sc, dh = vh * sc, dx = (cw - dw) / 2, dy = (ch - dh) / 2;
   ctx.save(); ctx.translate(cw, 0); ctx.scale(-1, 1); ctx.drawImage(video, dx, dy, dw, dh); ctx.restore();
+  view = { cw, dx, dy, dw, dh, k: cw / (cvRect.width || 1), left: cvRect.left, top: cvRect.top };
   if (!hands.length) return;
+  ctx.globalAlpha = isAR() ? 0.5 : 1;
   const P = p => [cw - (dx + p.x * dw), dy + p.y * dh];
   const acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim();
   const r = Math.max(2.5, cw / 200);
@@ -1765,6 +1922,7 @@ function draw(hands) {
     ctx.stroke(); ctx.shadowBlur = 0;
     for (let i = 0; i < lm.length; i++) { const [x, y] = P(lm[i]); ctx.fillStyle = (i === 4 || i === 8) ? '#fff' : acc; ctx.beginPath(); ctx.arc(x, y, i === 4 || i === 8 ? r * 1.5 : r, 0, 7); ctx.fill(); }
   }
+  ctx.globalAlpha = 1;
 }
 
 function loop() {
@@ -1776,7 +1934,13 @@ function loop() {
       lastFaceCheck = now;
       try { seenFace(faceDet.detectForVideo(video, now).detections.length > 0, now); } catch (e) { console.warn(e); }
     }
-    if (!asleep) { try { lastRes = rec.recognizeForVideo(video, now); } catch (e) { console.warn(e); } }
+    if (!asleep) {
+      const t0 = performance.now();
+      try { lastRes = rec.recognizeForVideo(video, now); } catch (e) { console.warn(e); }
+      stats.ms = stats.ms * 0.9 + (performance.now() - t0) * 0.1;
+      if (stats.last) stats.fps = stats.fps * 0.9 + (1000 / Math.max(1, now - stats.last)) * 0.1;
+      stats.last = now;
+    }
   }
   if (asleep) { requestAnimationFrame(loop); return; }
 
@@ -1790,8 +1954,10 @@ function loop() {
   const two = hands.length === 2 && hands[0].pinch && hands[1].pinch && (holoOn || !!pdfDoc);
   if (two) twoHands(hands); else endTwo();
 
-  if (mouseOn && h0 && !two) airMouse(h0, now);
-  else if (!h0 || !mouseOn) { if (press) pressEnd(true); if (mouseOn) hideCursor(); pinchOff = null; }
+  stats.hands = hands.length;
+  // Masada her el kendi imlecini kullanır; masa dışında tek imleç
+  if (mouseOn && !two) for (const h of (holoOn ? hands : hands.slice(0, 1))) airMouse(h, now);
+  for (const q of ptrs.values()) if (!mouseOn || now - q.seen > 450) hidePtr(q);
 
   // PDF: hava faresi kapalıyken çimdikle tutup sürükle
   const dragging = !!pdfDoc && !mouseOn && !two && g === 'Pinch' && !!lm;
@@ -1803,7 +1969,7 @@ function loop() {
 
   // Kaydırma hareketi (imleç açıkken yalnızca açık avuçla)
   let moving = false;
-  const swipeOK = lm && !dragging && !two && !press && (!mouseOn || g === 'Open_Palm');
+  const swipeOK = lm && !dragging && !two && !anyPress() && !anyMenu() && (!mouseOn || g === 'Open_Palm');
   if (swipeOK) {
     hist.push({ t: now, x: 1 - lm[0].x, y: lm[0].y });
     hist = hist.filter(q => now - q.t < 280);
@@ -1819,7 +1985,7 @@ function loop() {
   if (g !== cur) { fired = false; cur = g; holdStart = now; }
   else if (moving) holdStart = now;
   const c = CMDS[g], HOLD = SENS.hold[lvl];
-  const suppressed = g === 'Pinch' || (mouseOn && g === 'Pointing_Up') || dragging || two || !!press;
+  const suppressed = g === 'Pinch' || (mouseOn && g === 'Pointing_Up') || dragging || two || anyPress();
   $('gesture').textContent = two ? '🙌 İki el' : c ? `${c.icon} ${c.name}` : (lm ? 'El görüldü' : '—');
   $('conf').textContent = mouseOn && lm && (g === 'Pointing_Up' || g === 'Pinch' || g === 'None') ? 'Hava faresi' : c ? `${labelOf(c)} · %${Math.round(s * 100)}` : (lm ? 'Bir hareket yap' : 'El bekleniyor');
   const ready = g !== 'None' && !fired && now > cool && !suppressed;
