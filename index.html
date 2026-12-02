@@ -165,6 +165,56 @@ body.holo aside{display:none}
 .m3c button{min-height:36px;padding:2px 12px;background:rgba(6,18,26,.8)}
 .hp-b #jhome{display:flex;flex-direction:column;height:100%}
 .hp-b #chat{max-height:none;flex:1}
+/* Hava */
+.wxh{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.wxt{font:700 58px/1 Rajdhani,sans-serif;text-shadow:0 0 18px rgba(62,230,255,.5)}
+.wxm{display:flex;flex-direction:column;font-size:13px;color:var(--dim);text-align:right}
+.wxm b{color:var(--ink);font-size:17px}
+.wxhr{display:flex;gap:6px;overflow-x:auto;margin:10px 0;padding-bottom:4px}
+.wxhr div{flex:none;width:54px;text-align:center;border:1px solid rgba(62,230,255,.18);border-radius:10px;padding:4px 0;display:flex;flex-direction:column;font-size:13px}
+.wxhr small{color:var(--dim)} .wxhr i{font-style:normal;font-size:11px;color:var(--acc)}
+.wxd{list-style:none;margin:0;padding:0;font-size:14px}
+.wxd li{display:grid;grid-template-columns:62px 30px 44px minmax(0,1fr);gap:6px;padding:4px 0;border-bottom:1px solid rgba(62,230,255,.12);align-items:center}
+.wxd b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap} .wxd .pp{color:var(--acc);font-size:12px}
+.wxf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+/* Piyasa */
+.mr{display:grid;grid-template-columns:minmax(0,1fr) auto 76px;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid rgba(62,230,255,.15)}
+.mr b{font:700 21px Rajdhani,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mr i{font-style:normal;font-size:13px;text-align:right;white-space:nowrap}
+.up{color:#6ee7a8} .dn{color:#ff8a8a}
+/* Notlar */
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tabs button{flex:1;font-size:14px;padding:6px 8px;min-height:40px}
+.tabs .on{background:var(--acc);color:#04202a}
+.nadd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;margin-bottom:6px}
+.tdl{list-style:none;margin:0;padding:0;font-size:15px}
+.tdl li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid rgba(62,230,255,.15)}
+.tdl.nt li{grid-template-columns:minmax(0,1fr) auto}
+.tdl li small{display:block;color:var(--dim);font-size:12px}
+.tdl li.done span{text-decoration:line-through;color:var(--dim)}
+.tdl li.empty{display:block;color:var(--dim);border:0}
+.tdl button{min-height:34px;padding:0 10px}
+.ck{width:34px;padding:0!important;color:var(--acc)}
+/* Zamanlayıcı */
+.tmq{display:flex;flex-wrap:wrap;gap:6px}
+.tmq button{flex:1 1 auto;min-height:40px;padding:4px 10px}
+.tml{list-style:none;padding:0;margin:10px 0}
+.tml li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(62,230,255,.15)}
+.tml li.empty{display:block;color:var(--dim);border:0}
+.tml button{min-height:34px;padding:0 10px}
+.tmr{font:700 24px Rajdhani,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tmb{grid-column:1/-1;height:4px;background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden}
+.tmb i{display:block;height:100%;background:var(--acc);width:0}
+.alf{display:grid;grid-template-columns:104px minmax(0,1fr) auto;gap:6px}
+.ringing{animation:ring .6s ease-in-out infinite alternate}
+@keyframes ring{to{box-shadow:0 0 40px var(--warm);border-color:var(--warm)}}
+/* Ayarlar listeleri */
+.ctl{list-style:none;padding:0;margin:8px 0 0;font-size:14px}
+.ctl li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+.ctl li button{min-height:32px;padding:0 10px}
+.ok{color:#6ee7a8} .bad{color:#ff9a9a}
+#chat .src{font-size:12px;color:var(--dim);margin-top:6px}
+.nh{grid-template-columns:minmax(0,1fr) auto auto!important}
 /* Uyku */
 #sleep{position:fixed;inset:0;z-index:80;background:rgba(1,6,9,.94);display:grid;place-content:center;text-align:center;gap:14px;color:var(--dim)}
 #sleep .reactor{opacity:.35;animation-duration:5s}
@@ -204,8 +254,12 @@ body.holo aside{display:none}
     <div id="ws"><div id="plane"></div></div>
     <nav id="dock">
       <button type="button" data-add="news">📰 Haber</button>
+      <button type="button" data-add="weather">🌤️ Hava</button>
+      <button type="button" data-add="market">💹 Piyasa</button>
       <button type="button" data-add="clock">🕒 Saat</button>
       <button type="button" data-add="cal">📅 Takvim</button>
+      <button type="button" data-add="notes">📝 Notlar</button>
+      <button type="button" data-add="timer">⏱️ Sayaç</button>
       <button type="button" data-add="music">🎵 Müzik</button>
       <button type="button" data-add="model">🌐 3D</button>
       <button type="button" data-add="jarvis">💬 Jarvis</button>
@@ -258,6 +312,19 @@ body.holo aside{display:none}
         <div class="row two"><span>Model</span><input type="text" id="gmodel" value="openai/gpt-oss-120b" autocomplete="off"></div>
         <p class="note">Ücretsiz anahtarı console.groq.com adresinden alırsın. Anahtar yalnızca bu cihazda saklanır. Groq'a yalnızca metin gider; kamera asla gitmez.</p>
       </div>
+      <label class="chk"><input type="checkbox" id="web" checked> İnternetten bilgi kullan (Wikipedia, güncel haberler)</label>
+      <h3 style="margin-top:10px">HAFIZA</h3>
+      <ul id="memlist" class="ctl"></ul>
+      <p class="note">"Adım Ahmet", "hatırla: kahveyi şekersiz içerim" gibi söyle. Hafıza yalnızca bu iPad'de saklanır.</p>
+    </details>
+
+    <details class="panel" id="connd">
+      <summary>BAĞLANTI (haberler için)</summary>
+      <p class="note">Haber siteleri tarayıcıdan doğrudan okunmaya izin vermiyor. Jarvis birkaç ücretsiz yolu sırayla dener. En sağlamı, kendi ücretsiz Cloudflare sunucun: adresini ve anahtarını buraya yaz.</p>
+      <div class="row two"><span>Sunucu adresi</span><input type="text" id="wurl" placeholder="https://jarvis.kullanici.workers.dev" autocomplete="off" autocapitalize="off"></div>
+      <div class="row two"><span>Gizli anahtar</span><input type="password" id="wkey" placeholder="worker.js içindeki KEY" autocomplete="off"></div>
+      <div class="btns"><button type="button" class="ghost" id="ctestbtn">Bağlantı testi</button></div>
+      <ul id="ctest" class="ctl"></ul>
     </details>
 
     <div class="panel">
@@ -508,11 +575,36 @@ async function* streamLocal(messages) {
 }
 
 /* ---------- Yerel komutlar (beyne gitmeden) ---------- */
+const MKW = { dolar: 'usd', euro: 'eur', avro: 'eur', 'gram altın': 'gram', 'ons altın': 'ons', altın: 'gram', bitcoin: 'btc', ethereum: 'eth' };
+const sayNum = v => v >= 100 ? Math.round(v).toLocaleString('tr-TR') : v.toFixed(2).replace('.', ',');
 function intent(t) {
-  const s = t.toLocaleLowerCase('tr');
+  const s = t.toLocaleLowerCase('tr').trim();
+  let m;
+  // Hafıza
+  if ((m = t.trim().match(/^(?:benim\s+)?ad[ıi]m\s+([A-Za-zÇĞİÖŞÜçğıöşü]+)/i))) { const n = m[1].charAt(0).toLocaleUpperCase('tr') + m[1].slice(1); store.set('uname', n); renderMem(); return `Memnun oldum ${n}. Adınızı hatırlayacağım.`; }
+  if ((m = t.trim().match(/^(?:bunu\s+|şunu\s+)?hatırla[:,]?\s+(.+)/i))) { memory.push(m[1].trim()); saveMem(); return 'Hafızama kaydettim efendim.'; }
+  if (/(ne(ler)?i? hatırlıyorsun|hafızanı oku|hakkımda ne biliyorsun)/.test(s)) { const l = [userName() && `adınız ${userName()}`, ...memory].filter(Boolean); return l.length ? 'Hatırladıklarım: ' + l.join('; ') + '.' : 'Henüz hafızamda bir şey yok efendim.'; }
+  if (/(hafızanı|hafızayı) (sil|temizle)/.test(s)) { memory = []; store.set('uname', ''); saveMem(); return 'Hafızamı temizledim efendim.'; }
+  // Notlar ve yapılacaklar
+  if ((m = t.trim().match(/^(?:bir\s+)?not\s+(?:al|et)[:,]?\s+(.+)/i)) || (m = t.trim().match(/^(.+?)\s+diye\s+not\s+al/i))) { addNote(m[1].trim()); return 'Not aldım efendim.'; }
+  if ((m = t.trim().match(/yapılacak(?:lar)?(?:a|lara|\s+listesine)?\s+ekle[:,]?\s+(.+)/i)) || (m = t.trim().match(/^(.+?)\s+(?:yapılacaklara|yapılacaklar\s+listesine|listeme)\s+ekle/i))) { addTodo(m[1].trim()); return 'Yapılacaklar listesine ekledim.'; }
+  if (/yapılacak(lar)?(ım|ımı|ları|larımı)?\s+(oku|neler|ne var)|yapılacaklarım/.test(s)) { const l = todos.filter(x => !x.done); return l.length ? `${l.length} işiniz var: ` + l.map(x => x.text).join(', ') + '.' : 'Bekleyen işiniz yok efendim.'; }
+  if (/notlar(ım)?(ı)?\s+oku|notlarım/.test(s)) return notes.length ? 'Son notlarınız: ' + notes.slice(0, 5).map(x => x.text).join('. ') + '.' : 'Henüz notunuz yok efendim.';
+  // Zamanlayıcı, alarm, pomodoro
+  if (/pomodoro/.test(s)) { startPomodoro(); return '25 dakikalık odak süresi başladı efendim.'; }
+  if (/(zamanlayıcı|sayaç|alarm)\S*\s+(iptal|sil|kapat|durdur)/.test(s)) { timers = []; saveTimers(); stopBeep(); refreshPanels('timer'); return 'Tüm zamanlayıcı ve alarmlar iptal edildi.'; }
+  if ((m = s.match(/(\d+)\s*(saniye|sn|dakika|dk|saat)\S*/)) && /(zamanlayıcı|sayaç|geri sayım|kur|sonra|hatırlat|başlat)/.test(s) && !/alarm/.test(s) && !/saat\s*\d/.test(s)) {
+    const sec = +m[1] * (/^s(aniye|n)/.test(m[2]) ? 1 : /^d/.test(m[2]) ? 60 : 3600);
+    if (sec > 0) { addTimer(sec); return `${durName(sec)} zamanlayıcı kuruldu efendim.`; }
+  }
+  if (/alarm/.test(s) && (m = s.match(/(\d{1,2})(?:[:.](\d{2}))?/))) {
+    let h = +m[1]; const mn = +(m[2] || 0);
+    if (/(akşam|öğleden sonra|gece)/.test(s) && h < 12) h += 12;
+    if (h <= 23 && mn <= 59) { const d = addAlarm(h, mn, undefined, /yarın/.test(s)); return `${d.getDate() !== new Date().getDate() ? 'Yarın' : 'Bugün'} saat ${pad(h)}:${pad(mn)} için alarm kuruldu efendim.`; }
+  }
   // Takvime ekle: "yarın saat 15'te toplantı ekle"
   const ev = s.match(/(bugün|yarın)?\s*(?:saat\s*)?(\d{1,2})(?:[:.](\d{2}))?\S*\s+(.+?)\s+(?:ekle|kaydet|hatırlat)/);
-  if (ev && +ev[2] < 24) {
+  if (ev && +ev[2] < 24 && /saat|bugün|yarın|[:.]\d{2}|'/.test(s)) {
     const d = new Date(); if (ev[1] === 'yarın') d.setDate(d.getDate() + 1);
     const time = `${pad(+ev[2])}:${ev[3] || '00'}`, title = ev[4].replace(/^(takvime|ajandama|ajandaya)\s+/, '');
     addEvent(ymd(d), time, title.charAt(0).toLocaleUpperCase('tr') + title.slice(1));
@@ -523,14 +615,30 @@ function intent(t) {
     const l = upcomingToday();
     return l.length ? `Bugün ${l.length} etkinliğiniz var. ` + l.map(e => `${e.time || ''} ${e.title}`).join(', ') + '.' : 'Bugün takviminizde başka etkinlik yok efendim.';
   }
+  // Hava durumu
+  if (/(hava|yağmur|kar yağ|kaç derece|sıcaklık|şemsiye)/.test(s) && !/fare/.test(s)) {
+    const day = /yarın/.test(s) ? 1 : 0, cm = t.match(/([A-ZÇĞİÖŞÜ][a-zçğıöşü]+)'?(?:da|de|ta|te)\b/);
+    return (async () => { let loc = getLoc(); if (cm) loc = await geocode(cm[1]); if (!loc) loc = await locate(); return wxSay(await getWeather(loc), day); })();
+  }
+  // Piyasa
+  const mk = Object.keys(MKW).find(k => s.includes(k));
+  if (mk && /(kaç|ne kadar|fiyat|kaçta|oldu|kuru|durum|ne alemde)/.test(s)) {
+    return (async () => {
+      const d = await getMarket(), r = d.rows.find(x => x.k === MKW[mk]);
+      if (!r) return 'Bu veriye şu an ulaşamıyorum efendim.';
+      return `${r.n} şu an ${sayNum(r.p)} ${r.cur === '₺' ? 'lira' : 'dolar'}${r.c != null ? `, son 24 saatte yüzde ${Math.abs(r.c).toFixed(1).replace('.', ',')} ${r.c >= 0 ? 'artışta' : 'düşüşte'}` : ''}.`;
+    })();
+  }
+  // Haber bülteni
+  if (/(haber bülteni|bülten|günün haberleri|haberleri (oku|özetle|anlat)|gündemde ne var|neler oluyor)/.test(s)) { bulletin(); return { silent: true }; }
   if (/(hologram|masa|çalışma alanı)/.test(s)) {
     if (/kapat|gizle/.test(s)) { closeWS(); return 'Masa kapatıldı efendim.'; }
     openWS(); return 'Masa açılıyor efendim.';
   }
-  if (/haber/.test(s) && /(aç|göster|getir|oku)/.test(s)) { openWS(); openPanel('news'); return 'Haberler geliyor efendim.'; }
+  if (/haber/.test(s) && /(aç|göster|getir)/.test(s)) { openWS(); openPanel('news'); return 'Haberler geliyor efendim.'; }
   const mi = MODELS.findIndex(x => s.includes(x.key));
   if (mi >= 0 && /(göster|aç|geç)/.test(s)) { openWS(); showModel(mi); return MODELS[mi].name + ' modeli efendim.'; }
-  if (/(müzik|şarkı|radyo)/.test(s)) {
+  if (/(müzi[kğ]|şarkı|radyo)/.test(s)) {
     if (/(durdur|duraklat|kapat|sus)/.test(s)) { audio.pause(); return 'Müzik durdu efendim.'; }
     if (/(sonraki|geç|atla)/.test(s)) { playTrack(curTrack + 1); return 'Sonraki şarkı.'; }
     if (/önceki/.test(s)) { playTrack(curTrack - 1); return 'Önceki şarkı.'; }
@@ -548,29 +656,44 @@ async function ask(text, opts = {}) {
   text = text.trim(); if (!text) return;
   stopAll(false);
   if (!opts.noIntent) {
-    const quick = intent(text);
-    if (quick) { bubble('u', text); $('q').value = ''; bubble('a', quick); speak(quick); setState(running ? 'on' : 'off'); return; }
+    let quick = null;
+    try { quick = intent(text); } catch (e) { quick = '⚠️ ' + e.message; }
+    if (quick?.silent) { $('q').value = ''; setState(running ? 'on' : 'off'); return; }
+    if (quick) {
+      bubble('u', text); $('q').value = ''; const out = bubble('a', '…');
+      try { const r = await quick; out.textContent = r; speak(r); }
+      catch (e) { out.textContent = '⚠️ ' + (e.message || e); out.classList.add('err'); speak(e.message); }
+      setState(running ? 'on' : 'off'); return;
+    }
   }
   bubble('u', opts.label || text); $('q').value = '';
-  history.push({ role: 'user', content: text }); history = history.slice(-10);
   const out = bubble('a', '…'); busy = true; setState('think');
   abortCtl = new AbortController();
+  let ctxInfo = '', sources = [];
+  if (!opts.noIntent && needsWeb(text)) {
+    out.textContent = '🔎 Araştırıyorum…';
+    try { const r = await research(text); ctxInfo = r.info; sources = r.src; } catch {}
+    if (!busy) return;
+  }
+  history.push({ role: 'user', content: text }); history = history.slice(-10);
   let full = '', pending = '', first = true;
   try {
-    const messages = [{ role: 'system', content: SYSTEM() }, ...history];
+    const sys = SYSTEM() + memoryText() + (ctxInfo ? `\n\nGüncel bilgiler (cevabını bunlara dayandır, uydurma):\n${ctxInfo}` : '');
+    const messages = [{ role: 'system', content: sys }, ...history];
     const gen = $('brain').value === 'groq' ? streamGroq(messages, abortCtl.signal) : streamLocal(messages);
     for await (const d of gen) {
       if (!busy) break;
       full += d; pending += d; out.textContent = full; $('chat').scrollTop = $('chat').scrollHeight;
-      let m;
-      while ((m = pending.match(/^([\s\S]*?[.!?…:])(\s+)/))) {
+      let mm;
+      while ((mm = pending.match(/^([\s\S]*?[.!?…:])(\s+)/))) {
         if (first) { window.speechSynthesis?.cancel(); first = false; }
-        speakQ(m[1]); pending = pending.slice(m[0].length);
+        speakQ(mm[1]); pending = pending.slice(mm[0].length);
       }
     }
     if (first) window.speechSynthesis?.cancel();
     speakQ(pending);
     if (!full) out.textContent = '(cevap gelmedi)';
+    else if (sources.length) { const d = document.createElement('div'); d.className = 'src'; d.textContent = 'Kaynak: ' + sources.join(' · '); out.append(d); }
     history.push({ role: 'assistant', content: full }); history = history.slice(-10);
   } catch (e) {
     if (e.name !== 'AbortError') { out.textContent = '⚠️ ' + e.message; out.classList.add('err'); speak(e.message); history.pop(); }
@@ -581,7 +704,7 @@ $('askf').addEventListener('submit', e => { e.preventDefault(); ask($('q').value
 function stopAll(resetState = true) {
   if (recog) { try { recog.abort(); } catch {} recog = null; $('mic').classList.remove('on'); }
   if (busy) { busy = false; abortCtl?.abort(); try { engine?.interruptGenerate(); } catch {} }
-  window.speechSynthesis?.cancel();
+  window.speechSynthesis?.cancel(); stopBeep();
   if (resetState) setState(running ? 'on' : 'off');
 }
 
@@ -649,25 +772,41 @@ $('pdf').addEventListener('scroll', updatePdfInfo, { passive: true });
 function goPage(d) { const pages = $('pdf').children, n = Math.max(0, Math.min(pages.length - 1, curPage() + d)); pages[n]?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function setZoom(z) { zoom = Math.max(0.6, Math.min(2.5, z)); renderPdf(); }
 
-/* ================= İnternetten metin alma (haberler) ================= */
-// Önce doğrudan dener; site izin vermezse ücretsiz CORS aracılarını kullanır (yalnızca haber adresi gider).
-const PROXIES = [u => u, u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u), u => 'https://corsproxy.io/?url=' + encodeURIComponent(u)];
+/* ================= İnternetten veri alma (katmanlı) ================= */
+const fetchT = async (url, ms = 10000, opts = {}) => {
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), ms);
+  try { return await fetch(url, { ...opts, signal: ctl.signal }); } finally { clearTimeout(to); }
+};
+const workerCfg = () => ({ u: store.get('wurl', '').trim().replace(/\/+$/, ''), k: store.get('wkey', '').trim() });
+// Sırayla denenen yollar: kendi sunucun → doğrudan → ücretsiz aracılar
+const ROUTES = {
+  worker: u => { const w = workerCfg(); return w.u ? `${w.u}/?url=${encodeURIComponent(u)}&key=${encodeURIComponent(w.k)}` : null; },
+  direct: u => u,
+  allorigins: u => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(u),
+  codetabs: u => 'https://api.codetabs.com/v1/proxy/?quest=' + encodeURIComponent(u),
+};
+let routeOK = loadJSON('routes', {});
 function decodeBuf(buf, ct) {
   let cs = (ct.match(/charset=([\w-]+)/i) || [])[1];
   if (!cs) { const head = new TextDecoder('windows-1252').decode(buf.slice(0, 2048)); cs = (head.match(/encoding=["']([\w-]+)/i) || head.match(/charset=["']?([\w-]+)/i) || [])[1]; }
   try { return new TextDecoder(cs || 'utf-8').decode(buf); } catch { return new TextDecoder('utf-8').decode(buf); }
 }
-async function getText(url) {
+async function getText(url, skip = []) {
+  const host = new URL(url).hostname, order = ['worker', 'direct', 'allorigins', 'codetabs'].filter(r => !skip.includes(r));
+  if (routeOK[host]) order.sort((a, b) => (b === routeOK[host]) - (a === routeOK[host]));
   let last;
-  for (const px of PROXIES) {
+  for (const name of order) {
+    const u = ROUTES[name](url); if (!u) continue;
     try {
-      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
-      const r = await fetch(px(url), { signal: ctl.signal }); clearTimeout(to);
-      if (!r.ok) { last = new Error('HTTP ' + r.status); continue; }
-      return decodeBuf(await r.arrayBuffer(), r.headers.get('content-type') || '');
+      const r = await fetchT(u, name === 'direct' ? 6000 : 12000);
+      if (!r.ok) { last = new Error(`${name}: HTTP ${r.status}`); continue; }
+      const txt = decodeBuf(await r.arrayBuffer(), r.headers.get('content-type') || '');
+      if (!txt || txt.length < 50) { last = new Error(name + ': boş yanıt'); continue; }
+      if (routeOK[host] !== name) { routeOK[host] = name; store.set('routes', JSON.stringify(routeOK)); }
+      return txt;
     } catch (e) { last = e; }
   }
-  throw new Error('Kaynağa ulaşılamadı' + (last?.message ? ` (${last.message})` : ''));
+  throw new Error('Kaynağa ulaşılamadı' + (last ? ` (${last.message || last.name})` : ''));
 }
 function parseFeed(xml) {
   const doc = new DOMParser().parseFromString(xml, 'text/xml');
@@ -690,13 +829,46 @@ function ago(d) {
   const m = Math.round((Date.now() - t) / 60000);
   return m < 1 ? 'şimdi' : m < 60 ? `${m} dk önce` : m < 1440 ? `${Math.round(m / 60)} sa önce` : new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
 }
-async function fullText(url) {
-  const doc = new DOMParser().parseFromString(await getText(url), 'text/html');
+// RSS: önce kendi yollarımız, olmazsa rss2json (ücretsiz, günde 10.000 istek)
+async function getFeed(url) {
+  try { const items = parseFeed(await getText(url)); if (items.length) return items; throw new Error('Akış boş'); }
+  catch (e1) {
+    try {
+      const r = await fetchT('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(url), 12000);
+      const j = await r.json(); if (j.status !== 'ok') throw new Error(j.message || 'rss2json');
+      return j.items.map(it => {
+        const dd = new DOMParser().parseFromString(it.description || it.content || '', 'text/html');
+        return { title: new DOMParser().parseFromString(it.title || '', 'text/html').body.textContent.trim(), link: it.link,
+                 summary: (dd.body.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 500), date: it.pubDate,
+                 img: it.thumbnail || it.enclosure?.link || dd.querySelector('img')?.getAttribute('src') || '' };
+      }).filter(i => i.title);
+    } catch { throw e1; }
+  }
+}
+function extractParas(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
   doc.querySelectorAll('script,style,nav,header,footer,aside,form,noscript,figcaption,[class*=related],[class*=comment],[class*=share]').forEach(e => e.remove());
   const grab = root => [...root.querySelectorAll('p')].map(p => p.textContent.replace(/\s+/g, ' ').trim()).filter(t => t.length > 40);
   const root = doc.querySelector('[itemprop=articleBody],article,.article-body,.story-body,.news-content,main');
   let ps = root ? grab(root) : [];
   if (ps.length < 3) ps = grab(doc.body);
+  return ps;
+}
+// Jina Reader: sayfayı temiz metne çevirir (ücretsiz, anahtarsız dakikada 20 istek)
+function jinaParas(t) {
+  const body = t.split(/Markdown Content:\s*/)[1] || t;
+  return body.split(/\n\s*\n/).map(x => x.replace(/!\[[^\]]*\]\([^)]*\)/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[#*_>`|]/g, '').replace(/\s+/g, ' ').trim())
+    .filter(x => x.length > 60 && !/^(-{3,}|=+|Title:|URL Source:|Published Time:)/.test(x));
+}
+async function readerJina(url) {
+  const r = await fetchT('https://r.jina.ai/' + url, 25000); if (!r.ok) throw new Error('Jina ' + r.status);
+  return jinaParas(await r.text());
+}
+async function fullText(url) {
+  let ps = [];
+  if (workerCfg().u) { try { ps = extractParas(await getText(url)); } catch {} }
+  if (ps.length < 3) { try { ps = await readerJina(url); } catch {} }
+  if (ps.length < 3) { try { ps = extractParas(await getText(url, ['worker'])); } catch {} }
   return [...new Set(ps)].slice(0, 80);
 }
 const FEEDS = [
@@ -738,6 +910,292 @@ $('mfiles').addEventListener('change', e => {
   if (files.length) { toast(`🎵 ${files.length} şarkı eklendi`); if (curTrack < 0) playTrack(playlist.length - files.length); else refreshPanels('music'); }
 });
 
+/* ================= HAVA DURUMU (Open-Meteo, anahtarsız) ================= */
+const WMO = {0:['Açık','☀️'],1:['Az bulutlu','🌤️'],2:['Parçalı bulutlu','⛅'],3:['Kapalı','☁️'],45:['Sisli','🌫️'],48:['Kırağılı sis','🌫️'],51:['Hafif çisenti','🌦️'],53:['Çisenti','🌦️'],55:['Yoğun çisenti','🌧️'],56:['Donan çisenti','🌧️'],57:['Donan çisenti','🌧️'],61:['Hafif yağmurlu','🌦️'],63:['Yağmurlu','🌧️'],65:['Şiddetli yağmurlu','🌧️'],66:['Donan yağmur','🌧️'],67:['Donan yağmur','🌧️'],71:['Hafif karlı','🌨️'],73:['Karlı','🌨️'],75:['Yoğun karlı','❄️'],77:['Kar taneli','🌨️'],80:['Hafif sağanaklı','🌦️'],81:['Sağanaklı','🌧️'],82:['Şiddetli sağanaklı','⛈️'],85:['Kar sağanaklı','🌨️'],86:['Yoğun kar sağanaklı','❄️'],95:['Gök gürültülü fırtınalı','⛈️'],96:['Dolulu fırtınalı','⛈️'],99:['Şiddetli dolulu fırtınalı','⛈️']};
+const wmo = c => WMO[c] || ['Bilinmiyor', '🌡️'];
+let wxCache = null;
+const getLoc = () => loadJSON('wloc', null);
+function locate() {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error('Konum desteklenmiyor; hava panelinden şehir yaz.'));
+    navigator.geolocation.getCurrentPosition(async p => {
+      const lat = +p.coords.latitude.toFixed(3), lon = +p.coords.longitude.toFixed(3); let name = 'Konumum';
+      try { const j = await (await fetchT(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=tr`, 6000)).json(); name = j.city || j.locality || j.principalSubdivision || name; } catch {}
+      const loc = { lat, lon, name }; store.set('wloc', JSON.stringify(loc)); wxCache = null; res(loc);
+    }, e => rej(new Error(e.code === 1 ? 'Konum izni verilmedi; hava panelinden şehir yazabilirsin.' : 'Konum alınamadı.')), { timeout: 10000, maximumAge: 3600000 });
+  });
+}
+async function geocode(name) {
+  const j = await (await fetchT(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=tr`, 8000)).json();
+  const g = j.results?.[0]; if (!g) throw new Error(`"${name}" bulunamadı`);
+  return { lat: +g.latitude.toFixed(3), lon: +g.longitude.toFixed(3), name: g.name };
+}
+async function getWeather(loc = getLoc()) {
+  if (!loc) throw new Error('Konum ayarlanmadı');
+  const key = loc.lat + ',' + loc.lon;
+  if (wxCache && wxCache.key === key && Date.now() - wxCache.t < 600000) return wxCache;
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7`;
+  const r = await fetchT(u, 10000); if (!r.ok) throw new Error('Hava servisi yanıt vermedi (' + r.status + ')');
+  const w = { key, t: Date.now(), loc, ...(await r.json()) };
+  wxCache = w; return w;
+}
+function wxSay(w, day = 0) {
+  const d = w.daily, desc = wmo(day === 0 ? w.current.weather_code : d.weather_code[day])[0].toLocaleLowerCase('tr');
+  const mx = Math.round(d.temperature_2m_max[day]), mn = Math.round(d.temperature_2m_min[day]), pp = d.precipitation_probability_max?.[day];
+  const rain = pp != null ? `, yağış ihtimali yüzde ${pp}` : '';
+  if (day === 0) return `${w.loc.name} için şu an ${Math.round(w.current.temperature_2m)} derece ve ${desc}. Bugün en yüksek ${mx}, en düşük ${mn} derece${rain}.`;
+  return `${w.loc.name} için yarın hava ${desc}. En yüksek ${mx}, en düşük ${mn} derece${rain}.`;
+}
+function initWeather(p) {
+  p.body.addEventListener('click', async e => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    if (a === 'loc') { const msg = p.body.querySelector('.wxmsg'); if (msg) msg.textContent = 'Konum alınıyor…'; try { await locate(); p.state.edit = false; renderWeather(p); } catch (err) { toast(err.message, 2500); if (msg) msg.textContent = err.message; } }
+    if (a === 'ref') { wxCache = null; renderWeather(p); }
+    if (a === 'chg') { p.state.edit = true; renderWeather(p); }
+  });
+  p.body.addEventListener('submit', async e => {
+    e.preventDefault(); const v = e.target.querySelector('input').value.trim(); if (!v) return;
+    try { const loc = await geocode(v); store.set('wloc', JSON.stringify(loc)); wxCache = null; p.state.edit = false; renderWeather(p); } catch (err) { toast(err.message, 2200); }
+  });
+  p.timer = setInterval(() => ws.panels.has(p.id) && renderWeather(p, true), 15 * 60000);
+}
+async function renderWeather(p, quiet) {
+  const loc = getLoc();
+  const form = `<form class="wxf"><input type="text" placeholder="Şehir yaz (örn. Ankara)"><button type="submit">Ara</button></form><div class="btns"><button type="button" class="ghost" data-a="loc">📍 Konumumu kullan</button></div><p class="note wxmsg"></p>`;
+  if (!loc || p.state.edit) { p.body.innerHTML = form; return; }
+  if (!quiet) p.body.innerHTML = '<p class="note">Hava durumu alınıyor…</p>';
+  try {
+    const w = await getWeather(loc), c = w.current, [desc, ic] = wmo(c.weather_code), H = w.hourly;
+    const hi = Math.max(0, H.time.findIndex(t => new Date(t) >= new Date(Date.now() - 3600000)));
+    const hours = H.time.slice(hi, hi + 12).map((t, i) => { const k = hi + i, pp = H.precipitation_probability?.[k]; return `<div><small>${t.slice(11, 16)}</small><span>${wmo(H.weather_code[k])[1]}</span><b>${Math.round(H.temperature_2m[k])}°</b>${pp ? `<i>%${pp}</i>` : ''}</div>`; }).join('');
+    const days = w.daily.time.map((t, i) => `<li><span>${i === 0 ? 'Bugün' : new Date(t + 'T12:00').toLocaleDateString('tr-TR', { weekday: 'short' })}</span><span>${wmo(w.daily.weather_code[i])[1]}</span><span class="pp">${w.daily.precipitation_probability_max?.[i] ?? '–'}%</span><b>${Math.round(w.daily.temperature_2m_min[i])}° / ${Math.round(w.daily.temperature_2m_max[i])}°</b></li>`).join('');
+    p.el.querySelector('.hp-h span').textContent = `${ic} Hava · ${loc.name}`;
+    p.body.innerHTML = `<div class="wx"><div class="wxh"><div><div class="wxt">${Math.round(c.temperature_2m)}°</div><div>${ic} ${esc(desc)}</div></div>
+      <div class="wxm"><b>${esc(loc.name)}</b><span>Hissedilen ${Math.round(c.apparent_temperature)}°</span><span>Nem %${c.relative_humidity_2m} · Rüzgâr ${Math.round(c.wind_speed_10m)} km/s</span><span>🌅 ${w.daily.sunrise[0].slice(11, 16)} · 🌇 ${w.daily.sunset[0].slice(11, 16)}</span></div></div>
+      <div class="wxhr">${hours}</div><ul class="wxd">${days}</ul>
+      <div class="btns"><button type="button" class="ghost" data-a="ref">⟳</button><button type="button" class="ghost" data-a="chg">Şehri değiştir</button></div><p class="note">Veri: Open-Meteo.com</p></div>`;
+  } catch (e) { p.body.innerHTML = `<p class="note">Hava durumu alınamadı: ${esc(e.message)}</p>` + form; }
+}
+
+/* ================= PİYASA (Binance canlı; yedek: ECB + CoinGecko) ================= */
+let mkCache = null;
+async function getMarket() {
+  if (mkCache && Date.now() - mkCache.t < 60000) return mkCache;
+  const syms = ['USDTTRY', 'EURUSDT', 'PAXGUSDT', 'BTCTRY', 'ETHTRY'], q = '/api/v3/ticker/24hr?symbols=' + encodeURIComponent(JSON.stringify(syms));
+  let m = null;
+  for (const base of ['https://data-api.binance.vision', 'https://api.binance.com']) {
+    try { const r = await fetchT(base + q, 8000); if (r.ok) { m = Object.fromEntries((await r.json()).map(x => [x.symbol, { p: +x.lastPrice, c: +x.priceChangePercent }])); break; } } catch {}
+  }
+  const rows = [];
+  if (m?.USDTTRY) {
+    const u = m.USDTTRY;
+    rows.push({ k: 'usd', n: 'Dolar', p: u.p, c: u.c, cur: '₺' });
+    if (m.EURUSDT) rows.push({ k: 'eur', n: 'Euro', p: m.EURUSDT.p * u.p, c: m.EURUSDT.c + u.c, cur: '₺' });
+    if (m.PAXGUSDT) rows.push({ k: 'gram', n: 'Gram altın', p: m.PAXGUSDT.p * u.p / 31.1035, c: m.PAXGUSDT.c + u.c, cur: '₺' }, { k: 'ons', n: 'Ons altın', p: m.PAXGUSDT.p, c: m.PAXGUSDT.c, cur: '$' });
+    if (m.BTCTRY) rows.push({ k: 'btc', n: 'Bitcoin', p: m.BTCTRY.p, c: m.BTCTRY.c, cur: '₺' });
+    if (m.ETHTRY) rows.push({ k: 'eth', n: 'Ethereum', p: m.ETHTRY.p, c: m.ETHTRY.c, cur: '₺' });
+    return mkCache = { t: Date.now(), rows, src: 'Binance · canlı (USDT bazlı)' };
+  }
+  try { const j = await (await fetchT('https://api.frankfurter.dev/v1/latest?base=USD&symbols=TRY,EUR', 8000)).json(); rows.push({ k: 'usd', n: 'Dolar', p: j.rates.TRY, cur: '₺' }, { k: 'eur', n: 'Euro', p: j.rates.TRY / j.rates.EUR, cur: '₺' }); } catch {}
+  try {
+    const j = await (await fetchT('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,pax-gold&vs_currencies=try,usd&include_24hr_change=true', 8000)).json();
+    if (j['pax-gold']) rows.push({ k: 'gram', n: 'Gram altın', p: j['pax-gold'].try / 31.1035, c: j['pax-gold'].try_24h_change, cur: '₺' }, { k: 'ons', n: 'Ons altın', p: j['pax-gold'].usd, c: j['pax-gold'].usd_24h_change, cur: '$' });
+    if (j.bitcoin) rows.push({ k: 'btc', n: 'Bitcoin', p: j.bitcoin.try, c: j.bitcoin.try_24h_change, cur: '₺' });
+    if (j.ethereum) rows.push({ k: 'eth', n: 'Ethereum', p: j.ethereum.try, c: j.ethereum.try_24h_change, cur: '₺' });
+  } catch {}
+  if (!rows.length) throw new Error('Piyasa verisine ulaşılamadı');
+  return mkCache = { t: Date.now(), rows, src: 'ECB günlük kur + CoinGecko' };
+}
+const fmtMoney = (v, cur) => (v >= 1000 ? v.toLocaleString('tr-TR', { maximumFractionDigits: 0 }) : v.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })) + ' ' + cur;
+function initMarket(p) {
+  p.body.addEventListener('click', e => { if (e.target.closest('[data-a=ref]')) { mkCache = null; renderMarket(p); } });
+  p.timer = setInterval(() => ws.panels.has(p.id) && renderMarket(p, true), 60000);
+}
+async function renderMarket(p, quiet) {
+  if (!quiet && !p.body.querySelector('.mr')) p.body.innerHTML = '<p class="note">Piyasa verisi alınıyor…</p>';
+  try {
+    const d = await getMarket();
+    p.body.innerHTML = d.rows.map(r => `<div class="mr"><span>${esc(r.n)}</span><b>${esc(fmtMoney(r.p, r.cur))}</b><i class="${r.c == null ? '' : r.c >= 0 ? 'up' : 'dn'}">${r.c == null ? '' : (r.c >= 0 ? '▲ ' : '▼ ') + Math.abs(r.c).toFixed(2).replace('.', ',') + '%'}</i></div>`).join('')
+      + `<div class="btns"><button type="button" class="ghost" data-a="ref">⟳</button><span class="note">${esc(d.src)} · ${new Date(d.t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</span></div><p class="note">Değişimler 24 saatlik. Yatırım tavsiyesi değildir; bankadaki kurlardan biraz farklı olabilir.</p>`;
+  } catch (e) { p.body.innerHTML = `<p class="note">${esc(e.message)}</p><div class="btns"><button type="button" class="ghost" data-a="ref">⟳</button></div>`; }
+}
+
+/* ================= NOTLAR VE YAPILACAKLAR ================= */
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+let todos = loadJSON('todos', []), notes = loadJSON('notes', []);
+const saveTodos = () => store.set('todos', JSON.stringify(todos)), saveNotes = () => store.set('notes', JSON.stringify(notes));
+function addTodo(t) { todos.unshift({ id: uid(), text: t, done: false }); saveTodos(); refreshPanels('notes'); }
+function addNote(t) { notes.unshift({ id: uid(), text: t, t: Date.now() }); saveNotes(); refreshPanels('notes'); }
+function initNotes(p) {
+  p.state.tab ??= 'todo';
+  p.body.addEventListener('click', e => {
+    const tab = e.target.closest('[data-tab]'), tg = e.target.closest('[data-tg]'), del = e.target.closest('[data-ndel]');
+    if (tab) { p.state.tab = tab.dataset.tab; renderNotes(p); saveLayout(); }
+    if (tg) { const x = todos.find(t => t.id === tg.dataset.tg); if (x) { x.done = !x.done; saveTodos(); renderNotes(p); } }
+    if (del) { if (p.state.tab === 'todo') { todos = todos.filter(t => t.id !== del.dataset.ndel); saveTodos(); } else { notes = notes.filter(t => t.id !== del.dataset.ndel); saveNotes(); } renderNotes(p); }
+  });
+  p.body.addEventListener('submit', e => { e.preventDefault(); const v = e.target.querySelector('input').value.trim(); if (v) (p.state.tab === 'todo' ? addTodo : addNote)(v); });
+}
+function renderNotes(p) {
+  const td = p.state.tab === 'todo';
+  const list = td
+    ? todos.map(t => `<li class="${t.done ? 'done' : ''}"><button type="button" class="ghost ck" data-tg="${t.id}">${t.done ? '✓' : ''}</button><span>${esc(t.text)}</span><button type="button" class="ghost" data-ndel="${t.id}">✕</button></li>`).join('')
+    : notes.map(n => `<li><span>${esc(n.text)}<small>${new Date(n.t).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small></span><button type="button" class="ghost" data-ndel="${n.id}">✕</button></li>`).join('');
+  p.body.innerHTML = `<div class="tabs"><button type="button" data-tab="todo" class="${td ? 'on' : 'ghost'}">✅ Yapılacaklar (${todos.filter(t => !t.done).length})</button><button type="button" data-tab="note" class="${td ? 'ghost' : 'on'}">📝 Notlar (${notes.length})</button></div>
+    <form class="nadd"><input type="text" placeholder="${td ? 'Yapılacak ekle…' : 'Not yaz…'}"><button type="submit">Ekle</button></form>
+    <ul class="tdl ${td ? '' : 'nt'}">${list || `<li class="empty">${td ? 'Bekleyen iş yok' : 'Not yok'}</li>`}</ul>
+    <p class="note">Sesle: "not al: …", "yapılacaklara ekle: …", "yapılacaklarımı oku".</p>`;
+}
+
+/* ================= ZAMANLAYICI VE ALARM ================= */
+let timers = loadJSON('timers', []).filter(t => t.end > Date.now());
+const saveTimers = () => store.set('timers', JSON.stringify(timers));
+const fmtDur = ms => { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; return h ? `${h}:${pad(m)}:${pad(ss)}` : `${pad(m)}:${pad(ss)}`; };
+const durName = sec => sec % 3600 === 0 ? `${sec / 3600} saatlik` : sec % 60 === 0 ? `${sec / 60} dakikalık` : `${sec} saniyelik`;
+function addTimer(sec, label, kind = 'timer') { timers.push({ id: uid(), label: label || durName(sec).replace(/lık$|lik$/, ''), end: Date.now() + sec * 1000, dur: sec * 1000, kind }); saveTimers(); refreshPanels('timer'); }
+function addAlarm(h, m, label, tomorrow) {
+  const d = new Date(); d.setHours(h, m, 0, 0); if (d <= new Date() || (tomorrow && d.getDate() === new Date().getDate())) d.setDate(d.getDate() + 1);
+  timers.push({ id: uid(), label: label || `Alarm ${pad(h)}:${pad(m)}`, end: d.getTime(), kind: 'alarm' }); saveTimers(); refreshPanels('timer'); return d;
+}
+function startPomodoro() { addTimer(25 * 60, 'Pomodoro · odak', 'pomo'); }
+let actx = null, ringing = null;
+function unlockAudio() { try { actx ??= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state !== 'running') actx.resume(); } catch {} }
+document.addEventListener('pointerdown', unlockAudio, { passive: true });
+function beepOnce() {
+  if (!actx) return; const t0 = actx.currentTime;
+  for (let i = 0; i < 3; i++) {
+    const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0.0001, t0 + i * 0.3); g.gain.exponentialRampToValueAtTime(0.35, t0 + i * 0.3 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.3 + 0.22);
+    o.start(t0 + i * 0.3); o.stop(t0 + i * 0.3 + 0.25);
+  }
+}
+function startBeep() { stopBeep(); let n = 0; beepOnce(); ringing = setInterval(() => (++n >= 8 ? stopBeep() : beepOnce()), 2200); document.querySelectorAll('.hp').forEach(el => ws.panels.get(el.dataset.id)?.type === 'timer' && el.classList.add('ringing')); }
+function stopBeep() { if (!ringing) return; clearInterval(ringing); ringing = null; document.querySelectorAll('.hp.ringing').forEach(el => el.classList.remove('ringing')); }
+function ring(t) {
+  wake();
+  const msg = t.kind === 'alarm' ? `Efendim, alarm: ${t.label}.` : t.kind === 'pomo' ? 'Odak süresi bitti efendim. Beş dakika mola.' : t.kind === 'pomo-break' ? 'Mola bitti efendim, devam edelim.' : `Efendim, ${t.label} süre doldu.`;
+  toast('⏰ ' + msg, 5000); addLog('⏰ ' + t.label); startBeep(); setTimeout(() => speakQ(msg), 900);
+}
+setInterval(() => {
+  const now = Date.now(); let changed = false;
+  for (const t of [...timers]) if (t.end <= now) { timers = timers.filter(x => x !== t); changed = true; ring(t); if (t.kind === 'pomo') timers.push({ id: uid(), label: 'Pomodoro · mola', end: now + 300000, dur: 300000, kind: 'pomo-break' }); }
+  if (changed) { saveTimers(); refreshPanels('timer'); }
+  for (const p of ws.panels.values()) if (p.type === 'timer') updTimers(p);
+}, 500);
+function initTimer(p) {
+  p.body.innerHTML = `<div class="tmq"><button type="button" class="ghost" data-s="60">1 dk</button><button type="button" class="ghost" data-s="300">5 dk</button><button type="button" class="ghost" data-s="600">10 dk</button><button type="button" class="ghost" data-s="1800">30 dk</button><button type="button" data-a="pomo">🍅 Pomodoro</button></div>
+    <ul class="tml"></ul>
+    <form class="alf"><input type="time" required><input type="text" placeholder="Alarm adı (isteğe bağlı)"><button type="submit">⏰ Kur</button></form>
+    <div class="btns"><button type="button" class="ghost" data-a="hush">🔕 Sustur</button></div>
+    <p class="note">Sesle: "10 dakika zamanlayıcı kur", "saat 7'de alarm kur", "pomodoro başlat". iPad kilitlenirse ya da Jarvis kapanırsa çalmaz.</p>`;
+  p.body.addEventListener('click', e => {
+    const s = e.target.closest('[data-s]'), a = e.target.closest('[data-a]')?.dataset.a, del = e.target.closest('[data-tdel]');
+    if (s) addTimer(+s.dataset.s);
+    if (a === 'pomo') startPomodoro();
+    if (a === 'hush') stopBeep();
+    if (del) { timers = timers.filter(t => t.id !== del.dataset.tdel); saveTimers(); renderTimer(p); }
+  });
+  p.body.addEventListener('submit', e => {
+    e.preventDefault(); const [ti, la] = e.target.querySelectorAll('input'); if (!ti.value) return;
+    const [h, m] = ti.value.split(':').map(Number); addAlarm(h, m, la.value.trim() || undefined); la.value = '';
+  });
+}
+function renderTimer(p) {
+  const ul = p.body.querySelector('.tml'); if (!ul) return;
+  const icon = k => k === 'alarm' ? '⏰' : k.startsWith('pomo') ? '🍅' : '⏱️';
+  ul.innerHTML = timers.length ? [...timers].sort((a, b) => a.end - b.end).map(t => `<li data-id="${t.id}"><span>${icon(t.kind)} ${esc(t.label)}</span><b class="tmr"></b><button type="button" class="ghost" data-tdel="${t.id}">✕</button><div class="tmb"><i></i></div></li>`).join('') : '<li class="empty">Aktif zamanlayıcı yok</li>';
+  updTimers(p);
+}
+function updTimers(p) {
+  const now = Date.now(), lis = p.body.querySelectorAll('.tml li[data-id]');
+  if (lis.length !== timers.length) return renderTimer(p);
+  lis.forEach(li => {
+    const t = timers.find(x => x.id === li.dataset.id); if (!t) return;
+    li.querySelector('.tmr').textContent = t.kind === 'alarm' ? `${new Date(t.end).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })} · ${fmtDur(t.end - now)}` : fmtDur(t.end - now);
+    li.querySelector('.tmb i').style.width = t.dur ? Math.min(100, (1 - (t.end - now) / t.dur) * 100) + '%' : '0';
+  });
+}
+
+/* ================= HAFIZA ================= */
+let memory = loadJSON('memory', []);
+const userName = () => store.get('uname', '');
+function saveMem() { store.set('memory', JSON.stringify(memory)); renderMem(); }
+function memoryText() {
+  const parts = []; if (userName()) parts.push(`Kullanıcının adı: ${userName()}.`);
+  if (memory.length) parts.push('Kullanıcı hakkında bildiklerin:\n- ' + memory.join('\n- '));
+  return parts.length ? '\n\n' + parts.join('\n') : '';
+}
+function renderMem() {
+  $('memlist').innerHTML = ((userName() ? `<li><span>Ad: ${esc(userName())}</span><button type="button" class="ghost" data-mdel="name">✕</button></li>` : '')
+    + memory.map((m, i) => `<li><span>${esc(m)}</span><button type="button" class="ghost" data-mdel="${i}">✕</button></li>`).join('')) || '<li class="note">Henüz bir şey hatırlamıyor.</li>';
+}
+$('memlist').addEventListener('click', e => { const b = e.target.closest('[data-mdel]'); if (!b) return; if (b.dataset.mdel === 'name') store.set('uname', ''); else memory.splice(+b.dataset.mdel, 1); saveMem(); });
+renderMem();
+
+/* ================= İNTERNETTEN BİLGİ ================= */
+$('web').checked = store.get('web', '1') === '1';
+$('web').addEventListener('change', e => store.set('web', e.target.checked ? '1' : '0'));
+const STOP = new Set('nedir kimdir kimdi kim ne neler zaman nerede nasıl kaç hangi neden niçin niye mi mı mu mü midir mıdır jarvis bana söyle söyler misin anlat hakkında bilgi ver oldu efendim acaba peki şu bu bir ile ve da de ki demek'.split(' '));
+const cleanQ = t => t.toLocaleLowerCase('tr').replace(/[?!.,;:"'’]/g, ' ').split(/\s+/).filter(w => w && !STOP.has(w)).join(' ');
+const needsWeb = t => $('web').checked && t.length > 8 && /\?|nedir|kimdir|\bkim\b|ne zaman|nerede|nasıl|kaç|hangi|neden|niçin|ne oldu|son durum|güncel|haber|kimdi|ne demek/i.test(t);
+const newsy = t => /(son |bugün|dün|bu hafta|güncel|haber|oldu|maç|seçim|kazandı|açıklandı|deprem|zam |20\d\d)/i.test(t);
+async function wikiLookup(q) {
+  const s = await (await fetchT(`https://tr.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(q)}&srlimit=1&format=json&origin=*`, 7000)).json();
+  const title = s.query?.search?.[0]?.title; if (!title) return null;
+  const j = await (await fetchT(`https://tr.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`, 7000)).json();
+  return j.extract ? { title, extract: j.extract.slice(0, 900) } : null;
+}
+async function newsLookup(q) { return (await getFeed(`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=tr&gl=TR&ceid=TR:tr`)).slice(0, 5); }
+async function research(t) {
+  const q = cleanQ(t); if (!q) return { info: '', src: [] };
+  const [wk, nw] = await Promise.all([wikiLookup(q).catch(() => null), newsy(t) ? newsLookup(q).catch(() => null) : null]);
+  let info = ''; const src = [];
+  if (nw?.length) { info += 'Son haberler:\n' + nw.map(n => `- ${n.title} (${ago(n.date)})`).join('\n') + '\n'; src.push('Google Haberler'); }
+  if (wk) { info += `Wikipedia – ${wk.title}: ${wk.extract}\n`; src.push('Wikipedia: ' + wk.title); }
+  return { info: info.slice(0, 1800), src };
+}
+
+/* ================= HABER BÜLTENİ ================= */
+const brainReady = () => $('brain').value === 'groq' ? !!$('gkey').value.trim() : !!engine;
+async function bulletin(src) {
+  const f = allFeeds()[src ?? 1] || allFeeds()[0];
+  toast('📰 Bülten hazırlanıyor…', 2000);
+  let items;
+  try { items = (await getFeed(f.u)).slice(0, 8); }
+  catch { const m = 'Haberlere ulaşamadım efendim. Ayarlar › Bağlantı bölümünden test edebilirsiniz.'; bubble('a', m); speak(m); return; }
+  if (!items.length) return;
+  if (brainReady()) {
+    ask(`Aşağıdaki ${f.n} başlıklarından kısa bir sesli haber bülteni hazırla. "Günün öne çıkan haberleri efendim" diye başla, en önemli 5 haberi birer cümleyle anlat, yorum katma:\n`
+      + items.map((it, i) => `${i + 1}. ${it.title}${it.summary ? ' — ' + it.summary.slice(0, 160) : ''}`).join('\n'), { noIntent: true, label: `📰 Haber bülteni · ${f.n}` });
+  } else {
+    const txt = `${f.n} manşetleri efendim. ` + items.slice(0, 6).map(i => i.title.replace(/[.!?]+$/, '')).join('. ') + '.';
+    bubble('u', '📰 Haber bülteni'); bubble('a', txt); window.speechSynthesis?.cancel(); speakQ(txt);
+  }
+}
+
+/* ================= BAĞLANTI AYARLARI VE TESTİ ================= */
+$('wurl').value = store.get('wurl', ''); $('wkey').value = store.get('wkey', '');
+$('wurl').addEventListener('change', e => { store.set('wurl', e.target.value.trim()); routeOK = {}; store.set('routes', '{}'); });
+$('wkey').addEventListener('change', e => { store.set('wkey', e.target.value.trim()); routeOK = {}; store.set('routes', '{}'); });
+$('ctestbtn').addEventListener('click', async () => {
+  const ul = $('ctest'), feed = 'https://feeds.bbci.co.uk/turkce/rss.xml';
+  const viaRoute = name => async () => { const u = ROUTES[name](feed); if (!u) throw new Error('ayarlanmadı'); const r = await fetchT(u, 12000); if (!r.ok) throw new Error('HTTP ' + r.status); if (!parseFeed(await r.text()).length) throw new Error('boş'); };
+  const tests = [
+    ['Kendi sunucun', viaRoute('worker')], ['Doğrudan', viaRoute('direct')], ['AllOrigins', viaRoute('allorigins')], ['CodeTabs', viaRoute('codetabs')],
+    ['rss2json', async () => { const j = await (await fetchT('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(feed), 12000)).json(); if (j.status !== 'ok') throw new Error(j.message || 'hata'); }],
+    ['Jina (tam metin)', async () => { const ps = await readerJina('https://www.bbc.com/turkce'); if (!ps.length) throw new Error('boş'); }],
+    ['Hava (Open-Meteo)', async () => { const r = await fetchT('https://api.open-meteo.com/v1/forecast?latitude=41&longitude=29&current=temperature_2m', 8000); if (!r.ok) throw new Error('HTTP ' + r.status); }],
+    ['Piyasa (Binance)', async () => { const r = await fetchT('https://data-api.binance.vision/api/v3/ticker/price?symbol=USDTTRY', 8000); if (!r.ok) throw new Error('HTTP ' + r.status); }],
+    ['Wikipedia', async () => { const r = await fetchT('https://tr.wikipedia.org/api/rest_v1/page/summary/İstanbul', 8000); if (!r.ok) throw new Error('HTTP ' + r.status); }],
+  ];
+  ul.innerHTML = tests.map(([n], i) => `<li><span>${esc(n)}</span><b id="ct${i}">…</b></li>`).join('');
+  await Promise.all(tests.map(async ([, fn], i) => {
+    const b = $('ct' + i);
+    try { await fn(); b.textContent = '✓ çalışıyor'; b.className = 'ok'; }
+    catch (e) { b.textContent = '✗ ' + (e.name === 'AbortError' ? 'zaman aşımı' : (e.message || 'engellendi')).slice(0, 28); b.className = 'bad'; }
+  }));
+});
+
 /* ================= HOLOGRAM MASASI (panel sistemi) ================= */
 const ws = { panels: new Map(), z: 10 };
 const plane = $('plane');
@@ -748,6 +1206,10 @@ const PTYPES = {
   news:   { title: '📰 Haberler', w: 380, h: 480, init: initNews, destroy: p => clearInterval(p.timer) },
   article:{ title: '📄 Haber', w: 480, h: 540, single: true, init: p => {}, render: renderArticle },
   model:  { title: '🌐 3D Model', w: 380, h: 360, single: true, init: initModel, destroy: destroyModel },
+  weather:{ title: '🌤️ Hava', w: 360, h: 460, single: true, init: initWeather, render: p => renderWeather(p), destroy: p => clearInterval(p.timer) },
+  market: { title: '💹 Piyasa', w: 330, h: 380, single: true, init: initMarket, render: p => renderMarket(p), destroy: p => clearInterval(p.timer) },
+  notes:  { title: '📝 Notlar', w: 340, h: 440, single: true, init: initNotes, render: renderNotes },
+  timer:  { title: '⏱️ Zamanlayıcı', w: 340, h: 420, single: true, init: initTimer, render: renderTimer },
   jarvis: { title: '💬 Jarvis', w: 380, h: 420, single: true,
             init: p => p.body.append($('jhome')),
             destroy: () => $('jpanel').append($('jhome')) },
@@ -810,7 +1272,7 @@ function openWS() {
   holoOn = true; document.body.classList.add('holo'); $('holobtn').textContent = 'Masayı kapat'; setCmdLabels();
   const saved = loadJSON('layout', null);
   if (saved?.length) saved.forEach(s => PTYPES[s.type] && openPanel(s.type, s));
-  else { openPanel('clock'); openPanel('news'); openPanel('cal'); openPanel('music'); }
+  else { openPanel('clock'); openPanel('weather'); openPanel('news'); openPanel('notes'); openPanel('market'); }
 }
 function closeWS() {
   if (!holoOn) return;
@@ -898,7 +1360,7 @@ function renderMusic(p) {
 /* ---------- Haber paneli ---------- */
 function initNews(p) {
   p.state.src ??= 0;
-  p.body.innerHTML = `<div class="nh"><select class="ns"></select><button type="button" class="ghost" data-a="ref">⟳</button></div>
+  p.body.innerHTML = `<div class="nh"><select class="ns"></select><button type="button" class="ghost" data-a="bul" title="Bülten">🎙️</button><button type="button" class="ghost" data-a="ref">⟳</button></div>
     <form class="nf" hidden><input type="text" placeholder="RSS adresi (https://…)"><button type="submit">Ekle</button></form><div class="nl"></div>`;
   const sel = p.body.querySelector('.ns');
   const fill = () => { sel.innerHTML = allFeeds().map((f, i) => `<option value="${i}">${esc(f.n)}</option>`).join('') + '<option value="add">＋ Özel kaynak…</option>'; sel.value = p.state.src; };
@@ -915,6 +1377,7 @@ function initNews(p) {
   });
   p.body.addEventListener('click', e => {
     if (e.target.closest('[data-a=ref]')) loadNews(p);
+    if (e.target.closest('[data-a=bul]')) bulletin(p.state.src);
     const it = e.target.closest('[data-i]'); if (it && p.items) openArticle(p.items[+it.dataset.i], allFeeds()[p.state.src]?.n || '');
   });
   loadNews(p);
@@ -925,9 +1388,9 @@ async function loadNews(p, quiet) {
   p.el.querySelector('.hp-h span').textContent = '📰 ' + f.n;
   if (!quiet) list.innerHTML = '<p class="note">Haberler yükleniyor…</p>';
   try {
-    p.items = parseFeed(await getText(f.u));
+    p.items = await getFeed(f.u);
     list.innerHTML = p.items.map((it, i) => `<button type="button" class="ni${it.img ? '' : ' noimg'}" data-i="${i}">${it.img ? `<img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}<span><b>${esc(it.title)}</b><small>${esc(ago(it.date))}</small></span></button>`).join('') || '<p class="note">Bu kaynakta haber yok.</p>';
-  } catch (e) { if (!quiet) list.innerHTML = `<p class="note">Haberler alınamadı: ${esc(e.message)}. ⟳ ile tekrar dene ya da başka kaynak seç.</p>`; }
+  } catch (e) { if (!quiet) list.innerHTML = `<p class="note">Haberler alınamadı: ${esc(e.message)}. ⟳ ile tekrar dene, başka kaynak seç ya da masadan çıkıp Ayarlar › Bağlantı › Bağlantı testi'ne bak.</p>`; }
 }
 
 /* ---------- Makale paneli ---------- */
@@ -1067,12 +1530,14 @@ function seenFace(seen, now) {
     if (!present) { present = true; const wasAsleep = asleep; if (asleep) wake(); if (!greetedOnce || wasAsleep) greet(); greetedOnce = true; }
   } else if (present && now - lastSeen > +$('away').value * 1000) { present = false; goSleep(); }
 }
-function greet() {
+async function greet() {
   const h = new Date().getHours(), g = h < 5 ? 'İyi geceler' : h < 12 ? 'Günaydın' : h < 18 ? 'İyi günler' : h < 22 ? 'İyi akşamlar' : 'İyi geceler';
-  const l = upcomingToday();
-  let msg = `${g} efendim, hoş geldiniz.`;
-  if (l.length) msg += ` Bugün ${l.length} etkinliğiniz var. Sıradaki: ${l[0].time || ''} ${l[0].title}.`;
-  toast('👋 ' + g, 2000); speak(msg); addLog('👋 Karşılama');
+  let msg = `${g} ${userName() || 'efendim'}, hoş geldiniz.`;
+  toast('👋 ' + g + (userName() ? ' ' + userName() : ''), 2000); addLog('👋 Karşılama');
+  if (getLoc()) { try { const w = await Promise.race([getWeather(), new Promise((_, r) => setTimeout(r, 2500))]); msg += ` Hava ${Math.round(w.current.temperature_2m)} derece, ${wmo(w.current.weather_code)[0].toLocaleLowerCase('tr')}.`; } catch {} }
+  const l = upcomingToday(); if (l.length) msg += ` Bugün ${l.length} etkinliğiniz var. Sıradaki: ${l[0].time || ''} ${l[0].title}.`;
+  const tl = todos.filter(x => !x.done).length; if (tl) msg += ` Listenizde ${tl} iş bekliyor.`;
+  speak(msg);
 }
 function goSleep() {
   if (asleep) return; asleep = true;
@@ -1359,6 +1824,7 @@ $('go').addEventListener('click', async () => {
   const btn = $('go'), err = $('err'); err.textContent = '';
   if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) { err.textContent = 'Kamera için sayfanın https adresinden açılması gerekiyor.'; return; }
   if ('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance(''));
+  unlockAudio();
   btn.disabled = true;
   try {
     btn.textContent = 'Kamera açılıyor…';
