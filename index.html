@@ -520,6 +520,9 @@ $('gmodel').addEventListener('change', e => { store.set('gmodel', e.target.value
 syncBrainUI();
 if (store.get('brain', 'local') === 'local' && store.get('autoload', '0') === '1') setTimeout(loadLocal, 1500);
 
+const isGpuLost = e => /disposed|device (was |is )?lost|GPUDevice|no longer exists|Instance reference|out of memory|OperationError/i.test(e?.message || String(e || ''));
+let lastHidden = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) lastHidden = Date.now(); });
 async function loadLocal() {
   if (loading) return;
   if (!navigator.gpu) { $('lprog').textContent = 'Bu tarayıcıda WebGPU yok. iPadOS\'u güncelle ya da Groq beynini kullan.'; return; }
@@ -540,9 +543,11 @@ async function loadLocal() {
     engineId = id; store.set('autoload', '1');
     $('lprog').textContent = 'Hazır. Model bu cihazda saklandı.'; $('lbar').style.width = '100%';
     toast('🧠 Beyin hazır');
+    return true;
   } catch (e) {
     console.error(e); engine = null;
     $('lprog').textContent = 'Yüklenemedi: ' + (e.message || e) + '. Daha küçük bir model dene ya da diğer sekmeleri kapat.';
+    return false;
   } finally { loading = false; $('lload').disabled = false; syncBrainUI(); }
 }
 $('lload').addEventListener('click', loadLocal);
@@ -666,8 +671,9 @@ async function ask(text, opts = {}) {
       setState(running ? 'on' : 'off'); return;
     }
   }
-  bubble('u', opts.label || text); $('q').value = '';
+  const ub = bubble('u', opts.label || text); $('q').value = '';
   const out = bubble('a', '…'); busy = true; setState('think');
+  let retry = false;
   abortCtl = new AbortController();
   let ctxInfo = '', sources = [];
   if (!opts.noIntent && needsWeb(text)) {
@@ -696,8 +702,22 @@ async function ask(text, opts = {}) {
     else if (sources.length) { const d = document.createElement('div'); d.className = 'src'; d.textContent = 'Kaynak: ' + sources.join(' · '); out.append(d); }
     history.push({ role: 'assistant', content: full }); history = history.slice(-10);
   } catch (e) {
-    if (e.name !== 'AbortError') { out.textContent = '⚠️ ' + e.message; out.classList.add('err'); speak(e.message); history.pop(); }
-  } finally { busy = false; abortCtl = null; if (state === 'think') setState(running ? 'on' : 'off'); }
+    if (e.name === 'AbortError') {}
+    else if (isGpuLost(e) && $('brain').value === 'local' && !opts.retried) { retry = true; history.pop(); }
+    else {
+      const hint = isGpuLost(e) ? ' Beyin ayarlarından daha küçük bir model (Llama 3.2 1B) seçmeyi dene.' : '';
+      out.textContent = '⚠️ ' + e.message + hint; out.classList.add('err'); speak('Bir sorun oluştu efendim.'); history.pop();
+    }
+  } finally { busy = false; abortCtl = null; if (state === 'think' && !retry) setState(running ? 'on' : 'off'); }
+  if (retry) {   // iPad grafik belleğini geri aldı: modeli yeniden yükle ve aynı soruyu tekrar sor
+    out.textContent = '🔄 Beyin yeniden başlatılıyor, bir saniye efendim…';
+    try { await engine?.unload(); } catch {}
+    engine = null;
+    const ok = await loadLocal();
+    if (ok) { out.remove(); ub.remove(); return ask(text, { ...opts, noIntent: true, retried: true, label: opts.label || text }); }
+    out.textContent = '⚠️ Beyin yeniden başlatılamadı. Sayfayı yenile ya da Beyin ayarlarından daha küçük bir model seç.'; out.classList.add('err');
+    setState(running ? 'on' : 'off');
+  }
 }
 $('askf').addEventListener('submit', e => { e.preventDefault(); ask($('q').value); });
 
