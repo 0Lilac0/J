@@ -494,8 +494,9 @@ body:not(.orbon) #orbmini{background:radial-gradient(circle,var(--acc),rgba(62,2
       <label class="chk"><input type="checkbox" id="armode" checked> AR modu: masada paneller kameranın üstünde</label>
       <div class="row"><span>Hassasiyet</span><input type="range" id="sens" min="1" max="5" step="1" value="4"><output id="sensv">4</output></div>
       <div class="row two"><span>Ses</span><select id="vsel"></select></div>
+      <p class="note" id="vinfo"></p>
       <div class="row"><span>Ses tonu</span><input type="range" id="pitch" min="0.5" max="1.5" step="0.05" value="1"><output id="pitchv">1</output></div>
-      <div class="btns"><button type="button" class="ghost" id="vtest">Sesi dene</button>
+      <div class="btns"><button type="button" class="ghost" id="vtest">Sesi dene</button><button type="button" class="ghost" id="vrefresh">🔄 Sesleri yenile</button>
         <label class="chk"><input type="checkbox" id="voice" checked> Sesli yanıt</label></div>
     </details>
 
@@ -615,24 +616,37 @@ $('away').value = store.get('away', '30');
 $('away').addEventListener('change', e => store.set('away', e.target.value));
 
 /* ================= Ses ================= */
-const MALE_PREF = [/reed/i, /eddy/i, /rocko/i, /grandpa/i, /(cem|erkek|male|daniel|aaron|arthur|fred|gordon|rishi|alex)/i];
+const MALE_PREF = [/\bcem\b.*(enhanced|geliştirilmiş|premium)/i, /\bcem\b/i, /reed/i, /eddy/i, /rocko/i, /grandpa/i, /(erkek|male|daniel|aaron|arthur|fred|gordon|rishi|alex)/i];
 let vlist = [], voice = null;
+const vQual = v => /(premium|enhanced|geliştirilmiş)/i.test(v.name) ? 2 : 1;
 function loadVoices() {
   const all = speechSynthesis.getVoices(); if (!all.length) return;
-  const tr = all.filter(v => /^tr/i.test(v.lang));
+  const tr = all.filter(v => /^tr/i.test(v.lang)).sort((a, b) => vQual(b) - vQual(a));
   vlist = [...tr, ...all.filter(v => !/^tr/i.test(v.lang))];
   const isMale = v => MALE_PREF.some(r => r.test(v.name));
-  $('vsel').innerHTML = vlist.map((v, i) => `<option value="${i}">${esc(v.name)} · ${esc(v.lang)}${isMale(v) ? ' ♂' : ''}</option>`).join('');
-  const saved = store.get('voice', '');
+  $('vsel').innerHTML = vlist.map((v, i) => `<option value="${i}">${esc(v.name)} · ${esc(v.lang)}${isMale(v) ? ' ♂' : ''}${vQual(v) > 1 ? ' ★' : ''}</option>`).join('');
+  $('vinfo').textContent = `Safari'nin Jarvis'e verdiği Türkçe sesler: ${tr.map(v => v.name).join(', ') || 'yok'}`;
+  // iPad'e yeni bir Türkçe erkek ses indirildiyse bir kereliğine ona geç (kullanıcı sonradan başka ses seçebilir)
+  const known = loadJSON('knownVoices', []), fresh = tr.filter(v => !known.includes(v.name));
+  store.set('knownVoices', JSON.stringify([...new Set([...known, ...tr.map(v => v.name)])]));
+  const savedV = tr.find(v => v.name === store.get('voice', '')), freshMale = savedV && isMale(savedV) ? null : (known.length ? fresh : tr).find(isMale);
+  const saved = freshMale ? '' : store.get('voice', '');
   let pick = vlist.find(v => v.name === saved);
   if (!pick) for (const r of MALE_PREF) { pick = tr.find(v => r.test(v.name)); if (pick) break; }
+  if (freshMale && pick) { store.set('voice', pick.name); setPitch(1); store.set('pitch', '1'); setTimeout(() => toast('🔊 Erkek ses bulundu: ' + pick.name, 2200), 600); }
   if (!pick) pick = tr[0] || vlist[0];
   voice = pick; $('vsel').value = vlist.indexOf(pick);
   if (store.get('pitch', null) === null) setPitch(isMale(pick) ? 1 : 0.7);
 }
 function setPitch(p) { $('pitch').value = p; $('pitchv').textContent = (+p).toFixed(2); }
 setPitch(+store.get('pitch', 1));
-if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+if ('speechSynthesis' in window) {
+  loadVoices(); speechSynthesis.onvoiceschanged = loadVoices;
+  // iPad ses listesini geç ve bazen olay göndermeden doldurur: birkaç kez ve sayfaya her dönüşte tekrar bak
+  [500, 1500, 4000].forEach(t => setTimeout(loadVoices, t));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(loadVoices, 300); });
+}
+$('vrefresh').addEventListener('click', () => { loadVoices(); toast(`🔊 ${vlist.filter(v => /^tr/i.test(v.lang)).length} Türkçe ses bulundu`, 1800); });
 $('vsel').addEventListener('change', e => { voice = vlist[+e.target.value]; store.set('voice', voice?.name || ''); speak('Merhaba, ben Jarvis', true); });
 $('pitch').addEventListener('input', e => { setPitch(e.target.value); store.set('pitch', e.target.value); });
 $('vtest').addEventListener('click', () => speak('Merhaba efendim, ben Jarvis. Tüm sistemler çalışıyor.', true));
