@@ -1258,7 +1258,11 @@ $('mic').addEventListener('click', () => recog ? recog.finishNow() : listen());
 /* ---------- 🧠 Whisper: Türkçe konuşmayı iPad'in içinde yazıya çevirir ----------
    Transformers.js + ONNX Runtime (WebAssembly). Model ilk kullanımda bir kez iner, tarayıcı önbelleğinde kalır.
    Mikrofon sesi hiçbir yere gönderilmez. Konuşmanın bittiğini enerji tabanlı sessizlik algılamasıyla anlarız. */
-const TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
+// Önce iPad'de kanıtlanmış hafif sürüm (Transformers.js 2 · ONNX Runtime 1.14) denenir; olmazsa yeni sürüm
+const TF_LIBS = [
+  { url: 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2', org: 'Xenova', opts: { quantized: true } },
+  { url: 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js', org: 'onnx-community', opts: { dtype: 'q8', device: 'wasm' } },
+];
 const wh = { asr: null, model: null, loading: null, failed: false, stream: null, idleT: 0 };
 const WH_JUNK = /^[\s.,!?…-]*$|altyaz[ıi]|abone ol|izlediğiniz için|bir sonraki videoda|videoyu beğen|^\(?müzik\)?$|^\[.*\]$/i;
 async function whisperLoad() {
@@ -1269,25 +1273,36 @@ async function whisperLoad() {
   wh.loading = (async () => {
     try {
       set('🧠 Whisper hazırlanıyor…');
-      const T = await import(TF_URL);
-      T.env.allowLocalModels = false; T.env.useBrowserCache = true;
-      try { T.env.backends.onnx.wasm.numThreads = 1; } catch {}
-      const files = {}; let lastPc = -1;
-      wh.asr = await T.pipeline('automatic-speech-recognition', id, { dtype: 'q8', device: 'wasm',
-        progress_callback: p => {
+      const files = {}; let lastPc = -1, lastErr = null;
+      const size = id.split('-').pop(), tries = [];
+      for (const lib of TF_LIBS) tries.push({ lib, size });
+      if (size !== 'tiny') tries.splice(1, 0, { lib: TF_LIBS[0], size: 'tiny', small: true });   // bellek yetmezse küçük modele düş
+      for (const tr of tries) {
+        try {
+          for (const k in files) delete files[k];
+          const T = await import(tr.lib.url);
+          T.env.allowLocalModels = false; T.env.useBrowserCache = true;
+          try { T.env.backends.onnx.wasm.numThreads = 1; T.env.backends.onnx.wasm.proxy = false; } catch {}
+          wh.asr = await T.pipeline('automatic-speech-recognition', `${tr.lib.org}/whisper-${tr.size}`, { ...tr.lib.opts, progress_callback: pcb });
+          set('🧠 Whisper ısınıyor…');
+          await wh.asr(new Float32Array(16000), { language: 'turkish', task: 'transcribe' });   // ilk çalıştırma da bellek ister: burada dene
+          wh.size = tr.size; if (tr.small) toast('🧠 Bellek yetmedi, Whisper Tiny kullanılıyor', 3000);
+          break;
+        } catch (e) { lastErr = e; console.warn('Whisper denemesi başarısız', tr, e); wh.asr = null; }
+      }
+      if (!wh.asr) throw lastErr || new Error('yüklenemedi');
+      function pcb(p) {
           if (p.status !== 'progress' || !p.total) return;
           files[p.file] = [p.loaded, p.total];
           const [a, b] = Object.values(files).reduce((s, [l, t]) => [s[0] + l, s[1] + t], [0, 0]), pc = Math.floor(a / b * 100);
           if (pc !== lastPc) { lastPc = pc; set(`⬇️ Whisper indiriliyor… %${pc} (${Math.round(b / 1e6)} MB)`); if (pc % 25 === 0) toast(`🧠 Ses tanıma indiriliyor %${pc}`, 1200); }
-        } });
+      }
       wh.model = id; wh.failed = false;
-      set('🧠 Whisper ısınıyor…');
-      await wh.asr(new Float32Array(16000), { language: 'turkish', task: 'transcribe' });
-      set(`✅ Whisper hazır (${id.split('-').pop()}) · iPad'in içinde çalışıyor`);
+      set(`✅ Whisper hazır (${wh.size}) · iPad'in içinde çalışıyor`);
       return true;
     } catch (e) {
       console.warn('Whisper', e); wh.failed = true; wh.asr = null;
-      set('⚠️ Whisper yüklenemedi: ' + (e.message || e) + '. Tekrar denemek için modeli yeniden seç.');
+      set('⚠️ Whisper yüklenemedi: ' + String(e.message || e).slice(0, 160) + '. Sayfayı yenileyip tekrar dene; olmazsa Tiny modeli seç.');
       return false;
     } finally { wh.loading = null; }
   })();
