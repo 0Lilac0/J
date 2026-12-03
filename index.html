@@ -347,6 +347,28 @@ canvas#cv.camin{animation:camIn 1.3s cubic-bezier(.22,.8,.24,1) both}
 #brief .bc .bv i{font-style:normal;color:var(--acc)}
 #brief .bc .bv .up{color:#6ee7a8} #brief .bc .bv .dn{color:#ff8a7a}
 #brief .bfoot{color:var(--dim);font-size:12px;text-align:center;margin-top:4px}
+/* Eşya hafızası kartı */
+#thingcard{position:fixed;right:24px;top:90px;z-index:88;width:min(340px,80vw);padding:12px;border-radius:16px;background:rgba(4,18,26,.86);border:1px solid var(--acc);
+  box-shadow:0 0 34px rgba(62,230,255,.28);transition:opacity .5s,transform .6s cubic-bezier(.22,.8,.24,1),display .6s allow-discrete}
+#thingcard[hidden]{opacity:0;transform:translateX(30px) scale(.96)}
+@starting-style{#thingcard{opacity:0;transform:translateX(30px) scale(.96)}}
+#thingcard img{width:100%;border-radius:10px;display:block;filter:saturate(1.05) contrast(1.05)}
+#thingcard b{display:block;font:700 16px Rajdhani,sans-serif;letter-spacing:.08em;color:var(--acc);margin:8px 2px 2px}
+#thingcard span{color:var(--dim);font-size:13px;margin:0 2px}
+#thingcard::after{content:'';position:absolute;inset:12px 12px auto;height:2px;background:linear-gradient(90deg,transparent,var(--acc),transparent);animation:tscan 2.2s linear infinite;opacity:.7}
+@keyframes tscan{from{transform:translateY(0)}to{transform:translateY(180px)}}
+#chat li.img img{max-width:200px;border-radius:10px;display:block}
+/* Hava enstrümanı */
+#thrx{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:89;padding:8px 16px;border-radius:999px;background:rgba(4,18,26,.8);border:1px solid var(--acc);color:var(--ink);font:600 13px Inter,sans-serif}
+/* Yaşayan tablo */
+#artcv{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+#sleep>*:not(canvas){position:relative;z-index:1}
+#sleep.art{background:#01040a}
+#sleep.art b,#sleep.art>span{opacity:.35}
+#artclock{position:absolute!important;left:40px;bottom:34px;text-align:left;color:#dff6ff;pointer-events:none}
+#artclock i{display:block;font:200 88px/1 Rajdhani,sans-serif;font-style:normal;letter-spacing:.02em;text-shadow:0 0 30px rgba(120,220,255,.35)}
+#artclock small{font:500 15px Inter,sans-serif;color:rgba(223,246,255,.7);letter-spacing:.06em}
+#sleep:not(.art) #artclock{display:none}
 #fxcv{position:fixed;inset:0;width:100%;height:100%;z-index:84;pointer-events:none}
 /* Jarvis küresi */
 #orbcv{position:fixed;inset:0;width:100%;height:100%;z-index:86;pointer-events:none;display:block}
@@ -482,6 +504,7 @@ body:not(.orbon) #orbmini{background:radial-gradient(circle,var(--acc),rgba(62,2
       <label class="chk"><input type="checkbox" id="presence" checked> Beni görünce selamla, gidince uyu</label>
       <label class="chk"><input type="checkbox" id="briefauto" checked> ☀️ Sabah ilk görüşte brifing ver</label>
       <label class="chk"><input type="checkbox" id="wakeset" checked> 👂 "Jarvis" diye seslenince dinle (mikrofon açık kalır, ses cihazda işlenir)</label>
+      <label class="chk"><input type="checkbox" id="artset" checked> 🌌 Uyku modunda yaşayan tablo (saate, havaya ve sese göre değişir)</label>
       <label class="chk"><input type="checkbox" id="wxlayer" checked> 🌦️ Hava katmanı (yağmur, kar, sis, güneş kamerada)</label>
       <label class="chk"><input type="checkbox" id="convoset" checked> 🗣️ Sürekli sohbet (cevaptan sonra dinlemeye devam eder · "teşekkürler Jarvis" deyince biter)</label>
       <label class="chk"><input type="checkbox" id="orbset" checked> 🔵 Jarvis küresi (karşılama ve üst çubuk)</label>
@@ -568,7 +591,9 @@ body:not(.orbon) #orbmini{background:radial-gradient(circle,var(--acc),rgba(62,2
   </nav>
 </div>
 <div id="brief" hidden><div class="bwrap"><h3 id="btitle">SABAH BRİFİNGİ</h3><div class="bdate" id="bdate"></div><div id="bcards"></div><div class="bfoot">Kapatmak için dokun · ✊ sustur</div></div></div>
-<div id="sleep" hidden><div class="orbslot"><div class="reactor"></div></div><b>Uyku modu</b><span>Seni görünce uyanacağım · uyandırmak için dokun</span></div>
+<div id="thingcard" hidden><img id="thingimg" alt=""><b id="thingname"></b><span id="thingtime"></span></div>
+<button type="button" id="thrx" hidden>🎻 Hava enstrümanı · kapatmak için dokun ya da iki yumruk</button>
+<div id="sleep" hidden><div id="artclock"><i></i><small></small></div><div class="orbslot"><div class="reactor"></div></div><b>Uyku modu</b><span>Seni görünce uyanacağım · uyandırmak için dokun</span></div>
 
 <script type="module">
 import { GestureRecognizer, FaceDetector, FilesetResolver } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
@@ -984,6 +1009,10 @@ const sayNum = v => v >= 100 ? Math.round(v).toLocaleString('tr-TR') : v.toFixed
 function intent(t) {
   const s = t.toLocaleLowerCase('tr').trim();
   let m;
+  // Eşya hafızası, hava enstrümanı, yaşayan tablo
+  { const r = thingIntent(t, s); if (r) return r; }
+  if (/(hava )?enstrüman|theremin/.test(s) && /(aç|başlat|çal|kapat|kapa|durdur|mod)/.test(s)) { if (/kapat|kapa|durdur/.test(s)) { thrStop(); return 'Enstrüman kapandı efendim.'; } thrStart(); return 'Hava enstrümanı hazır efendim. Elinizi yukarı kaldırdıkça nota incelir, avucunuzu açtıkça ses yükselir. Kapatmak için iki yumruk yapın.'; }
+  if (/(yaşayan tablo|tablo mod|ekran koruyucu|sanat mod)/.test(s)) { if (/kapat|kapa/.test(s)) { wake(); return 'Tablo kapandı efendim.'; } $('artset').checked = true; store.set('artset', '1'); setTimeout(goSleep, 1500); return 'Tablo modu başlıyor efendim. Uyandırmak için dokunun ya da Jarvis deyin.'; }
   // Seslenme ve hava katmanı
   if (/(seslenme|uyandırma|jarvis diye)/.test(s) && /(aç|kapat|kapa)/.test(s)) { const on = !/kapat|kapa/.test(s); $('wakeset').checked = on; store.set('wake', on ? '1' : '0'); if (!on) wakeStop(true); return on ? 'Artık Jarvis diye seslendiğinizde dinleyeceğim efendim.' : 'Seslenme dinlemesi kapalı efendim.'; }
   if (/hava katman/.test(s) && /(aç|kapat|kapa|göster|gizle)/.test(s)) { const on = !/kapat|kapa|gizle/.test(s); $('wxlayer').checked = on; store.set('wxlayer', on ? '1' : '0'); return on ? 'Hava katmanı açık efendim.' : 'Hava katmanı kapalı efendim.'; }
@@ -1400,7 +1429,7 @@ function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i
   for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
 const isWakeWord = w => { w = deTR(w); if (w.length < 4 || w.length > 9) return false; return ['jarvis', 'carvis', 'jarvisi', 'yarvis', 'cervis', 'jervis'].some(k => lev(w, k) <= (k.length > 6 ? 2 : 1)) || /^(jarv|carv|cerv|jerv|cavi|jarw|ciarv)/.test(w); };
 const wakeWanted = () => $('wakeset').checked && running && !standbyOn && sttEngine() !== 'none';
-function wakeIdle() { return !recog && !busy && !convo.wait && !ttsActive() && !briefOn && !wk.busy; }
+function wakeIdle() { return !recog && !busy && !convo.wait && !ttsActive() && !briefOn && !wk.busy && !thr.on; }
 async function wakeStart() {
   if (wk.on || wk.starting) return; wk.starting = true;
   try {
@@ -1421,9 +1450,10 @@ function wakeStop(release) {
   if (release && !recog) { wh.stream?.getTracks().forEach(t => t.stop()); wh.stream = null; }
 }
 function wakeAudio(ev) {
-  if (!wakeIdle()) { wk.seg = null; wk.pre = []; return; }
+  if (!wakeIdle()) { wk.seg = null; wk.pre = []; if (asleep) { const x = ev.inputBuffer.getChannelData(0); let ss = 0; for (let i = 0; i < x.length; i += 4) ss += x[i] * x[i]; wk.lvl = Math.sqrt(ss / (x.length / 4)); } return; }
   const x = ev.inputBuffer.getChannelData(0); let ss = 0; for (let i = 0; i < x.length; i++) ss += x[i] * x[i];
   const rms = Math.sqrt(ss / x.length), now = performance.now(), copy = new Float32Array(x);
+  wk.lvl = rms;
   if (!wk.seg) {
     wk.pre.push(copy); if (wk.pre.length > 3) wk.pre.shift();
     if (rms > Math.max(0.014, wk.floor * 3.5)) wk.seg = { chunks: [...wk.pre], t0: now, last: now };
@@ -2751,7 +2781,7 @@ async function greet() {
 function goSleep() {
   if (asleep) return; asleep = true;
   stopAll(); hideCursor();
-  $('sleep').hidden = false; addLog('😴 Uyku modu');
+  $('sleep').hidden = false; $('thingcard').hidden = true; addLog('😴 Uyku modu'); artStart();
 }
 function wake() { if (!asleep) return; asleep = false; $('sleep').hidden = true; lastSeen = performance.now(); hudScan(); }
 $('sleep').addEventListener('click', () => { wake(); present = true; });
@@ -3145,7 +3175,7 @@ function loop() {
   if (g !== cur) { fired = false; cur = g; holdStart = now; }
   else if (moving) holdStart = now;
   const c = CMDS[g], HOLD = g === 'Open_Palm' && fx.palmShow ? 1100 : SENS.hold[lvl];   // avuçta Jarvis varken: biraz tut → dinler
-  const suppressed = g === 'Pinch' || (mouseOn && g === 'Pointing_Up') || dragging || two || anyPress() || joinActive || now < fx.quietUntil;
+  const suppressed = g === 'Pinch' || (mouseOn && g === 'Pointing_Up') || dragging || two || anyPress() || joinActive || now < fx.quietUntil || thr.on;
   $('gesture').textContent = two ? '🙌 İki el' : c ? `${c.icon} ${c.name}` : (lm ? 'El görüldü' : '—');
   $('conf').textContent = mouseOn && lm && (g === 'Pointing_Up' || g === 'Pinch' || g === 'None') ? 'Hava faresi' : c ? `${labelOf(c)} · %${Math.round(s * 100)}` : (lm ? 'Bir hareket yap' : 'El bekleniyor');
   const ready = g !== 'None' && !fired && now > cool && !suppressed;
@@ -3998,11 +4028,190 @@ function fxFrame(hands, now) {
   const free = fxFree();
   g.save(); const cr = cvRect; if (cr.width > 10) { g.beginPath(); g.rect(cr.left, cr.top, cr.width, cr.height); g.clip(); }   // efektler kamera alanının dışına taşmasın
   if (free && $('wxlayer').checked) weatherLayer(g, now, dt);
-  palmHolo(g, hands, now, dt, free && fxOn('palm'));
+  if (thr.on) thrFrame(g, hands, now, dt, free);
+  palmHolo(g, hands, now, dt, free && fxOn('palm') && !thr.on);
   if (free && fxOn('hud')) faceHud(g, now, dt); else fx.hudA = 0;
   g.restore();
   fx.dirty = true;
 }
+
+/* ---- 🔍 Eşya hafızası: "X'i buraya koyuyorum" → fotoğraflı hatırlama, "X nerede?" → göster ---- */
+let things = loadJSON('things', []);
+const THING_STOP = new Set('jarvis ben benim buraya suraya burada surada koyuyorum koydum koyacagim biraktim birakiyorum sakla sakliyorum duruyor dursun hatirla unutma nerede nerde nereye neredeydi gordun mu acaba simdi su bu bir de da ki'.split(' '));
+const thingStems = t => t.split(/\s+/).map(deTR).filter(w => w.length >= 3 && !THING_STOP.has(w)).map(w => w.slice(0, 5));
+function snapThumb() {
+  if (!running || !video.videoWidth) return null;
+  const w = 360, h = Math.round(w * video.videoHeight / video.videoWidth), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'); x.translate(w, 0); x.scale(-1, 1); x.drawImage(video, 0, 0, w, h);
+  return c.toDataURL('image/jpeg', 0.62);
+}
+// "anahtarlarım" → "anahtarlarınız", "arabam" → "arabanız" (Jarvis size hitap eder)
+const youForm = n => n.replace(/(\S*?)([aıouüeiö])m$/i, (m0, a, v) => a + v + 'n' + ({ a: 'ız', ı: 'ız', o: 'uz', u: 'uz', ö: 'üz', ü: 'üz', e: 'iz', i: 'iz' }[v.toLocaleLowerCase('tr')]));
+const capTR = x => x.charAt(0).toLocaleUpperCase('tr') + x.slice(1);
+function whenTxt(t) {
+  const d = new Date(t), now = new Date(), hm = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  const days = Math.round((new Date(now.toDateString()) - new Date(d.toDateString())) / 864e5);
+  return days === 0 ? 'bugün ' + hm : days === 1 ? 'dün ' + hm : d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + ' ' + hm;
+}
+function showThing(it) {
+  $('thingimg').hidden = !it.img; if (it.img) $('thingimg').src = it.img;
+  $('thingname').textContent = '📍 ' + it.name.toLocaleUpperCase('tr'); $('thingtime').textContent = (it.img ? 'Bıraktığınız an · ' : '') + whenTxt(it.t);
+  $('thingcard').hidden = false; blip(1180, 0.06); clearTimeout(showThing.t); showThing.t = setTimeout(() => $('thingcard').hidden = true, 10000);
+  if (it.img) { const li = document.createElement('li'); li.className = 'a img'; const im = new Image(); im.src = it.img; li.append(im); $('chat').append(li); $('chat').scrollTop = 1e9; }
+}
+$('thingcard').addEventListener('click', () => $('thingcard').hidden = true);
+function findThing(q) {
+  const qs = thingStems(q); if (!qs.length) return null;
+  let best = null, bs = 0;
+  for (const it of things) { const sc = it.stems.filter(a => qs.some(b => a.startsWith(b.slice(0, 4)) || b.startsWith(a.slice(0, 4)))).length; if (sc > bs || (sc === bs && sc && it.t > best.t)) { best = it; bs = sc; } }
+  return bs ? best : null;
+}
+function thingIntent(t, s) {
+  const raw = t.replace(/^\s*jarvis[,!.]?\s*/i, '').trim();
+  // listele
+  if (/(eşyalarım|eşya hafıza|neleri hatırlıyorsun|nereye ne koydum)/.test(s)) {
+    if (!things.length) return 'Henüz hatırladığım bir eşya yok efendim. Bir şeyi bırakırken "anahtarlarımı buraya koyuyorum" demeniz yeterli.';
+    return 'Hatırladıklarım: ' + things.slice(0, 8).map(i => `${i.name} (${whenTxt(i.t)})`).join(', ') + '.';
+  }
+  // kaydet
+  const ms = raw.match(/^(.+?)\s+(buraya|şuraya|burada|şurada|bura|şura)\b/i);
+  if (ms && /(koy|bırak|sakla|duruyor|dursun|hatırla|unutma|burada\.?$|şurada\.?$)/.test(s) && !/(nerede|nerde|nereye)/.test(s)) {
+    let name = ms[1].replace(/^(ben|şimdi)\s+/i, '').trim().toLocaleLowerCase('tr');
+    name = name.replace(/(?<=\S{3})['’]?(yı|yi|yu|yü|nı|ni|nu|nü|ı|i|u|ü)$/i, '');
+    if (!thingStems(name).length) return null;
+    const img = snapThumb(), it = { name, stems: thingStems(name), t: Date.now(), img };
+    things = [it, ...things.filter(x => !x.stems.some(a => it.stems.includes(a)))].slice(0, 30);
+    try { store.set('things', JSON.stringify(things)); } catch { things = things.slice(0, 10).map((x, i) => i < 5 ? x : { ...x, img: null }); store.set('things', JSON.stringify(things)); }
+    showThing(it); addLog('🔍 ' + name);
+    return img ? `Tamam efendim, ${youForm(name)} burada. O anın fotoğrafını sakladım.` : `Tamam efendim, ${youForm(name)} için not aldım. Kamera açık olsaydı fotoğrafını da saklardım.`;
+  }
+  // sor
+  if (/(nerede|nerde|nereye (koydum|bıraktım)|neredeydi|gördün mü)/.test(s)) {
+    const it = findThing(raw);
+    if (!it) { const own = raw.split(/\s+/).find(w => /(ım|im|um|üm|larım|lerim)$/i.test(w.replace(/[?.!,]/g, '')) && w.length > 3);   // "cüzdanım nerede" gibi kişisel eşya sorusu
+      return own ? `${capTR(youForm(own.replace(/[?.!,]/g, '').toLocaleLowerCase('tr')))} için bir kaydım yok efendim. Bir dahaki sefere bırakırken "buraya koyuyorum" demeniz yeterli.` : null; }
+    showThing(it); return `${capTR(youForm(it.name))}, ${whenTxt(it.t)} bıraktığınız yerde olmalı efendim${it.img ? '. İşte o anın fotoğrafı.' : '.'}`;
+  }
+  // unut
+  if (/\bunut\b|unutabilirsin|hafızadan sil/.test(s)) {
+    const it = findThing(raw); if (!it) return null;
+    things = things.filter(x => x !== it); store.set('things', JSON.stringify(things));
+    return `${capTR(youForm(it.name))} kaydını sildim efendim.`;
+  }
+  return null;
+}
+
+/* ---- 🎻 Hava enstrümanı: her el bir ses; yükseklik = nota, avuç açıklığı = ses, uzaklık = parlaklık, çimdik = titreşim ---- */
+const thr = { on: false, master: null, voices: [], fistT: 0, lfo: 0 };
+const THR_SCALE = [0, 3, 5, 7, 10], THR_NAMES = ['La', 'Do', 'Re', 'Mi', 'Sol'], THR_STEPS = 11;
+const thrFreq = i => 220 * Math.pow(2, (Math.floor(i / 5) * 12 + THR_SCALE[i % 5]) / 12);
+function thrStart() {
+  if (thr.on) return; unlockAudio(); if (!actx) return; actx.resume?.();
+  const m = actx.createGain(); m.gain.value = 0.9;
+  const dl = actx.createDelay(1), fb = actx.createGain(), wet = actx.createGain(); dl.delayTime.value = 0.3; fb.gain.value = 0.33; wet.gain.value = 0.28;
+  m.connect(actx.destination); m.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(actx.destination);
+  thr.voices = [0, 1].map(k => {
+    const o1 = actx.createOscillator(), o2 = actx.createOscillator(), g1 = actx.createGain(), g2 = actx.createGain(), f = actx.createBiquadFilter(), v = actx.createGain();
+    o1.type = 'triangle'; o2.type = 'sawtooth'; o2.detune.value = 7; g1.gain.value = 0.6; g2.gain.value = 0.18;
+    f.type = 'lowpass'; f.frequency.value = 1500; f.Q.value = 5; v.gain.value = 0;
+    o1.connect(g1); o2.connect(g2); g1.connect(f); g2.connect(f); f.connect(v); v.connect(m); o1.start(); o2.start();
+    return { o1, o2, f, v, idx: -1, gain: 0, x: 0, y: 0, a: 0 };
+  });
+  thr.master = { m, dl, fb, wet }; thr.on = true; $('thrx').hidden = false; addLog('🎻 Hava enstrümanı');
+}
+function thrStop() {
+  if (!thr.on) return; thr.on = false; $('thrx').hidden = true;
+  const t = actx.currentTime; thr.voices.forEach(v => { v.v.gain.setTargetAtTime(0, t, 0.05); setTimeout(() => { try { v.o1.stop(); v.o2.stop(); v.v.disconnect(); } catch {} }, 400); });
+  setTimeout(() => { try { thr.master.m.disconnect(); thr.master.wet.disconnect(); thr.master.dl.disconnect(); } catch {} }, 1500);
+}
+$('thrx').addEventListener('click', thrStop);
+function thrFrame(g, hands, now, dt, free) {
+  if (!free) { thr.voices.forEach(v => v.v.gain.setTargetAtTime(0, actx.currentTime, 0.05)); return; }
+  const r = cvRect, X = r.left, Y = r.top, W = r.width, H = r.height, t = actx.currentTime, T = now / 1000;
+  // iki yumruk 1 sn → kapat
+  if (hands.length >= 2 && hands.every(h => h.g === 'Closed_Fist')) { thr.fistT ||= now; if (now - thr.fistT > 1000) { thrStop(); speak('Enstrüman kapandı efendim.'); return; } } else thr.fistT = 0;
+  const hs = [...hands].map(h => ({ h, c: handCenter(h.lm) })).sort((a, b) => a.c[0] - b.c[0]);
+  // nota çizgileri
+  g.save(); g.font = '600 11px Inter, sans-serif'; g.textBaseline = 'middle';
+  for (let k = 0; k < THR_STEPS; k++) {
+    const y = Y + H * (0.92 - k / (THR_STEPS - 1) * 0.84), act = thr.voices.some(v => v.idx === k && v.gain > 0.02);
+    g.strokeStyle = act ? 'rgba(255,196,90,.55)' : 'rgba(62,230,255,.09)'; g.lineWidth = act ? 2 : 1;
+    g.beginPath(); g.moveTo(X + 34, y); g.lineTo(X + W - 10, y); g.stroke();
+    g.fillStyle = act ? '#ffc45a' : 'rgba(223,246,255,.45)'; g.fillText(THR_NAMES[k % 5] + (Math.floor(k / 5) + 3), X + 8, y);
+  }
+  thr.voices.forEach((v, i) => {
+    const e = hs[i];
+    if (!e) { v.gain = 0; v.v.gain.setTargetAtTime(0, t, 0.08); v.a *= 0.85; return; }
+    const lm = e.h.lm, [cx, cy] = e.c, [wx, wy] = L2S(lm[0]), [mx, my] = L2S(lm[9]), size = Math.hypot(mx - wx, my - wy) || 1;
+    const yN = clamp((Y + H * 0.92 - cy) / (H * 0.84), 0, 1), idx = Math.round(yN * (THR_STEPS - 1));
+    let open = 0; for (const k of [8, 12, 16, 20]) { const [tx, ty] = L2S(lm[k]); open += Math.hypot(tx - wx, ty - wy) / size; }
+    open = clamp((open / 4 - 1.0) / 0.9, 0, 1); if (e.h.g === 'Closed_Fist') open = 0;
+    const gain = Math.pow(open, 1.3) * 0.32, bright = clamp(size / (W * 0.12), 0.3, 1.6);
+    let f = thrFreq(idx); if (e.h.pinch) f *= 1 + Math.sin(T * 38) * 0.012;   // çimdik: titreşim
+    v.o1.frequency.setTargetAtTime(f, t, 0.035); v.o2.frequency.setTargetAtTime(f, t, 0.035);
+    v.f.frequency.setTargetAtTime(400 + bright * 3600, t, 0.08); v.v.gain.setTargetAtTime(gain, t, 0.05);
+    v.idx = idx; v.gain = gain; v.x = cx; v.y = cy; v.a = Math.min(1, v.a + 0.2);
+    // el halkası
+    const col = i ? '#c59bff' : '#3ee6ff', R = 22 + gain * 120;
+    g.globalCompositeOperation = 'lighter';
+    g.strokeStyle = col; g.lineWidth = 2; g.globalAlpha = 0.9; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke();
+    g.globalAlpha = 0.3; g.beginPath(); g.arc(cx, cy, R * (1.3 + 0.1 * Math.sin(T * f / 40)), 0, Math.PI * 2); g.stroke();
+    g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = '#fff'; g.font = '700 14px Rajdhani, sans-serif'; g.textAlign = 'center';
+    g.fillText(THR_NAMES[idx % 5] + (Math.floor(idx / 5) + 3), cx, cy - R - 12); g.textAlign = 'left';
+  });
+  // iki el çalarken aralarında ses dalgası
+  const [a, b] = thr.voices;
+  if (a.gain > 0.02 && b.gain > 0.02) {
+    g.globalCompositeOperation = 'lighter'; g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.5; g.beginPath();
+    const n = 80; for (let i = 0; i <= n; i++) { const q = i / n, x = a.x + (b.x - a.x) * q, y = a.y + (b.y - a.y) * q, env = Math.sin(Math.PI * q);
+      const w = Math.sin(q * 30 + T * 12) * (a.gain + b.gain) * 90 * env; i ? g.lineTo(x, y + w) : g.moveTo(x, y + w); }
+    g.stroke(); g.globalCompositeOperation = 'source-over';
+  }
+  g.restore();
+}
+
+/* ---- 🌌 Yaşayan tablo: uyku modunda saate, havaya ve odadaki sese göre akan ışık tablosu ---- */
+const art = { cv: null, g: null, parts: [], raf: 0, w: 0, h: 0, lvl: 0, clockT: 0 };
+function artPalette(h) {
+  return h < 5 || h >= 21 ? [220, 265, 195] : h < 8 ? [20, 340, 45] : h < 17 ? [190, 170, 210] : [285, 320, 25];   // gece · şafak · gündüz · akşam
+}
+function artStart() {
+  if (!$('artset').checked) { $('sleep').classList.remove('art'); return; }
+  $('sleep').classList.add('art');
+  if (!art.cv) { art.cv = document.createElement('canvas'); art.cv.id = 'artcv'; $('sleep').prepend(art.cv); art.g = art.cv.getContext('2d'); }
+  cancelAnimationFrame(art.raf); art.parts = []; art.w = 0; art.raf = requestAnimationFrame(artFrame);
+}
+function artFrame(now) {
+  if ($('sleep').hidden || !$('artset').checked) { art.raf = 0; return; }
+  const W = innerWidth, H = innerHeight, g = art.g;
+  if (art.w !== W || art.h !== H) { art.w = W; art.h = H; art.cv.width = W; art.cv.height = H; g.fillStyle = '#01040a'; g.fillRect(0, 0, W, H); }
+  const T = now / 1000, hr = new Date().getHours(), pal = artPalette(hr);
+  art.lvl = art.lvl * 0.9 + Math.min(1, (wk.lvl || 0) * 12) * 0.1;   // odadaki ses (mikrofon açıksa)
+  const kind = wxKind(wxl.code), boost = 1 + art.lvl * 3;
+  g.fillStyle = `rgba(1,4,10,${0.035 + art.lvl * 0.04})`; g.fillRect(0, 0, W, H);
+  while (art.parts.length < 750) art.parts.push({ x: Math.random() * W, y: Math.random() * H, c: pal[art.parts.length % 3], l: Math.random() });
+  g.lineWidth = 1.2; g.lineCap = 'round';
+  for (const p of art.parts) {
+    const a = Math.sin(p.x * 0.0021 + T * 0.07) * Math.cos(p.y * 0.0024 - T * 0.05) * Math.PI * 2 + Math.sin((p.x + p.y) * 0.0009 + T * 0.03) * 1.5;
+    const sp = (0.6 + p.l) * boost, px = p.x, py = p.y;
+    p.x += Math.cos(a) * sp; p.y += Math.sin(a) * sp + (kind === 'rain' || kind === 'heavy' || kind === 'storm' ? 1.4 : kind === 'snow' ? 0.4 : 0);
+    p.l += 0.002; if (p.l > 1.4 || p.x < 0 || p.x > W || p.y < 0 || p.y > H) { p.x = Math.random() * W; p.y = Math.random() * H; p.l = 0; p.c = pal[Math.floor(Math.random() * 3)]; continue; }
+    g.strokeStyle = `hsla(${p.c + Math.sin(T * 0.1) * 15},85%,${58 + art.lvl * 20}%,${0.24 + art.lvl * 0.3})`;
+    g.beginPath(); g.moveTo(px, py); g.lineTo(p.x, p.y); g.stroke();
+  }
+  if ((hr < 6 || hr >= 20) && (kind === 'clear' || kind === 'cloudy')) {   // açık gecede yıldızlar
+    for (let i = 0; i < 6; i++) { g.fillStyle = `rgba(255,255,255,${Math.random() * 0.8})`; g.fillRect(Math.random() * W, Math.random() * H * 0.6, 1.4, 1.4); }
+  }
+  if (now - art.clockT > 1000) {
+    art.clockT = now; const d = new Date(), el = $('artclock');
+    el.querySelector('i').textContent = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+    const ic = { storm: '⛈️', snow: '❄️', rain: '🌧️', heavy: '🌧️', drizzle: '🌦️', fog: '🌫️', clear: hr >= 7 && hr < 19 ? '☀️' : '🌙', cloudy: '☁️' }[kind];
+    el.querySelector('small').textContent = d.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' }) + (wxl.temp != null ? ` · ${ic || ''} ${wxl.temp}°` : '');
+  }
+  art.raf = requestAnimationFrame(artFrame);
+}
+$('artset').checked = store.get('artset', '1') === '1';
+$('artset').addEventListener('change', e => { store.set('artset', e.target.checked ? '1' : '0'); if (!$('sleep').hidden) artStart(); });
 
 /* ---- 🌦️ Hava katmanı: dışarıdaki gerçek hava kamera görüntüsünde ---- */
 const wxl = { code: null, wind: 0, day: true, temp: null, place: '', t: 0, force: null, forceUntil: 0, drops: [], flakes: [], fog: [], flash: 0, nextBolt: 0 };
