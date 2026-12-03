@@ -594,21 +594,62 @@ if ('speechSynthesis' in window) { loadVoices(); speechSynthesis.onvoiceschanged
 $('vsel').addEventListener('change', e => { voice = vlist[+e.target.value]; store.set('voice', voice?.name || ''); speak('Merhaba, ben Jarvis', true); });
 $('pitch').addEventListener('input', e => { setPitch(e.target.value); store.set('pitch', e.target.value); });
 $('vtest').addEventListener('click', () => speak('Merhaba efendim, ben Jarvis. Tüm sistemler çalışıyor.', true));
-function utter(t) { const u = new SpeechSynthesisUtterance(t); u.lang = voice?.lang || 'tr-TR'; if (voice) u.voice = voice; u.pitch = +$('pitch').value; u.rate = 1.05; u.onboundary = () => orbBump(0.55); u.onstart = () => orbBump(0.8); return u; }
-function speak(t, force) {
-  if ((!$('voice').checked && !force) || !('speechSynthesis' in window) || !t) return;
-  speechSynthesis.cancel(); speechSynthesis.speak(utter(t));
+function utter(t) { const u = new SpeechSynthesisUtterance(t); u.lang = voice?.lang || 'tr-TR'; if (voice) u.voice = voice; u.pitch = +$('pitch').value; u.rate = 1.05; u.onboundary = () => orbBump(0.55); return u; }
+// Konuşma sırası: cümleler tek tek, biri bitince diğeri okunur. iPad'deki bilinen hatalara karşı:
+// · başlamayan cümle 1,4 sn sonra bir kez yeniden denenir · takılan cümle süresi dolunca atlanır
+// · konuşma nesneleri bellekte tutulur (Safari onları erken silip "bitti" olayını kaçırmasın)
+const tts = { q: [], cur: null, gen: 0, timers: [], hold: [] };
+const ttsActive = () => !!tts.cur || tts.q.length > 0 || !!window.speechSynthesis?.speaking;
+function speechText(t) {
+  return String(t ?? '').replace(/https?:\/\/\S+/g, '').replace(/\p{Extended_Pictographic}|️/gu, '')
+    .replace(/[*_#`>|~\[\]]/g, '').replace(/\s+/g, ' ').trim();
 }
-function speakQ(t) {
-  t = String(t).replace(/[*_#`>|]/g, '').trim();
-  if (!t || !$('voice').checked || !('speechSynthesis' in window)) return;
-  speechSynthesis.speak(utter(t));
+function ttsSplit(t) {   // uzun cümleleri virgülden böl (çok uzun konuşmaları iPad yarıda kesebiliyor)
+  const out = [];
+  while (t.length > 220) { let i = t.lastIndexOf(', ', 200); if (i < 60) i = t.lastIndexOf(' ', 200); if (i < 1) i = 200; out.push(t.slice(0, i + 1).trim()); t = t.slice(i + 1).trim(); }
+  if (t) out.push(t); return out;
 }
+function ttsLabel(on) { const el = $('stxt'); if (!el) return; el.textContent = on ? 'Konuşuyor…' : ({ off: 'Kapalı', on: 'Hazır', listen: 'Dinliyor…', think: 'Düşünüyor…' }[state] || ''); }
+function ttsCancel() {
+  tts.gen++; tts.q = []; tts.cur = null; tts.timers.forEach(clearTimeout); tts.timers = [];
+  try { window.speechSynthesis?.cancel(); } catch {}
+  ttsLabel(false);
+}
+function ttsPush(t, force) {
+  if ((!$('voice').checked && !force) || !('speechSynthesis' in window)) return;
+  t = speechText(t); if (!t || !/[\p{L}\p{N}]/u.test(t)) return;
+  for (const c of ttsSplit(t)) tts.q.push({ t: c, tries: 0 });
+  if (!tts.cur) ttsNext();
+}
+function ttsNext() {
+  tts.timers.forEach(clearTimeout); tts.timers = [];
+  const item = tts.q.shift();
+  if (!item) { tts.cur = null; ttsLabel(false); return; }
+  const g = tts.gen, u = utter(item.t); let started = false, done = false;
+  tts.cur = u; tts.hold = [u]; ttsLabel(true);
+  const next = () => { if (done || g !== tts.gen) return; done = true; tts.cur = null; tts.timers.forEach(clearTimeout); tts.timers = []; setTimeout(() => { if (g === tts.gen) ttsNext(); }, 40); };
+  u.onstart = () => { started = true; orbBump(0.8); };
+  u.onend = next;
+  u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') console.warn('Konuşma hatası', e.error); next(); };
+  tts.timers.push(setTimeout(() => {   // hiç başlamadı: iOS cümleyi yuttu → bir kez daha dene
+    if (started || done || g !== tts.gen) return;
+    done = true; tts.cur = null;
+    try { speechSynthesis.cancel(); } catch {}
+    if (item.tries++ < 1) tts.q.unshift(item);
+    setTimeout(() => { if (g === tts.gen) ttsNext(); }, 120);
+  }, 1400));
+  tts.timers.push(setTimeout(() => { if (!done && g === tts.gen) { done = true; tts.cur = null; try { speechSynthesis.cancel(); } catch {} setTimeout(() => { if (g === tts.gen) ttsNext(); }, 120); } },
+    3500 + item.t.length * 95));   // takıldı: atla
+  try { if (speechSynthesis.paused) speechSynthesis.resume(); speechSynthesis.speak(u); } catch (e) { console.warn(e); next(); }
+}
+function speak(t, force) { ttsCancel(); ttsPush(t, force); }
+function speakQ(t) { ttsPush(t); }
 
 /* ================= Arayüz yardımcıları ================= */
 function setState(s) {
   state = s; $('dot').className = s === 'off' ? '' : s; orbBump(0.3);
   $('stxt').textContent = { off: 'Kapalı', on: 'Hazır', listen: 'Dinliyor…', think: 'Düşünüyor…' }[s];
+  if ((s === 'on' || s === 'off') && typeof tts !== 'undefined' && tts.cur) ttsLabel(true);
 }
 let toastT;
 function toast(t, ms = 1300) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('show'), ms); }
@@ -857,11 +898,16 @@ async function ask(text, opts = {}) {
       full += d; pending += d; out.textContent = full; $('chat').scrollTop = $('chat').scrollHeight;
       let mm;
       while ((mm = pending.match(/^([\s\S]*?[.!?…:])(\s+)/))) {
-        if (first) { window.speechSynthesis?.cancel(); first = false; }
+        if (first) { ttsCancel(); first = false; }
+        speakQ(mm[1]); pending = pending.slice(mm[0].length);
+      }
+      // noktalama gelmeden çok uzayan cümleyi virgülden erken okumaya başla (cevap daha çabuk duyulsun)
+      if (pending.length > 140 && (mm = pending.match(/^([\s\S]{60,}[,;])(\s+)/))) {
+        if (first) { ttsCancel(); first = false; }
         speakQ(mm[1]); pending = pending.slice(mm[0].length);
       }
     }
-    if (first) window.speechSynthesis?.cancel();
+    if (first) ttsCancel();
     speakQ(pending);
     if (!full) out.textContent = '(cevap gelmedi)';
     else if (sources.length) { const d = document.createElement('div'); d.className = 'src'; d.textContent = 'Kaynak: ' + sources.join(' · '); out.append(d); }
@@ -887,41 +933,73 @@ async function ask(text, opts = {}) {
 $('askf').addEventListener('submit', e => { e.preventDefault(); ask($('q').value); });
 
 function stopAll(resetState = true) {
-  if (recog) { try { recog.abort(); } catch {} recog = null; $('mic').classList.remove('on'); }
+  if (recog) { recog._cancel = true; try { recog.abort(); } catch {} recog = null; $('mic').classList.remove('on'); }
   if (busy) { busy = false; abortCtl?.abort(); try { engine?.interruptGenerate(); } catch {} }
-  window.speechSynthesis?.cancel(); stopBeep();
+  ttsCancel(); stopBeep();
   if (resetState) setState(running ? 'on' : 'off');
 }
 
 /* ================= Dinleme ================= */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let recog = null;
+// iPad'in ses tanıması cümle bitince kendiliğinden durmakta geç kalıyor ya da hiç durmuyor.
+// Bu yüzden konuşmanın bittiğini kendimiz anlıyoruz: yeni kelime gelmeden geçen sessizlik süresi dolunca
+// dinleme kapanır ve soru hemen düşünmeye gönderilir. Cümle "ve, ama, yani…" gibi yarım bitiyorsa biraz daha beklenir.
+const LISTEN = { silence: 1150, silenceLong: 2100, firstWord: 8000, max: 25000 };
+const TRAILING = /(?:\s|^)(ve|veya|ya da|ama|fakat|yani|mesela|örneğin|ile|için|gibi|de|da|ki|şey|hani|bir|bu|şu|o|eğer|çünkü|sonra|hem|en|daha|çok|nasıl|neden|ne|hangi)$/i;
 function listen() {
   if (!SR) { toast('Bu tarayıcı ses tanımayı desteklemiyor, yazarak sor.', 2200); return; }
+  if (recog?.finishNow) { recog.finishNow(); return; }   // dinlerken tekrar çağrılırsa: sözü bitir, cevapla
   stopAll(false);
   const r = new SR(); recog = r;
-  r.lang = 'tr-TR'; r.interimResults = true; r.continuous = false; r.maxAlternatives = 1;
-  let finalText = '';
+  r.lang = 'tr-TR'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1;
+  let text = '', lastChange = 0, done = false, iv = 0, t0 = performance.now();
+  const finish = (why) => {
+    if (done) return; done = true; clearInterval(iv);
+    if (recog === r) recog = null;
+    $('mic').classList.remove('on');
+    try { r.abort(); } catch {}
+    const t = text.trim();
+    if (t) {
+      $('q').value = t; blip(880, 0.06);
+      setState('think');   // hemen "düşünüyor"a geç; iPad'in ses oturumu hoparlöre dönsün diye cevaptan önce kısa bir an bekle
+      setTimeout(() => ask(t), 220);
+    } else {
+      setState(running ? 'on' : 'off');
+      if (why === 'nospeech') toast('Seni duyamadım efendim.', 1800);
+    }
+  };
   r.onresult = e => {
     orbBump(0.35);
-    let interim = ''; finalText = '';
-    for (const res of e.results) (res.isFinal ? (finalText += res[0].transcript) : (interim += res[0].transcript));
-    $('q').value = finalText || interim;
+    let t = '';   // iPad bazen her sonuçta cümlenin tamamını tekrar verir: öyleyse eklemek yerine değiştir
+    for (let i = 0; i < e.results.length; i++) {
+      const p = e.results[i][0].transcript.trim(); if (!p) continue;
+      const lo = p.toLocaleLowerCase('tr'), cur = t.trim().toLocaleLowerCase('tr');
+      if (cur && lo.startsWith(cur)) t = p; else if (cur && cur.endsWith(lo)) {} else t += (t ? ' ' : '') + p;
+    }
+    t = t.replace(/\s+/g, ' ').trim();
+    if (t !== text) { text = t; lastChange = performance.now(); $('q').value = t; }
   };
   r.onerror = e => {
-    const m = e.error === 'not-allowed' ? 'Mikrofon izni yok. 🎙️ butonuna dokunup izin ver.' : e.error === 'no-speech' ? 'Seni duyamadım efendim.' : 'Dinleme hatası: ' + e.error;
-    if (e.error !== 'aborted') toast(m, 2200);
+    if (e.error === 'aborted' || e.error === 'no-speech') return;
+    toast(e.error === 'not-allowed' ? 'Mikrofon izni yok. 🎙️ butonuna dokunup izin ver.' : 'Dinleme hatası: ' + e.error, 2200);
   };
-  r.onend = () => {
-    if (recog !== r) return;
-    recog = null; $('mic').classList.remove('on');
-    const t = finalText || $('q').value;
-    if (t.trim()) ask(t); else setState(running ? 'on' : 'off');
-  };
-  try { r.start(); $('mic').classList.add('on'); setState('listen'); toast('🎙️ Dinliyorum…'); }
-  catch { recog = null; toast('Dinleme başlatılamadı, 🎙️ butonuna dokun.', 2200); }
+  r.onend = () => { if (done) return; if (r._cancel) { done = true; clearInterval(iv); return; } finish(text ? 'end' : 'nospeech'); };
+  r.finishNow = () => finish(text ? 'tap' : 'nospeech');   // mikrofona/küreye tekrar dokunmak: "sözüm bitti, cevapla"
+
+  iv = setInterval(() => {
+    if (done) return;
+    if (r._cancel || (recog !== r)) { done = true; clearInterval(iv); return; }
+    const now = performance.now();
+    if (!text) { if (now - t0 > LISTEN.firstWord) finish('nospeech'); return; }
+    const words = text.split(' ').length;
+    const need = TRAILING.test(text) || words < 2 ? LISTEN.silenceLong : LISTEN.silence;
+    if (now - lastChange > need || now - t0 > LISTEN.max) finish('silence');
+  }, 80);
+  try { ttsCancel(); r.start(); $('mic').classList.add('on'); setState('listen'); toast('🎙️ Dinliyorum…'); }
+  catch { recog = null; done = true; clearInterval(iv); toast('Dinleme başlatılamadı, 🎙️ butonuna dokun.', 2200); }
 }
-$('mic').addEventListener('click', () => recog ? stopAll() : listen());
+$('mic').addEventListener('click', () => recog ? recog.finishNow() : listen());
 
 /* ================= PDF ================= */
 $('pdffile').addEventListener('change', async e => {
@@ -1355,7 +1433,7 @@ async function bulletin(src) {
       + items.map((it, i) => `${i + 1}. ${it.title}${it.summary ? ' — ' + it.summary.slice(0, 160) : ''}`).join('\n'), { noIntent: true, label: `📰 Haber bülteni · ${f.n}` });
   } else {
     const txt = `${f.n} manşetleri efendim. ` + items.slice(0, 6).map(i => i.title.replace(/[.!?]+$/, '')).join('. ') + '.';
-    bubble('u', '📰 Haber bülteni'); bubble('a', txt); window.speechSynthesis?.cancel(); speakQ(txt);
+    bubble('u', '📰 Haber bülteni'); bubble('a', txt); ttsCancel(); speakQ(txt);
   }
 }
 
@@ -1607,7 +1685,7 @@ async function renderArticle(p) {
     p.body.addEventListener('click', e => {
       const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
       const cur = p.state.item; if (!cur) return;
-      if (a === 'read') { window.speechSynthesis?.cancel(); speakQ(cur.title); p.paras.slice(0, 15).forEach(speakQ); toast('🔊 Okunuyor · ✊ ile sustur'); }
+      if (a === 'read') { ttsCancel(); speakQ(cur.title); p.paras.slice(0, 15).forEach(speakQ); toast('🔊 Okunuyor · ✊ ile sustur'); }
       if (a === 'sum') { openPanel('jarvis'); ask(`Şu haberi 3 cümlede özetle:\n${cur.title}\n${p.paras.join(' ').slice(0, 2500)}`, { noIntent: true, label: '🧠 Özetle: ' + cur.title }); }
     });
   }
@@ -2676,7 +2754,7 @@ async function shutdown() {
   if ($('clapctl').checked) enterStandby(); else { $('start').hidden = false; try { wakeLock?.release(); } catch {} }
 }
 // Konuşma bitene kadar bekle (Jarvis'in kendi sesi alkış sanılmasın)
-const waitQuiet = () => new Promise(r => { const t0 = Date.now(); const iv = setInterval(() => { if (!window.speechSynthesis?.speaking || Date.now() - t0 > 6000) { clearInterval(iv); setTimeout(r, 400); } }, 150); });
+const waitQuiet = () => new Promise(r => { const t0 = Date.now(); const iv = setInterval(() => { if (!ttsActive() || Date.now() - t0 > 6000) { clearInterval(iv); setTimeout(r, 400); } }, 150); });
 async function enterStandby() {
   standbyOn = true; $('standby').hidden = false; $('start').hidden = true; $('sbtxt').textContent = 'Mikrofon hazırlanıyor…';
   keepAwake();
@@ -2928,7 +3006,7 @@ function orbFrame(now) {
   const t = now / 1000, k = (2 * o.CZ * Math.tan(o.FOV * Math.PI / 360)) / H;   // ekran pikseli → dünya birimi
   const an = orbAnchor(now);
   // durum
-  const speaking = !!window.speechSynthesis?.speaking;
+  const speaking = ttsActive();
   const key = asleep ? 'sleep' : standbyOn || (!running && state === 'off') ? 'off' : speaking ? 'speak' : (state in ORB_STATES ? state : 'on');
   const S = ORB_STATES[key];
   o.colA.lerp(o.tmpA.set(S.a), 0.06); o.colB.lerp(o.tmpB.set(S.b), 0.06);
@@ -2977,7 +3055,7 @@ function orbFrame(now) {
   if (o.uni.uDim.value > 0.01) o.renderer.render(o.scene, o.cam); else o.renderer.clear();
   requestAnimationFrame(orbFrame);
 }
-$('orbmini').addEventListener('click', () => { if (recog) stopAll(); else listen(); });
+$('orbmini').addEventListener('click', () => { if (recog) recog.finishNow(); else if (ttsActive() || busy) stopAll(); else listen(); });
 $('orbset').checked = store.get('orbset', '1') === '1';
 $('orbset').addEventListener('change', e => { store.set('orbset', e.target.checked ? '1' : '0'); if (e.target.checked && !orb) initOrb(); document.body.classList.toggle('orbon', e.target.checked && !!orb); });
 initOrb();
