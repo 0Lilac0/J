@@ -493,6 +493,15 @@ body:not(.orbon) #orbmini{background:radial-gradient(circle,var(--acc),rgba(62,2
       <label class="chk"><input type="checkbox" id="mouse"> Hava faresi (☝️ imleç, 🤏 tıkla)</label>
       <label class="chk"><input type="checkbox" id="armode" checked> AR modu: masada paneller kameranın üstünde</label>
       <div class="row"><span>Hassasiyet</span><input type="range" id="sens" min="1" max="5" step="1" value="4"><output id="sensv">4</output></div>
+      <div class="row two"><span>Ses tanıma</span><select id="stteng">
+        <option value="auto">Otomatik (Safari: iPad · ana ekran: Whisper)</option>
+        <option value="whisper">🧠 Whisper (cihazda, her yerde çalışır)</option>
+        <option value="ios">📱 iPad ses tanıma (yalnızca Safari'de)</option></select></div>
+      <div class="row two"><span>Whisper modeli</span><select id="wmodel">
+        <option value="onnx-community/whisper-base">Base · ~77 MB (önerilen)</option>
+        <option value="onnx-community/whisper-small">Small · ~250 MB (daha doğru, daha yavaş)</option>
+        <option value="onnx-community/whisper-tiny">Tiny · ~40 MB (en hızlı, daha az doğru)</option></select></div>
+      <p class="note" id="wstat">Whisper sesini Türkçe yazıya iPad'in içinde çevirir; ses hiçbir yere gönderilmez.</p>
       <div class="row two"><span>Jarvis sesi</span><select id="ttseng">
         <option value="piper:tr_TR-fahrettin-medium">🧠 Fahrettin · erkek (Piper)</option>
         <option value="piper:tr_TR-fettah-medium">🧠 Fettah · erkek (Piper)</option>
@@ -717,7 +726,7 @@ function speakQ(t) { ttsPush(t); }
 const PIPER = {
   ort: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/',
   ph: 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize',
-  hf: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/',
+  hf: ['https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/', 'https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/tr/tr_TR/', 'https://huggingface.co/diffusionstudio/piper-voices/resolve/main/tr/tr_TR/'],
 };
 const piper = { id: null, session: null, cfg: null, phMod: null, phWait: null, loading: null, failed: false, chain: Promise.resolve(), an: null, gain: null, lvl: 0 };
 const piperWanted = () => { const v = $('ttseng')?.value || ''; return v.startsWith('piper:') ? v.slice(6) : null; };
@@ -748,13 +757,18 @@ async function piperLoad(id) {
       stage = 'ONNX motoru'; if (!window.ort) await loadScript(PIPER.ort + 'ort.wasm.min.js');
       ort.env.wasm.wasmPaths = PIPER.ort; ort.env.wasm.numThreads = 1;   // GitHub Pages'te çoklu iş parçacığı yok
       stage = 'fonem motoru'; if (!window.createPiperPhonemize) await loadScript(PIPER.ph + '.js');
-      const [name, q] = id.split('-').slice(1), base = `${PIPER.hf}${name}/${q}/${id}`;
+      const [name, q] = id.split('-').slice(1);
+      stage = 'model indirme';
+      let last = 0, model = null, base = '', lastErr = null;
+      for (const hf of PIPER.hf) {   // bazı sesler ana daldan kaldırıldı: sürüm etiketi ve yedek kopya da denenir
+        base = `${hf}${name}/${q}/${id}`;
+        try { model = await cachedFetch(base + '.onnx', f => { const pc = Math.round(f * 100); if (pc !== last) { last = pc; set(`⬇️ ${name} sesi indiriliyor… %${pc}`); if (pc % 25 === 0) toast(`🧠 Jarvis sesi indiriliyor %${pc}`, 1200); } }); break; }
+        catch (e) { lastErr = e; if (!/HTTP 4/.test(e.message)) throw e; }
+      }
+      if (!model) throw lastErr || new Error('model bulunamadı');
       stage = 'ses ayarları';
       piper.cfg = { espeak: { voice: 'tr' }, audio: { sample_rate: 22050 }, inference: { noise_scale: 0.667, length_scale: 1, noise_w: 0.8 }, num_speakers: 1 };   // Piper'ın Türkçe orta modelleri için standart değerler
       try { const r = await fetch(base + '.onnx.json'); const txt = await r.text(); if (r.ok && txt.trim().startsWith('{')) piper.cfg = JSON.parse(txt); } catch (e) { console.warn('Ses ayarı indirilemedi, varsayılan kullanılıyor', e); }
-      stage = 'model indirme';
-      let last = 0;
-      const model = await cachedFetch(base + '.onnx', f => { const pc = Math.round(f * 100); if (pc !== last) { last = pc; set(`⬇️ ${name} sesi indiriliyor… %${pc}`); if (pc % 25 === 0) toast(`🧠 Jarvis sesi indiriliyor %${pc}`, 1200); } });
       set('🧠 Ses yükleniyor…'); stage = 'model açma';
       piper.session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
       piper.id = id; piper.failed = false;
@@ -1168,7 +1182,32 @@ setInterval(() => {
   if (now - convo.doneT > 450) listen();
 }, 200);
 const TRAILING = /(?:\s|^)(ve|veya|ya da|ama|fakat|yani|mesela|örneğin|ile|için|gibi|de|da|ki|şey|hani|bir|bu|şu|o|eğer|çünkü|sonra|hem|en|daha|çok|nasıl|neden|ne|hangi)$/i;
+// Duyulan cümleyi işle: sohbeti bitirme sözü mü, soru mu, yoksa sessizlik mi
+function heard(t, why) {
+  if (t && convo.on && t.split(/\s+/).length <= 5 && CONVO_END.test(t.toLocaleLowerCase('tr'))) {   // "teşekkürler Jarvis" → sohbeti bitir
+    convo.on = false; $('q').value = ''; setState(running ? 'on' : 'off'); blip(660, 0.08);
+    speak(['Rica ederim efendim, buradayım.', 'Her zaman efendim.', 'Ne demek efendim, ihtiyacınız olursa buradayım.'][Math.floor(Math.random() * 3)]);
+    addLog('💬 Sohbet bitti'); return;
+  }
+  if (t) {
+    $('q').value = t; blip(880, 0.06);
+    setState('think');   // hemen "düşünüyor"a geç; iPad'in ses oturumu hoparlöre dönsün diye cevaptan önce kısa bir an bekle
+    convo.wait = true;
+    setTimeout(() => Promise.resolve(ask(t)).catch(() => {}).finally(() => { convo.wait = false; convo.doneT = performance.now(); }), 220);
+  } else {
+    setState(running ? 'on' : 'off');
+    if (convo.on) { convo.on = false; toast('💬 Sohbet bitti · tekrar konuşmak için ✋ ya da küreye dokun', 2400); }
+    else if (why === 'nospeech') toast('Seni duyamadım efendim.', 1800);
+  }
+}
+// iPadOS, ana ekrana eklenen web uygulamalarında ses tanımaya izin vermiyor (Safari'de çalışıyor)
+const isStandalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+let srBlocked = false;
+function srBlockedMsg() { toast('🎙️ iPad, ana ekran uygulamasında kendi ses tanımasına izin vermiyor. Ayarlar › Ses tanıma\'dan Whisper\'ı seç.', 5000); setState(running ? 'on' : 'off'); }
+const sttEngine = () => { const v = $('stteng')?.value || 'auto'; return v === 'whisper' || (v === 'auto' && (isStandalone() || !SR)) ? 'whisper' : 'ios'; };
 function listen() {
+  if (sttEngine() === 'whisper') { if (recog?.finishNow) { recog.finishNow(); return; } whisperListen(); return; }
+  if (srBlocked) { convo.on = false; srBlockedMsg(); return; }
   if (!SR) { toast('Bu tarayıcı ses tanımayı desteklemiyor, yazarak sor.', 2200); return; }
   if (recog?.finishNow) { recog.finishNow(); return; }   // dinlerken tekrar çağrılırsa: sözü bitir, cevapla
   stopAll(false);
@@ -1180,22 +1219,7 @@ function listen() {
     if (recog === r) recog = null;
     $('mic').classList.remove('on');
     try { r.abort(); } catch {}
-    const t = text.trim();
-    if (t && convo.on && t.split(/\s+/).length <= 5 && CONVO_END.test(t.toLocaleLowerCase('tr'))) {   // "teşekkürler Jarvis" → sohbeti bitir
-      convo.on = false; $('q').value = ''; setState(running ? 'on' : 'off'); blip(660, 0.08);
-      speak(['Rica ederim efendim, buradayım.', 'Her zaman efendim.', 'Ne demek efendim, ihtiyacınız olursa buradayım.'][Math.floor(Math.random() * 3)]);
-      addLog('💬 Sohbet bitti'); return;
-    }
-    if (t) {
-      $('q').value = t; blip(880, 0.06);
-      setState('think');   // hemen "düşünüyor"a geç; iPad'in ses oturumu hoparlöre dönsün diye cevaptan önce kısa bir an bekle
-      convo.wait = true;
-      setTimeout(() => Promise.resolve(ask(t)).catch(() => {}).finally(() => { convo.wait = false; convo.doneT = performance.now(); }), 220);
-    } else {
-      setState(running ? 'on' : 'off');
-      if (convo.on) { convo.on = false; toast('💬 Sohbet bitti · tekrar konuşmak için ✋ ya da küreye dokun', 2400); }
-      else if (why === 'nospeech') toast('Seni duyamadım efendim.', 1800);
-    }
+    heard(text.trim(), why);
   };
   r.onresult = e => {
     orbBump(0.35);
@@ -1210,7 +1234,8 @@ function listen() {
   };
   r.onerror = e => {
     if (e.error === 'aborted' || e.error === 'no-speech') return;
-    toast(e.error === 'not-allowed' ? 'Mikrofon izni yok. 🎙️ butonuna dokunup izin ver.' : 'Dinleme hatası: ' + e.error, 2200);
+    if (e.error === 'service-not-allowed' && isStandalone()) { srBlocked = true; srBlockedMsg(); return; }
+    toast(e.error === 'not-allowed' ? 'Mikrofon izni yok. 🎙️ butonuna dokunup izin ver.' : e.error === 'service-not-allowed' ? 'Ses tanıma kapalı: Ayarlar › Genel › Klavye › Dikte\'yi aç.' : 'Dinleme hatası: ' + e.error, 3200);
   };
   r.onend = () => { if (done) return; if (r._cancel) { done = true; clearInterval(iv); return; } finish(text ? 'end' : 'nospeech'); };
   r.finishNow = () => finish(text ? 'tap' : 'nospeech');   // mikrofona/küreye tekrar dokunmak: "sözüm bitti, cevapla"
@@ -1229,6 +1254,121 @@ function listen() {
   catch { recog = null; done = true; clearInterval(iv); toast('Dinleme başlatılamadı, 🎙️ butonuna dokun.', 2200); }
 }
 $('mic').addEventListener('click', () => recog ? recog.finishNow() : listen());
+
+/* ---------- 🧠 Whisper: Türkçe konuşmayı iPad'in içinde yazıya çevirir ----------
+   Transformers.js + ONNX Runtime (WebAssembly). Model ilk kullanımda bir kez iner, tarayıcı önbelleğinde kalır.
+   Mikrofon sesi hiçbir yere gönderilmez. Konuşmanın bittiğini enerji tabanlı sessizlik algılamasıyla anlarız. */
+const TF_URL = 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js';
+const wh = { asr: null, model: null, loading: null, failed: false, stream: null, idleT: 0 };
+const WH_JUNK = /^[\s.,!?…-]*$|altyaz[ıi]|abone ol|izlediğiniz için|bir sonraki videoda|videoyu beğen|^\(?müzik\)?$|^\[.*\]$/i;
+async function whisperLoad() {
+  const id = $('wmodel').value;
+  if (wh.asr && wh.model === id) return true;
+  if (wh.loading) return wh.loading;
+  const set = t => { const el = $('wstat'); if (el) el.textContent = t; };
+  wh.loading = (async () => {
+    try {
+      set('🧠 Whisper hazırlanıyor…');
+      const T = await import(TF_URL);
+      T.env.allowLocalModels = false; T.env.useBrowserCache = true;
+      try { T.env.backends.onnx.wasm.numThreads = 1; } catch {}
+      const files = {}; let lastPc = -1;
+      wh.asr = await T.pipeline('automatic-speech-recognition', id, { dtype: 'q8', device: 'wasm',
+        progress_callback: p => {
+          if (p.status !== 'progress' || !p.total) return;
+          files[p.file] = [p.loaded, p.total];
+          const [a, b] = Object.values(files).reduce((s, [l, t]) => [s[0] + l, s[1] + t], [0, 0]), pc = Math.floor(a / b * 100);
+          if (pc !== lastPc) { lastPc = pc; set(`⬇️ Whisper indiriliyor… %${pc} (${Math.round(b / 1e6)} MB)`); if (pc % 25 === 0) toast(`🧠 Ses tanıma indiriliyor %${pc}`, 1200); }
+        } });
+      wh.model = id; wh.failed = false;
+      set('🧠 Whisper ısınıyor…');
+      await wh.asr(new Float32Array(16000), { language: 'turkish', task: 'transcribe' });
+      set(`✅ Whisper hazır (${id.split('-').pop()}) · iPad'in içinde çalışıyor`);
+      return true;
+    } catch (e) {
+      console.warn('Whisper', e); wh.failed = true; wh.asr = null;
+      set('⚠️ Whisper yüklenemedi: ' + (e.message || e) + '. Tekrar denemek için modeli yeniden seç.');
+      return false;
+    } finally { wh.loading = null; }
+  })();
+  return wh.loading;
+}
+function to16k(chunks, sr) {
+  let n = 0; for (const c of chunks) n += c.length;
+  const all = new Float32Array(n); let o = 0; for (const c of chunks) { all.set(c, o); o += c.length; }
+  if (sr === 16000) return all;
+  const k = sr / 16000, out = new Float32Array(Math.floor(n / k));
+  for (let i = 0; i < out.length; i++) { const x = i * k, j = Math.floor(x), f = x - j; out[i] = all[j] * (1 - f) + (all[j + 1] ?? all[j]) * f; }
+  return out;
+}
+async function whisperListen() {
+  stopAll(false);
+  const r = { _cancel: false, w: true }; recog = r;
+  let done = false, speech = false, iv = 0, src = null, proc = null, mute = null;
+  const chunks = [], pre = []; let floor = 0.006, lastVoice = 0, t0 = performance.now();
+  const cleanup = () => { clearInterval(iv); if (proc) proc.onaudioprocess = null; try { src?.disconnect(); proc?.disconnect(); mute?.disconnect(); } catch {} $('mic').classList.remove('on'); if (recog === r) recog = null; };
+  const finish = async why => {
+    if (done) return; done = true; cleanup();
+    clearTimeout(wh.idleT); wh.idleT = setTimeout(() => { if (!recog) { wh.stream?.getTracks().forEach(t => t.stop()); wh.stream = null; } }, 30000);   // mikrofonu bir süre sonra bırak
+    if (r._cancel) return;
+    if (!speech) { heard('', 'nospeech'); return; }
+    blip(880, 0.06); setState('think'); $('q').value = '…'; convo.wait = true;
+    let t = '';
+    try {
+      const audio = to16k(chunks, actx.sampleRate);
+      const out = await wh.asr(audio, { language: 'turkish', task: 'transcribe' });
+      t = String(out?.text || '').replace(/\s+/g, ' ').trim();
+      if (WH_JUNK.test(t)) t = '';   // Whisper'ın sessizlikte uydurduğu kalıplar
+    } catch (e) { console.warn(e); toast('Anlayamadım: ' + (e.message || e), 2200); }
+    convo.wait = false;
+    if (r._cancel) return;
+    heard(t, t ? why : 'nospeech');
+  };
+  r.abort = () => { r._cancel = true; finish('cancel'); };
+  r.finishNow = () => finish(speech ? 'tap' : 'nospeech');
+  $('mic').classList.add('on'); setState('listen');
+  try {
+    if (!wh.asr || wh.model !== $('wmodel').value) {
+      toast('🧠 Ses tanıma hazırlanıyor… (ilk seferde model iner)', 2500);
+      if (!(await whisperLoad())) { done = true; cleanup(); setState(running ? 'on' : 'off'); toast('⚠️ Whisper yüklenemedi, Ayarlar › Ses tanıma bölümüne bak.', 3000); return; }
+      if (r._cancel) { done = true; cleanup(); return; }
+    }
+    unlockAudio(); try { await actx.resume(); } catch {}
+    if (!wh.stream || wh.stream.getAudioTracks()[0]?.readyState !== 'live')
+      wh.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+    if (r._cancel) { done = true; cleanup(); return; }
+  } catch (e) { done = true; cleanup(); setState(running ? 'on' : 'off'); toast(e.name === 'NotAllowedError' ? 'Mikrofon izni yok efendim.' : 'Mikrofon açılamadı: ' + (e.message || e.name), 2600); return; }
+  if ($('convoset').checked && running) { if (!convo.on) addLog('💬 Sohbet başladı'); convo.on = true; }
+  toast(convo.on ? '💬 Dinliyorum… · bitirmek için "teşekkürler Jarvis"' : '🎙️ Dinliyorum…', 1800);
+  src = actx.createMediaStreamSource(wh.stream); proc = actx.createScriptProcessor(2048, 1, 1); mute = actx.createGain(); mute.gain.value = 0;
+  src.connect(proc); proc.connect(mute); mute.connect(actx.destination);
+  proc.onaudioprocess = ev => {
+    if (done) return;
+    const x = ev.inputBuffer.getChannelData(0); let ss = 0; for (let i = 0; i < x.length; i++) ss += x[i] * x[i];
+    const rms = Math.sqrt(ss / x.length), now = performance.now(), copy = new Float32Array(x);
+    if (!speech) {
+      pre.push(copy); if (pre.length > 6) pre.shift();   // konuşma başlamadan önceki ~0,25 sn'yi de sakla
+      if (rms > Math.max(0.012, floor * 3.2)) { speech = true; lastVoice = now; chunks.push(...pre); }
+      else floor = floor * 0.92 + rms * 0.08;
+    } else {
+      chunks.push(copy);
+      if (rms > Math.max(0.009, floor * 2.2)) lastVoice = now;
+    }
+    if (rms > 0.01) orbBump(Math.min(0.25, rms * 4));
+  };
+  iv = setInterval(() => {
+    const now = performance.now();
+    if (!speech && now - t0 > LISTEN.firstWord) finish('nospeech');
+    else if (speech && now - lastVoice > LISTEN.silence + 200) finish('silence');
+    else if (now - t0 > LISTEN.max) finish('max');
+  }, 80);
+}
+$('stteng').value = store.get('stteng', 'auto'); if (!$('stteng').value) $('stteng').value = 'auto';
+$('stteng').addEventListener('change', e => { store.set('stteng', e.target.value); srBlocked = false; if (sttEngine() === 'whisper') whisperLoad(); });
+$('wmodel').value = store.get('wmodel', 'onnx-community/whisper-base'); if (!$('wmodel').value) $('wmodel').value = 'onnx-community/whisper-base';
+$('wmodel').addEventListener('change', e => { store.set('wmodel', e.target.value); wh.asr = null; whisperLoad(); });
+// Whisper gerekecekse açılıştan sonra arka planda hazırla (Piper sesinden sonra, ikisi aynı anda inmesin)
+setTimeout(() => { if (sttEngine() === 'whisper') whisperLoad(); }, 9000);
 $('convoset').checked = store.get('convo', '1') === '1';
 $('convoset').addEventListener('change', e => { store.set('convo', e.target.checked ? '1' : '0'); if (!e.target.checked) convo.on = false; });
 $('briefauto').checked = store.get('briefauto', '1') === '1';
