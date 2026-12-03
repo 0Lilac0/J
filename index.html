@@ -268,6 +268,20 @@ body.globe .hud{display:none}
 #gfx{position:fixed;inset:0;z-index:2;pointer-events:none}
 #globecv{position:absolute;inset:0;width:100%;height:100%;display:block}
 #gfx .gl-ui{pointer-events:auto}
+/* Güneş sistemi */
+body.space #gfx::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(2,6,18,.45),rgba(0,0,8,.86));pointer-events:none;animation:spIn .9s ease both}
+@keyframes spIn{from{opacity:0}to{opacity:1}}
+body.space #glabels{display:none}
+#slabels{position:absolute;inset:0;pointer-events:none}
+body:not(.space) #slabels{display:none}
+.glab.pl{border-color:rgba(255,255,255,.35);color:#eaf6ff;font-size:11px;padding:2px 8px}
+.glab.pl.on{border-color:var(--acc);color:var(--acc);box-shadow:0 0 14px rgba(62,230,255,.35)}
+.glab.pl.moon{border-color:#cfd6e0;font-size:10px}
+#gdock [data-sp]{display:none}
+body.space #gdock [data-sp]{display:inline-flex}
+body.space #gdock [data-earth]{display:none}
+.gl-card .bars{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px;color:var(--dim);margin-top:6px}
+.gl-card .bars b{color:var(--ink);font-weight:600}
 #glabels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .glab{position:absolute;left:0;top:0;pointer-events:auto;min-height:0;padding:3px 9px;border-radius:999px;font:600 12px Inter,sans-serif;background:rgba(6,18,26,.72);color:var(--ink);border:1px solid rgba(62,230,255,.5);white-space:nowrap;gap:4px;will-change:transform}
 .glab.q{border-color:#ff8a5a;color:#ffd3b8}
@@ -316,6 +330,7 @@ canvas#cv.camin{animation:camIn 1.3s cubic-bezier(.22,.8,.24,1) both}
 #power.up::before{animation:boot 1.5s cubic-bezier(.16,.84,.3,1) forwards}
 #power.up::after{animation:bootTxt 1.9s cubic-bezier(.22,.8,.24,1) forwards}
 @media (prefers-reduced-motion:reduce){#start,#standby,#sleep,canvas#cv.camin{transition:none;animation:none}}
+#fxcv{position:fixed;inset:0;width:100%;height:100%;z-index:84;pointer-events:none}
 /* Jarvis küresi */
 #orbcv{position:fixed;inset:0;width:100%;height:100%;z-index:86;pointer-events:none;display:block}
 .orbslot{width:170px;height:170px;margin:0 auto;display:grid;place-items:center}
@@ -449,6 +464,9 @@ body:not(.orbon) #orbmini{background:radial-gradient(circle,var(--acc),rgba(62,2
       <summary>AYARLAR</summary>
       <label class="chk"><input type="checkbox" id="presence" checked> Beni görünce selamla, gidince uyu</label>
       <label class="chk"><input type="checkbox" id="orbset" checked> 🔵 Jarvis küresi (karşılama ve üst çubuk)</label>
+      <label class="chk"><input type="checkbox" id="fxpalm" checked> 🖐️ Avuç hologramı (avucunu aç: Jarvis elinde · tut: dinler)</label>
+      <label class="chk"><input type="checkbox" id="fxhud" checked> 🎯 Yüz HUD'ı (hedef kilitleme ve tarama)</label>
+      <label class="chk"><input type="checkbox" id="fxmagic" checked> ✨ Parçacık büyüsü (parmak izleri · ✊ topla 🖐️ patlat · ☝️☝️ şimşek)</label>
       <label class="chk"><input type="checkbox" id="clapctl" checked> 👏 Alkışla aç · 🙏 elleri birleştirince kapat</label>
       <div class="row two"><span>Açma sesi</span><select id="clapmode"><option value="double">Çift alkış / şıklatma</option><option value="single">Tek alkış / şıklatma</option></select></div>
       <div class="row"><span>Ses hassasiyeti</span><input type="range" id="clapsens" min="1" max="5" step="1" value="3"><output id="clapsensv">3</output></div>
@@ -492,17 +510,22 @@ body:not(.orbon) #orbmini{background:radial-gradient(circle,var(--acc),rgba(62,2
 <div id="gfx" hidden>
   <canvas id="globecv"></canvas>
   <div id="glabels"></div>
+  <div id="slabels"></div>
   <div class="gl-top"><b id="gtitle"></b><span id="gstat">Veriler yükleniyor…</span></div>
   <div class="gl-card gl-ui" id="gcard" hidden></div>
   <nav class="gl-dock gl-ui" id="gdock">
-    <button type="button" data-g="quakes"><i>🌋</i><small>Deprem</small></button>
+    <button type="button" data-g="space"><i>🪐</i><small>Uzay</small></button>
+    <button type="button" data-g="quakes" data-earth><i>🌋</i><small>Deprem</small></button>
     <button type="button" data-g="iss"><i>🛰️</i><small>ISS</small></button>
-    <button type="button" data-g="weather"><i>🌡️</i><small>Hava</small></button>
-    <button type="button" data-g="night"><i>🌗</i><small>Gece</small></button>
-    <button type="button" data-g="clouds"><i>☁️</i><small>Bulut</small></button>
+    <button type="button" data-g="weather" data-earth><i>🌡️</i><small>Hava</small></button>
+    <button type="button" data-g="night" data-earth><i>🌗</i><small>Gece</small></button>
+    <button type="button" data-g="clouds" data-earth><i>☁️</i><small>Bulut</small></button>
+    <button type="button" data-g="warp" data-sp><i>⏩</i><small>Zaman</small></button>
+    <button type="button" data-g="orbits" data-sp><i>⭕</i><small>Yörünge</small></button>
+    <button type="button" data-g="sun" data-sp><i>☀️</i><small>Genel</small></button>
     <button type="button" data-g="holo"><i>🎨</i><small>Hologram</small></button>
     <button type="button" data-g="spin"><i>🔄</i><small>Döndür</small></button>
-    <button type="button" data-g="me"><i>📍</i><small>Konumum</small></button>
+    <button type="button" data-g="me" data-earth><i>📍</i><small>Konumum</small></button>
     <button type="button" data-g="mic"><i>🎙️</i><small>Dinle</small></button>
     <button type="button" data-g="exit" class="exit"><i>✕</i><small>Çık</small></button>
   </nav>
@@ -774,6 +797,12 @@ const sayNum = v => v >= 100 ? Math.round(v).toLocaleString('tr-TR') : v.toFixed
 function intent(t) {
   const s = t.toLocaleLowerCase('tr').trim();
   let m;
+  // Görsel şov
+  { const off = /(kapat|kapa|gizle|durdur)/.test(s), set = (k, v) => { $('fx' + k).checked = v; store.set('fx' + k, v ? '1' : '0'); if (!v) fxClear(); };
+    if (/(şov|gösteri) mod/.test(s)) { ['palm', 'hud', 'magic'].forEach(k => set(k, !off)); return off ? 'Görsel şov kapatıldı efendim.' : 'Görsel şov modu açık. Avucunuzu açın, yumruk yapıp açın ya da iki işaret parmağınızı birbirine doğrultun efendim.'; }
+    if (/avu[çc]/.test(s) && /(holo|küre|jarvis)/.test(s)) { set('palm', !off); return off ? 'Avuç hologramı kapalı.' : 'Avuç hologramı açık. Avucunuzu kameraya açın efendim.'; }
+    if (/(yüz|surat).*(hud|tara|kilit)|\bhud\b/.test(s)) { set('hud', !off); return off ? 'Yüz HUD\'ı kapalı.' : 'Yüz taraması açık efendim.'; }
+    if (/(parçacık|büyü)/.test(s) && /(aç|kapat|kapa|başlat|mod)/.test(s)) { set('magic', !off); return off ? 'Parçacık büyüsü kapalı.' : 'Parçacık büyüsü açık. Yumruk yapıp enerji toplayın, sonra avucunuzu açın efendim.'; } }
   // Hafıza
   if ((m = t.trim().match(/^(?:benim\s+)?ad[ıi]m\s+([A-Za-zÇĞİÖŞÜçğıöşü]+)/i))) { const n = m[1].charAt(0).toLocaleUpperCase('tr') + m[1].slice(1); store.set('uname', n); renderMem(); return `Memnun oldum ${n}. Adınızı hatırlayacağım.`; }
   if ((m = t.trim().match(/^(?:bunu\s+|şunu\s+)?hatırla[:,]?\s+(.+)/i))) { memory.push(m[1].trim()); saveMem(); return 'Hafızama kaydettim efendim.'; }
@@ -811,6 +840,15 @@ function intent(t) {
   }
   // Sistemi kapat
   if (/(sistem(i|leri)?|kendini|jarvis'?i?)\s+(kapat|uyut)/.test(s)) { setTimeout(shutdown, 1600); return 'Sistemleri kapatıyorum efendim.'; }
+  // Güneş sistemi
+  if (/(güneş sistem|gezegenler|uzaya (çık|git)|uzayı (aç|göster))/.test(s)) {
+    if (/(kapat|çık)\b/.test(s) && !/uzaya/.test(s)) { if (G.space) exitSpace(); return 'Dünya görünümüne dönüyorum efendim.'; }
+    return (async () => { await ensureGlobe(); enterSpace(); return 'Güneş sistemi, canlı konumlarla açılıyor efendim.'; })();
+  }
+  if (G.space && /(dünya(ya|'ya)? dön|uzaydan çık)/.test(s)) { exitSpace(); return "Dünya'ya dönüyorum efendim."; }
+  if (/(\bayın? (evre|hal|durum)|dolunay|yeni ay|hilal|\bay ne durumda|\bay(ı|'ı)? göster|\baya git)/.test(s)) return moonAnswer(/(göster|git)/.test(s));
+  { const pk = planetIn(s);
+    if (pk && (pk !== 'earth' || G.space) && /(uzak|mesafe|kaç km|nerede|göster|git|odaklan|yaklaş|bak|hakkında|anlat|bilgi)/.test(s)) return planetAnswer(pk, /(uzak|mesafe|kaç km|nerede)/.test(s)); }
   // Canlı Dünya
   if (/(dünya|küre)/.test(s) && /(aç|göster|başlat|kapat|gizle|çık)/.test(s) && !/(kupa|ligi)/.test(s)) {
     if (/kapat|gizle|çık/.test(s)) { closeGlobe(); return 'Küresel izleme kapatıldı efendim.'; }
@@ -1800,7 +1838,7 @@ function holoFrame(now) {
 const TEX = 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r160/examples/textures/planets/';
 const G_MIN = 1.75, G_MAX = 9, ISS_R = 1.09;
 let globe = null, globeOn = false;
-const G = { layers: Object.assign({ quakes: true, iss: true, weather: true, night: true, clouds: true }, loadJSON('glayers', {})), holo: store.get('gholo', '0') === '1', spin: true };
+const G = { layers: Object.assign({ quakes: true, iss: true, weather: true, night: true, clouds: true }, loadJSON('glayers', {})), holo: store.get('gholo', '0') === '1', spin: true, space: false, orbits: store.get('sorbits', '1') === '1', warp: 0 };
 const CITIES = [['İstanbul', 41.01, 28.98], ['Ankara', 39.93, 32.86], ['İzmir', 38.42, 27.14], ['Londra', 51.51, -0.13], ['Paris', 48.86, 2.35], ['Berlin', 52.52, 13.4],
   ['Moskova', 55.76, 37.62], ['Dubai', 25.2, 55.27], ['Kahire', 30.04, 31.24], ['Lagos', 6.52, 3.38], ['New York', 40.71, -74.01], ['Los Angeles', 34.05, -118.24],
   ['Meksiko', 19.43, -99.13], ['Rio', -22.91, -43.17], ['Tokyo', 35.68, 139.69], ['Pekin', 39.9, 116.4], ['Mumbai', 19.08, 72.88], ['Sidney', -33.87, 151.21]];
@@ -1925,7 +1963,7 @@ async function openGlobe() {
 }
 function closeGlobe() {
   if (!globeOn) return;
-  globeOn = false; document.body.classList.remove('globe'); $('gfx').hidden = true; applyAR();
+  globeOn = false; document.body.classList.remove('globe', 'space'); $('gfx').hidden = true; applyAR(); G.space = false;
   if (globe) { globe.run = false; clearInterval(globe.timer); clearInterval(globe.issTimer); }
   $('gcard').hidden = true; hideCursor();
 }
@@ -1937,8 +1975,9 @@ function typeTitle(txt) {
 }
 function syncGlobeDock() {
   document.querySelectorAll('#gdock [data-g]').forEach(b => {
-    const k = b.dataset.g; b.classList.toggle('on', k in G.layers ? !!G.layers[k] : k === 'holo' ? G.holo : k === 'spin' ? G.spin : false);
+    const k = b.dataset.g; b.classList.toggle('on', k in G.layers ? !!G.layers[k] : k === 'holo' ? G.holo : k === 'spin' ? G.spin : k === 'orbits' ? G.orbits : k === 'warp' ? G.warp > 0 : false);
   });
+  const sb = document.querySelector('#gdock [data-g="space"]'); if (sb) sb.innerHTML = G.space ? '<i>🌍</i><small>Dünya</small>' : '<i>🪐</i><small>Uzay</small>';
 }
 function applyGlobeLayers() {
   const g = globe; if (!g) return;
@@ -1950,6 +1989,10 @@ function applyGlobeLayers() {
 }
 function globeAction(k) {
   if (k === 'exit') { closeGlobe(); return; }
+  if (k === 'space') { G.space ? exitSpace() : enterSpace(); return; }
+  if (k === 'warp') { G.warp = (G.warp + 1) % WARPS.length; blip(G.warp ? 760 : 420); toast('⏩ ' + WARPS[G.warp][1], 1500); syncGlobeDock(); return; }
+  if (k === 'orbits') { G.orbits = !G.orbits; store.set('sorbits', G.orbits ? '1' : '0'); blip(G.orbits ? 760 : 420); syncGlobeDock(); return; }
+  if (k === 'sun') { focusBody('sun'); return; }
   if (k === 'mic') { listen(); return; }
   if (k === 'me') { placeMe(true); return; }
   if (k === 'spin') { G.spin = !G.spin; if (!G.spin && globe) globe.vy = 0; }
@@ -2119,6 +2162,7 @@ async function showPlace(lat, lon, name) {
 }
 function globePick(x, y) {
   const g = globe; if (!g) return;
+  if (G.space) { solarPick(x, y); return; }
   const ndc = new THREE.Vector2((x / g.w) * 2 - 1, -(y / g.h) * 2 + 1);
   g.ray.setFromCamera(ndc, g.cam);
   const hit = g.ray.intersectObject(g.planet, false)[0];
@@ -2194,6 +2238,7 @@ function globeFrame(now) {
     if (G.spin && !g.fly && Math.abs(g.vy) < 0.0015) g.ty += 0.0011;
   }
   g.tx = clamp(g.tx, -1.35, 1.35);
+  if (G.space) { solarFrame(g, now); requestAnimationFrame(globeFrame); return; }
   const r = g.earth.rotation; r.x += (g.tx - r.x) * 0.1; r.y += (g.ty - r.y) * 0.1;
   if (g.fly && Math.abs(g.ty - r.y) < 0.003 && Math.abs(g.tx - r.x) < 0.003) g.fly = false;
   // giriş animasyonu: uzaktan yaklaş, tarama halkası küreyi baştan sona tarar
@@ -2395,10 +2440,11 @@ function palmMenu(q, h, now) {
   if (h.g === 'Open_Palm' && steady && !q.press) { q.palmT ||= now; if (now - q.palmT > 450) openRadial(q, h); }
   else q.palmT = 0;
 }
+const RADIAL_S = [['space', '🌍', 'Dünya'], ['warp', '⏩', 'Zaman'], ['orbits', '⭕', 'Yörünge'], ['sun', '☀️', 'Genel'], ['holo', '🎨', 'Görünüm'], ['spin', '🔄', 'Döndür'], ['mic', '🎙️', 'Dinle'], ['exit', '✕', 'Çık']];
 const RADIAL_G = [['quakes', '🌋', 'Deprem'], ['iss', '🛰️', 'ISS'], ['weather', '🌡️', 'Hava'], ['night', '🌗', 'Gece'], ['clouds', '☁️', 'Bulut'],
-                  ['holo', '🎨', 'Görünüm'], ['spin', '🔄', 'Döndür'], ['me', '📍', 'Konum'], ['mic', '🎙️', 'Dinle'], ['exit', '✕', 'Çık']];
+                  ['space', '🪐', 'Uzay'], ['holo', '🎨', 'Görünüm'], ['spin', '🔄', 'Döndür'], ['me', '📍', 'Konum'], ['mic', '🎙️', 'Dinle'], ['exit', '✕', 'Çık']];
 function openRadial(q, h) {
-  const LIST = globeOn ? RADIAL_G : RADIAL;
+  const LIST = globeOn ? (G.space ? RADIAL_S : RADIAL_G) : RADIAL;
   const [px, py] = isAR() ? toScreen(1 - h.lm[9].x, h.lm[9].y) : [q.x, q.y];
   const R = 118, mx = clamp(px, R + 50, innerWidth - R - 50), my = clamp(py, R + 70, innerHeight - R - 100);
   const m = document.createElement('div'); m.className = 'radial'; m.style.left = mx + 'px'; m.style.top = my + 'px';
@@ -2568,9 +2614,13 @@ function loop() {
   camWatch(now);
   if (video.readyState >= 2 && video.currentTime !== lastVT) {
     lastVT = video.currentTime;
-    if (faceDet && $('presence').checked && now - lastFaceCheck > (asleep ? 700 : 350)) {
-      lastFaceCheck = now;
-      try { seenFace(faceDet.detectForVideo(video, now).detections.length > 0, now); } catch (e) { console.warn(e); }
+    const hudNeed = faceDet && !asleep && fxOn('hud') && fxFree() && now - fx.faceT > 66;
+    if (faceDet && (hudNeed || ($('presence').checked && now - lastFaceCheck > (asleep ? 700 : 350)))) {
+      try {
+        const det = faceDet.detectForVideo(video, now).detections;
+        fx.faceT = now; fx.face = det[0] || null; if (det.length) fx.faceSeen = now;
+        if ($('presence').checked && now - lastFaceCheck > (asleep ? 700 : 350)) { lastFaceCheck = now; seenFace(det.length > 0, now); }
+      } catch (e) { console.warn(e); }
     }
     if (!asleep) {
       const t0 = performance.now();
@@ -2580,12 +2630,13 @@ function loop() {
       stats.last = now;
     }
   }
-  if (asleep) { requestAnimationFrame(loop); return; }
+  if (asleep) { fxClear(); requestAnimationFrame(loop); return; }
 
   const hands = analyze(lastRes), h0 = hands[0];
   if (checkJoin(hands, now)) return;   // 🙏 sistem kapanıyor
   const { g: raw, s, lm } = h0 || { g: 'None', s: 0 };
   draw(hands);
+  try { fxFrame(hands, now); } catch (e) { console.warn('fx', e); }
   votes.push(raw); if (votes.length > 3) votes.shift();
   const g = votes.filter(v => v === raw).length >= 2 ? raw : cur;
   const mouseOn = $('mouse').checked || holoOn || globeOn;
@@ -2608,7 +2659,7 @@ function loop() {
 
   // Kaydırma hareketi (imleç açıkken yalnızca açık avuçla)
   let moving = false;
-  const swipeOK = lm && !dragging && !two && !anyPress() && !anyMenu() && (!mouseOn || g === 'Open_Palm');
+  const swipeOK = lm && !dragging && !two && !anyPress() && !anyMenu() && (!mouseOn || g === 'Open_Palm') && !fx.palmShow && now > fx.quietUntil;
   if (swipeOK) {
     hist.push({ t: now, x: 1 - lm[0].x, y: lm[0].y });
     hist = hist.filter(q => now - q.t < 280);
@@ -2623,13 +2674,14 @@ function loop() {
   // Sabit hareketler
   if (g !== cur) { fired = false; cur = g; holdStart = now; }
   else if (moving) holdStart = now;
-  const c = CMDS[g], HOLD = SENS.hold[lvl];
-  const suppressed = g === 'Pinch' || (mouseOn && g === 'Pointing_Up') || dragging || two || anyPress() || joinActive;
+  const c = CMDS[g], HOLD = g === 'Open_Palm' && fx.palmShow ? 1100 : SENS.hold[lvl];   // avuçta Jarvis varken: biraz tut → dinler
+  const suppressed = g === 'Pinch' || (mouseOn && g === 'Pointing_Up') || dragging || two || anyPress() || joinActive || now < fx.quietUntil;
   $('gesture').textContent = two ? '🙌 İki el' : c ? `${c.icon} ${c.name}` : (lm ? 'El görüldü' : '—');
   $('conf').textContent = mouseOn && lm && (g === 'Pointing_Up' || g === 'Pinch' || g === 'None') ? 'Hava faresi' : c ? `${labelOf(c)} · %${Math.round(s * 100)}` : (lm ? 'Bir hareket yap' : 'El bekleniyor');
   const ready = g !== 'None' && !fired && now > cool && !suppressed;
   $('hold').style.width = (ready ? Math.min(1, (now - holdStart) / HOLD) * 100 : (dragging ? 100 : 0)) + '%';
-  if (ready && now - holdStart > HOLD) { fire(g, now); fired = true; }
+  fx.listenP = ready && g === 'Open_Palm' && fx.palmShow ? Math.min(1, (now - holdStart) / HOLD) : 0;
+  if (ready && now - holdStart > HOLD) { fire(g, now); fired = true; if (g === 'Open_Palm' && fx.palmShow) { orbBump(1); blip(990, 0.06); } }
 
   requestAnimationFrame(loop);
 }
@@ -2748,7 +2800,7 @@ async function shutdown() {
   powerAnim('down'); blip(660, 0.2); setTimeout(() => blip(330, 0.35), 220);
   await new Promise(r => setTimeout(r, 900));
   running = false; stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null;
-  ctx.clearRect(0, 0, cv.width, cv.height); setState('off'); wake();
+  ctx.clearRect(0, 0, cv.width, cv.height); setState('off'); wake(); fxClear();
   if (globeOn) closeGlobe();
   $('stop').hidden = true;
   if ($('clapctl').checked) enterStandby(); else { $('start').hidden = false; try { wakeLock?.release(); } catch {} }
@@ -2864,7 +2916,7 @@ document.addEventListener('visibilitychange', () => {
 
 $('stop').addEventListener('click', () => {
   running = false; stream?.getTracks().forEach(t => t.stop()); stream = null;
-  ctx.clearRect(0, 0, cv.width, cv.height); setState('off'); hideCursor(); wake();
+  ctx.clearRect(0, 0, cv.width, cv.height); setState('off'); hideCursor(); wake(); fxClear();
   try { wakeLock?.release(); } catch {}
   $('start').hidden = false; $('stop').hidden = true;
 });
@@ -2995,6 +3047,7 @@ function orbAnchor(now) {
   const slot = el => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width > 4 ? { cx: r.left + r.width / 2, cy: r.top + r.height / 2, r: r.width / 2 * 0.86 } : null; };
   if (!$('standby').hidden) return slot($('standby').querySelector('.orbslot'));
   if (!$('sleep').hidden) return slot($('sleep').querySelector('.orbslot'));
+  if (running && fx.palmShow && fx.palm) return { cx: fx.palm.cx, cy: fx.palm.cy, r: fx.palm.r * (1 + fx.listenP * 0.15), palm: true, roll: fx.palm.roll };
   if (orb.greetUntil > now) return { cx: innerWidth / 2, cy: innerHeight * 0.45, r: Math.min(innerWidth, innerHeight) * 0.2, big: true };
   if (!running && !$('start').hidden) return slot($('start').querySelector('.orbslot'));
   return slot($('orbmini'));
@@ -3007,7 +3060,7 @@ function orbFrame(now) {
   const an = orbAnchor(now);
   // durum
   const speaking = ttsActive();
-  const key = asleep ? 'sleep' : standbyOn || (!running && state === 'off') ? 'off' : speaking ? 'speak' : (state in ORB_STATES ? state : 'on');
+  const key = asleep ? 'sleep' : standbyOn || (!running && state === 'off') ? 'off' : speaking ? 'speak' : fx.listenP > 0.05 ? 'listen' : (state in ORB_STATES ? state : 'on');
   const S = ORB_STATES[key];
   o.colA.lerp(o.tmpA.set(S.a), 0.06); o.colB.lerp(o.tmpB.set(S.b), 0.06);
   o.uni.uColA.value.copy(o.colA); o.uni.uColB.value.copy(o.colB); o.glow.material.color.copy(o.colA);
@@ -3030,13 +3083,14 @@ function orbFrame(now) {
     const tx = (an.cx - W / 2) * k, ty = -(an.cy - H / 2) * k, ts = an.r * k;
     if (!o.init) { o.x = tx; o.y = ty; o.s = ts * 0.4; o.vx = o.vy = o.vs = 0; o.init = true; }
     // kritik sönümlü yay: yumuşak kalkış, hafif süzülme, sarsıntısız iniş (kare hızından bağımsız)
-    const dt = Math.min(0.05, (now - (o.lt || now)) / 1000) || 0.016, w = an.big ? 4.2 : 5.2, z = 0.92;
+    const dt = Math.min(0.05, (now - (o.lt || now)) / 1000) || 0.016, w = an.palm ? 13 : an.big ? 4.2 : 5.2, z = an.palm ? 1 : 0.92;
     const spr = (p, v, tg) => { const a = w * w * (tg - p) - 2 * z * w * v; v += a * dt; return [p + v * dt, v]; };
     [o.x, o.vx] = spr(o.x, o.vx, tx); [o.y, o.vy] = spr(o.y, o.vy, ty); [o.s, o.vs] = spr(o.s, o.vs, ts);
   }
   o.lt = now;
   o.group.position.set(o.x, o.y, 0); o.group.scale.setScalar(o.s * (1 + o.level * 0.06));
   o.group.rotation.y = t * 0.12; o.group.rotation.x = Math.sin(t * 0.3) * 0.15;
+  o.rz = (o.rz || 0) + ((an?.palm ? -an.roll : 0) - (o.rz || 0)) * 0.25; o.group.rotation.z = o.rz;   // avuç dönünce küre de döner
   o.form += (1 - o.form) * 0.025; o.uni.uForm.value = o.form;
   const rPx = o.s / k;   // küçükken parçacıklar daha iri olsun ki dolu görünsün
   o.uni.uSize.value = rPx < 50 ? 0.075 : rPx < 100 ? 0.045 : 0.028;
@@ -3059,6 +3113,579 @@ $('orbmini').addEventListener('click', () => { if (recog) recog.finishNow(); els
 $('orbset').checked = store.get('orbset', '1') === '1';
 $('orbset').addEventListener('change', e => { store.set('orbset', e.target.checked ? '1' : '0'); if (e.target.checked && !orb) initOrb(); document.body.classList.toggle('orbon', e.target.checked && !!orb); });
 initOrb();
+
+/* ================= GÜNEŞ SİSTEMİ (Canlı Dünya içinde "Uzay" görünümü) =================
+   Gezegen konumları NASA/JPL yaklaşık yörünge elemanlarından o anki tarih için hesaplanır (internet gerekmez).
+   Uzaklıklar ekrana sığsın diye sıkıştırılır (√ ölçek), boyutlar büyütülmüştür; yönler ve sıralama gerçektir. */
+const AU_KM = 149597870.7, DEG = Math.PI / 180, OBL = 23.4393 * DEG;
+const WARPS = [[0, 'Gerçek zaman'], [1, '1 gün / saniye'], [7, '1 hafta / saniye'], [30, '1 ay / saniye'], [365, '1 yıl / saniye']];
+const BODIES = [
+  { k: 'mercury', n: 'Merkür', size: 0.13, kind: 0, c: [0x8c8680, 0xb8b0a4, 0x5d5852], el: [0.38709927, 0.00000037, 0.20563593, 0.00001906, 7.00497902, -0.00594749, 252.25032350, 149472.67411175, 77.45779628, 0.16047689, 48.33076593, -0.12534081], day: '58,6 gün', year: '88 gün', moons: '0', R: 2440, fact: 'Güneş\'e en yakın gezegen: gündüz 430 °C, gece −180 °C.' },
+  { k: 'venus', n: 'Venüs', size: 0.19, kind: 3, c: [0xe8c98a, 0xf3dfb0, 0xc9a35e], el: [0.72333566, 0.00000390, 0.00677672, -0.00004107, 3.39467605, -0.00078890, 181.97909950, 58517.81538729, 131.60246718, 0.00268329, 76.67984255, -0.27769418], day: '243 gün (ters yöne)', year: '225 gün', moons: '0', R: 6052, fact: 'Kalın karbondioksit örtüsü yüzünden en sıcak gezegen: 465 °C.' },
+  { k: 'earth', n: 'Dünya', size: 0.2, kind: 0, c: [0x1f4fa0, 0x2f7a3a, 0xe8eef5], el: [1.00000261, 0.00000562, 0.01671123, -0.00004392, -0.00001531, -0.01294668, 100.46457166, 35999.37244981, 102.93768193, 0.32327364, 0, 0], day: '23 sa 56 dk', year: '365,25 gün', moons: '1', R: 6371, fact: 'Bildiğimiz, yaşam barındıran tek gezegen.' },
+  { k: 'mars', n: 'Mars', size: 0.16, kind: 0, c: [0xc1440e, 0xe27b58, 0x8a3a1c], el: [1.52371034, 0.00001847, 0.09339410, 0.00007882, 1.84969142, -0.00813131, -4.55343205, 19140.30268499, -23.94362959, 0.44441088, 49.55953891, -0.29257343], day: '24 sa 37 dk', year: '687 gün', moons: '2', R: 3390, fact: 'Güneş sisteminin en yüksek dağı Olympus Mons burada: yaklaşık 22 km.' },
+  { k: 'jupiter', n: 'Jüpiter', size: 0.48, kind: 1, c: [0xd8ca9d, 0xa57c52, 0xf1e6c8], el: [5.20288700, -0.00011607, 0.04838624, -0.00013253, 1.30439695, -0.00183714, 34.39644051, 3034.74612775, 14.72847983, 0.21252668, 100.47390909, 0.20469106], day: '9 sa 56 dk', year: '11,9 yıl', moons: '95+', R: 69911, fact: 'Büyük Kırmızı Leke, Dünya\'dan büyük ve yüzyıllardır süren bir fırtına.' },
+  { k: 'saturn', n: 'Satürn', size: 0.42, kind: 1, c: [0xe3d2a1, 0xc9a96b, 0xf5ead0], el: [9.53667594, -0.00125060, 0.05386179, -0.00050991, 2.48599187, 0.00193609, 49.95424423, 1222.49362201, 92.59887831, -0.41897216, 113.66242448, -0.28867794], day: '10 sa 33 dk', year: '29,4 yıl', moons: '270+', R: 58232, rings: true, fact: 'Ortalama yoğunluğu sudan düşük: dev bir havuz olsa yüzerdi.' },
+  { k: 'uranus', n: 'Uranüs', size: 0.3, kind: 2, c: [0x9fe3e8, 0x7cc9d3, 0xc6f2f4], el: [19.18916464, -0.00196176, 0.04725744, -0.00004397, 0.77263783, -0.00242939, 313.23810451, 428.48202785, 170.95427630, 0.40805281, 74.01692503, 0.04240589], day: '17 sa 14 dk', year: '84 yıl', moons: '28+', R: 25362, tilt: 98, fact: 'Yan yatmış döner: ekseni 98° eğik.' },
+  { k: 'neptune', n: 'Neptün', size: 0.29, kind: 2, c: [0x3f6fd8, 0x2a4fb0, 0x6f9cf0], el: [30.06992276, 0.00026291, 0.00859048, 0.00005105, 1.77004347, 0.00035372, -55.12002969, 218.45945325, 44.96476227, -0.32241464, 131.78422574, -0.00508664], day: '16 sa 6 dk', year: '165 yıl', moons: '16', R: 24622, fact: 'Rüzgârları saatte 2.000 km\'yi aşar, Güneş sisteminin en hızlısı.' },
+];
+const BODY = Object.fromEntries(BODIES.map(b => [b.k, b]));
+const PLANET_RX = [['mercury', /merk[üu]r/], ['venus', /ven[üu]s/], ['earth', /\bdünya/], ['mars', /\bmars/], ['jupiter', /j[üu]pi?ter/], ['saturn', /sat[üu]rn/], ['uranus', /uran[üu]s/], ['neptune', /nept[üu]n/], ['sun', /\bgüneş(?! sistem)/]];
+const planetIn = s => PLANET_RX.find(([, r]) => r.test(s))?.[0] || null;
+const jdOf = ms => ms / 86400000 + 2440587.5;
+function helio(el, ms) {   // güneş merkezli ekliptik konum (AU)
+  const T = (jdOf(ms) - 2451545) / 36525, e = el, a = e[0] + e[1] * T, ec = e[2] + e[3] * T, I = (e[4] + e[5] * T) * DEG;
+  const L = e[6] + e[7] * T, wb = e[8] + e[9] * T, O = e[10] + e[11] * T, M = ((L - wb) % 360) * DEG, w = (wb - O) * DEG, Om = O * DEG;
+  let E = M; for (let i = 0; i < 8; i++) E -= (E - ec * Math.sin(E) - M) / (1 - ec * Math.cos(E));
+  const xp = a * (Math.cos(E) - ec), yp = a * Math.sqrt(1 - ec * ec) * Math.sin(E);
+  const cw = Math.cos(w), sw = Math.sin(w), cO = Math.cos(Om), sO = Math.sin(Om), cI = Math.cos(I), sI = Math.sin(I);
+  return [(cw * cO - sw * sO * cI) * xp + (-sw * cO - cw * sO * cI) * yp, (cw * sO + sw * cO * cI) * xp + (-sw * sO + cw * cO * cI) * yp, sw * sI * xp + cw * sI * yp];
+}
+function moonGeo(ms) {   // Ay: yer merkezli ekliptik boylam/enlem (°) ve uzaklık (km), düşük hassasiyet
+  const d = jdOf(ms) - 2451545, L = 218.316 + 13.176396 * d, M = (134.963 + 13.064993 * d) * DEG, F = (93.272 + 13.229350 * d) * DEG;
+  return { lon: ((L + 6.289 * Math.sin(M)) % 360 + 360) % 360, lat: 5.128 * Math.sin(F), km: 385001 - 20905 * Math.cos(M) };
+}
+const sunLon = ms => { const e = helio(BODY.earth.el, ms); return ((Math.atan2(e[1], e[0]) / DEG + 180) % 360 + 360) % 360; };
+function moonPhase(ms) {
+  const el = ((moonGeo(ms).lon - sunLon(ms)) % 360 + 360) % 360, ill = (1 - Math.cos(el * DEG)) / 2;
+  const names = ['Yeni Ay', 'Büyüyen hilal', 'İlk dördün', 'Büyüyen şişkin Ay', 'Dolunay', 'Küçülen şişkin Ay', 'Son dördün', 'Küçülen hilal'];
+  const icons = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'];
+  const i = Math.round(el / 45) % 8; return { el, ill, name: names[i], icon: icons[i] };
+}
+function nextPhase(ms, target) {   // hedef açıya (180 = dolunay, 0 = yeni ay) ilk ulaşılan an
+  let prev = moonPhase(ms).el;
+  for (let h = 1; h < 24 * 31; h++) { const t = ms + h * 3600000, e = moonPhase(t).el, a = ((prev - target) % 360 + 360) % 360, b = ((e - target) % 360 + 360) % 360; if (a > 300 && b < 60) return t; prev = e; }
+  return null;
+}
+const ecl2three = (x, y, z) => new THREE.Vector3(x, z, -y);
+const dispR = r => 2.4 * Math.sqrt(r) + 0.6;   // ekranda sığsın: uzaklık sıkıştırma
+const disp = p => { const v = ecl2three(p[0], p[1], p[2]), r = v.length(); return r ? v.multiplyScalar(dispR(r) / r) : v; };
+const gmst = ms => ((280.46061837 + 360.98564736629 * (jdOf(ms) - 2451545)) % 360) * DEG;
+
+const PLANET_VS = `varying vec3 vN; varying vec3 vW; varying vec3 vP; varying vec2 vUv;
+void main(){ vP=position; vUv=uv; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); gl_Position=projectionMatrix*viewMatrix*w; }`;
+const PLANET_FS = () => `uniform vec3 cA, cB, cC; uniform float kind, hasMap, hasNight, holo, time, seed; uniform sampler2D map, nightMap;
+varying vec3 vN; varying vec3 vW; varying vec3 vP; varying vec2 vUv;
+${ORB_NOISE}
+void main(){
+  vec3 n=normalize(vN), L=normalize(-vW), V=normalize(cameraPosition-vW), p=normalize(vP);
+  float d=dot(n,L); vec3 base;
+  if (hasMap>0.5) base=texture2D(map,vUv).rgb;
+  else if (kind<0.5){ float nz=snoise(p*2.5+seed)*0.55+snoise(p*8.0+seed)*0.28+snoise(p*21.0)*0.14;
+    base=mix(cA,cB,smoothstep(-0.45,0.6,nz)); base=mix(base,cC,smoothstep(0.3,0.85,snoise(p*4.5+seed*2.0))*0.7); }
+  else if (kind<1.5){ float w=snoise(vec3(p.x*2.2,p.y*7.0,p.z*2.2)+seed+time*0.004)*0.5;
+    float b=sin((p.y+w*0.08)*30.0+seed)*0.5+0.5, b2=sin(p.y*9.0+w*3.0)*0.5+0.5;
+    base=mix(cA,cB,b*0.8); base=mix(base,cC,b2*0.45);
+    float spot=smoothstep(0.16,0.0,length(vec2(atan(p.z,p.x)-1.2,(p.y+0.33)*2.6))); base=mix(base,vec3(0.75,0.33,0.2),spot*step(0.5,seed)*step(seed,1.5)); }
+  else if (kind<2.5){ float b=sin(p.y*12.0+snoise(p*2.5+seed)*0.7)*0.5+0.5; base=mix(cA,cB,b*0.45); base=mix(base,cC,smoothstep(0.55,1.0,snoise(p*3.0+seed))*0.4); }
+  else { float nz=snoise(vec3(p.x*1.6,p.y*4.0,p.z*1.6)+seed+time*0.01)*0.5+0.5; base=mix(cA,cB,nz); base=mix(base,cC,smoothstep(0.65,1.0,nz)); }
+  float lit=smoothstep(-0.12,0.22,d);
+  vec3 col=base*(max(d,0.0)*1.08+0.035);
+  if (hasNight>0.5) col+=texture2D(nightMap,vUv).rgb*vec3(1.0,0.82,0.55)*1.5*(1.0-lit);
+  float rim=pow(1.0-max(dot(n,V),0.0),3.0);
+  col+=mix(cA,vec3(0.4,0.7,1.0),0.5)*rim*0.45*(0.2+lit);
+  if (holo>0.5){ float lum=dot(base,vec3(0.3,0.59,0.11)); float scan=0.8+0.2*sin(vW.y*90.0-time*3.0);
+    gl_FragColor=vec4(vec3(0.24,0.9,1.0)*(lum*(0.35+lit)+rim*0.9+0.04)*scan,0.85); return; }
+  gl_FragColor=vec4(col,1.0);
+}`;
+const SUN_FS = () => `uniform float time, holo; varying vec3 vN; varying vec3 vW; varying vec3 vP; varying vec2 vUv;
+${ORB_NOISE}
+void main(){ vec3 p=normalize(vP), V=normalize(cameraPosition-vW), n=normalize(vN);
+  float g=snoise(p*5.0+vec3(0.0,time*0.05,0.0))*0.5+snoise(p*13.0-time*0.08)*0.3+snoise(p*30.0+time*0.1)*0.2;
+  float mu=max(dot(n,V),0.0), limb=pow(mu,0.45);
+  vec3 col=mix(vec3(1.0,0.42,0.06),vec3(1.0,0.93,0.62),clamp(g*0.6+0.55,0.0,1.0))*(0.55+0.7*limb);
+  if (holo>0.5) col=vec3(0.24,0.9,1.0)*(0.5+0.6*limb+g*0.3);
+  gl_FragColor=vec4(col,1.0); }`;
+const RING_FS = `uniform float inner, outer, holo; varying vec3 vP; varying vec3 vW;
+float h(float x){ return fract(sin(x*127.1)*43758.5453); }
+void main(){ float r=length(vP.xy), t=(r-inner)/(outer-inner); if(t<0.0||t>1.0) discard;
+  float bands=0.55+0.45*sin(t*60.0)*sin(t*23.0+1.3); float gap=smoothstep(0.6,0.63,t)*(1.0-smoothstep(0.66,0.69,t));
+  float a=(0.25+0.65*bands)*(1.0-gap*0.9)*smoothstep(0.0,0.06,t)*(1.0-smoothstep(0.92,1.0,t));
+  vec3 c=mix(vec3(0.78,0.68,0.5),vec3(0.95,0.88,0.72),bands); if(holo>0.5) c=vec3(0.24,0.9,1.0);
+  float lit=0.35+0.65*smoothstep(-0.2,0.4,dot(normalize(-vW),vec3(0.0,1.0,0.0))*0.0+1.0);
+  gl_FragColor=vec4(c*lit,a*0.85); }`;
+
+let sol = null;
+function glowTex(stops) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d'), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  stops.forEach(([o, col]) => gr.addColorStop(o, col)); x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function initSolar() {
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(40, 1, 0.02, 400);
+  // yıldızlar
+  const N = 3500, sp = new Float32Array(N * 3), sc = new Float32Array(N * 3);
+  for (let i = 0; i < N; i++) {
+    const u = Math.random() * 2 - 1, a = Math.random() * TAU, q = Math.sqrt(1 - u * u), r = 150;
+    sp.set([Math.cos(a) * q * r, u * r, Math.sin(a) * q * r], i * 3);
+    const t = Math.random(), b = 0.5 + Math.random() * 0.5; sc.set(t < 0.15 ? [b, b * 0.8, b * 0.6] : t < 0.3 ? [b * 0.7, b * 0.85, b] : [b, b, b], i * 3);
+  }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); sg.setAttribute('color', new THREE.BufferAttribute(sc, 3));
+  const stars = new THREE.Points(sg, new THREE.PointsMaterial({ size: 1.6, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false }));
+  scene.add(stars);
+  // Güneş
+  const sunU = { time: { value: 0 }, holo: { value: 0 } };
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(0.9, 64, 32), new THREE.ShaderMaterial({ uniforms: sunU, vertexShader: PLANET_VS, fragmentShader: SUN_FS() }));
+  scene.add(sun);
+  const glowM = new THREE.SpriteMaterial({ map: glowTex([[0, 'rgba(255,230,160,0.95)'], [0.18, 'rgba(255,170,60,0.55)'], [0.45, 'rgba(255,110,20,0.16)'], [1, 'rgba(255,80,0,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true });
+  const glow = new THREE.Sprite(glowM); glow.scale.setScalar(6.5); scene.add(glow);
+  const glow2 = new THREE.Sprite(glowM.clone()); glow2.material.opacity = 0.35; glow2.scale.setScalar(16); scene.add(glow2);
+  // gezegenler
+  const loader = new THREE.TextureLoader(); loader.setCrossOrigin('anonymous');
+  const bodies = {}, pickables = [], orbitLines = new THREE.Group(); scene.add(orbitLines);
+  BODIES.forEach((b, i) => {
+    const u = { cA: { value: new THREE.Color(b.c[0]) }, cB: { value: new THREE.Color(b.c[1]) }, cC: { value: new THREE.Color(b.c[2]) }, kind: { value: b.kind }, hasMap: { value: 0 }, hasNight: { value: 0 },
+      holo: { value: 0 }, time: { value: 0 }, seed: { value: b.k === 'jupiter' ? 1 : i * 1.7 + 3 }, map: { value: null }, nightMap: { value: null } };
+    const tiltG = new THREE.Group(); tiltG.rotation.z = -(b.tilt || (b.k === 'earth' ? 0 : b.k === 'saturn' ? 26.7 : b.k === 'mars' ? 25 : 3)) * DEG;
+    if (b.k === 'earth') tiltG.rotation.set(-OBL, 0, 0);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, 64, 32), new THREE.ShaderMaterial({ uniforms: u, vertexShader: PLANET_VS, fragmentShader: PLANET_FS(), transparent: true }));
+    mesh.scale.setScalar(b.size); mesh.userData.k = b.k; tiltG.add(mesh);
+    const holder = new THREE.Group(); holder.add(tiltG); scene.add(holder); pickables.push(mesh);
+    if (b.rings) {
+      const inner = 1.25, outer = 2.3, ru = { inner: { value: inner }, outer: { value: outer }, holo: u.holo };
+      const ring = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 160, 1), new THREE.ShaderMaterial({ uniforms: ru, vertexShader: `varying vec3 vP; varying vec3 vW; void main(){ vP=position; vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`, fragmentShader: RING_FS, transparent: true, side: THREE.DoubleSide, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.scale.setScalar(b.size); tiltG.add(ring);
+    }
+    // yörünge çizgisi
+    const pts = [], per = 365.25 * Math.pow(b.el[0], 1.5) * 86400000, t0 = Date.now();
+    for (let j = 0; j <= 256; j++) pts.push(disp(helio(b.el, t0 + per * j / 256)));
+    const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x3ee6ff, transparent: true, opacity: b.k === 'earth' ? 0.38 : 0.18, blending: THREE.AdditiveBlending, depthWrite: false }));
+    orbitLines.add(line);
+    bodies[b.k] = { b, holder, tiltG, mesh, u, pos: new THREE.Vector3() };
+  });
+  // Ay ve ISS (Dünya'nın çevresinde)
+  const E = bodies.earth;
+  const moonU = { cA: { value: new THREE.Color(0x9a9a9a) }, cB: { value: new THREE.Color(0xcfcfcf) }, cC: { value: new THREE.Color(0x6e6e6e) }, kind: { value: 0 }, hasMap: { value: 0 }, hasNight: { value: 0 }, holo: { value: 0 }, time: { value: 0 }, seed: { value: 9 }, map: { value: null }, nightMap: { value: null } };
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 24), new THREE.ShaderMaterial({ uniforms: moonU, vertexShader: PLANET_VS, fragmentShader: PLANET_FS(), transparent: true }));
+  moon.scale.setScalar(0.062); moon.userData.k = 'moon'; scene.add(moon); pickables.push(moon);
+  loader.load(TEX + 'moon_1024.jpg', t => { t.colorSpace = THREE.SRGBColorSpace; moonU.map.value = t; moonU.hasMap.value = 1; }, undefined, () => {});
+  const moonOrbit = new THREE.Mesh(new THREE.RingGeometry(0.549, 0.553, 128), new THREE.MeshBasicMaterial({ color: 0xcfd6e0, transparent: true, opacity: 0.25, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+  scene.add(moonOrbit);
+  const iss = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  iss.add(new THREE.Mesh(new THREE.SphereGeometry(0.09, 12, 8), new THREE.MeshBasicMaterial({ color: 0x9fdcff, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })));
+  iss.visible = false; E.mesh.add(iss);
+  // asteroit kuşağı
+  const AN = 1800, ap = new Float32Array(AN * 3);
+  for (let i = 0; i < AN; i++) { const r = dispR(2.15 + Math.random() * 1.2), a = Math.random() * TAU; ap.set([Math.cos(a) * r, (Math.random() - 0.5) * 0.25, Math.sin(a) * r], i * 3); }
+  const ag = new THREE.BufferGeometry(); ag.setAttribute('position', new THREE.BufferAttribute(ap, 3));
+  const belt = new THREE.Points(ag, new THREE.PointsMaterial({ size: 0.035, color: 0x9d8f7a, transparent: true, opacity: 0.7, depthWrite: false }));
+  scene.add(belt);
+  // odak nişangahı
+  const ret = new THREE.Mesh(new THREE.RingGeometry(1.25, 1.3, 64, 1, 0, Math.PI * 1.6), new THREE.MeshBasicMaterial({ color: 0x3ee6ff, transparent: true, opacity: 0.8, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+  scene.add(ret);
+  // etiketler
+  const box = $('slabels'); box.innerHTML = '';
+  const labels = [...BODIES.map(b => ({ k: b.k, txt: b.n })), { k: 'moon', txt: '🌙 Ay', cls: 'moon' }, { k: 'iss', txt: '🛰️ ISS', cls: 'moon' }, { k: 'sun', txt: '☀️ Güneş' }].map(L => {
+    const el = document.createElement('button'); el.type = 'button'; el.className = 'glab pl gl-ui ' + (L.cls || ''); el.textContent = L.txt; el.style.display = 'none';
+    el.onclick = () => focusBody(L.k === 'iss' ? 'earth' : L.k); box.append(el); return { ...L, el };
+  });
+  return { scene, cam, stars, sun, sunU, glow, glow2, bodies, pickables, orbitLines, moon, moonU, moonOrbit, iss, belt, ret, labels,
+    focus: 'earth', tgt: new THREE.Vector3(), cd: 0.9, yaw: 0, pitch: 0.4, sim: Date.now(), lastT: 0, intro: 0, ray: new THREE.Raycaster(), v: new THREE.Vector3() };
+}
+function enterSpace() {
+  if (!globeOn || !globe) { openGlobe().then(() => globe && enterSpace()); return; }
+  if (G.space) return;
+  sol ||= initSolar();
+  G.space = true; document.body.classList.add('space');
+  sol.sim = Date.now(); sol.focus = 'earth'; sol.cdT = null; sol.cd = 0.7; sol.intro = performance.now();
+  sol.bodies.earth.u.map.value = globe.uni.dayMap.value; sol.bodies.earth.u.hasMap.value = globe.uni.hasDay.value;
+  sol.bodies.earth.u.nightMap.value = globe.uni.nightMap.value; sol.bodies.earth.u.hasNight.value = globe.uni.hasNight.value;
+  globe.tx = 0.42; globe.vx = globe.vy = 0; globe.tdist = 3.6; globe.dist = 3.6; globe.fly = false;
+  sol.yaw = globe.ty; sol.pitch = 0.1;
+  $('gcard').hidden = true; typeTitle('GÜNEŞ SİSTEMİ · CANLI KONUMLAR');
+  setTimeout(() => { if (G.space && sol.focus === 'earth') sol.focus = 'sun'; }, 1100);   // Dünya'dan geri çekilerek çık
+  blip(220, 0.5); setTimeout(() => blip(660, 0.2), 380); syncGlobeDock(); addLog('🪐 Güneş sistemi');
+}
+function exitSpace() {
+  if (!G.space) return;
+  focusBody('earth', true); sol.cdT = 0.35;
+  setTimeout(() => {
+    if (!G.space) return; G.space = false; G.warp = 0; document.body.classList.remove('space');
+    globe.intro = performance.now(); globe.dist = G_MAX; globe.tdist = 3.6; globe.tx = 0.6;
+    typeTitle('KÜRESEL İZLEME SİSTEMİ'); $('gcard').hidden = true; syncGlobeDock(); blip(520, 0.2);
+  }, 1100);
+}
+function focusBody(k, quiet) {
+  if (!sol) return; sol.focus = k; sol.cdT = null;
+  globe.tdist = 3.6; globe.fly = false;
+  sol.labels.forEach(L => L.el.classList.toggle('on', L.k === k));
+  if (!quiet) { blip(600, 0.1); bodyCard(k); }
+}
+function solarPick(x, y) {
+  const g = globe; if (!sol) return;
+  sol.ray.setFromCamera(new THREE.Vector2((x / g.w) * 2 - 1, -(y / g.h) * 2 + 1), sol.cam);
+  const hit = sol.ray.intersectObjects([...sol.pickables, sol.sun], false)[0];
+  if (hit) focusBody(hit.object === sol.sun ? 'sun' : hit.object.userData.k);
+}
+function bodyDist(k, ms = sol?.sim || Date.now()) {   // Dünya'ya uzaklık (AU)
+  const e = helio(BODY.earth.el, ms);
+  if (k === 'sun') return Math.hypot(...e);
+  const p = helio(BODY[k].el, ms); return Math.hypot(p[0] - e[0], p[1] - e[1], p[2] - e[2]);
+}
+const fmtKm = km => km >= 1e9 ? (km / 1e9).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' milyar km' : km >= 1e6 ? Math.round(km / 1e6).toLocaleString('tr-TR') + ' milyon km' : Math.round(km).toLocaleString('tr-TR') + ' km';
+const lightT = au => { const m = au * 8.317; return m < 90 ? Math.round(m) + ' ışık-dakikası' : (m / 60).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' ışık-saati'; };
+function bodyCard(k) {
+  const ms = sol?.sim || Date.now();
+  if (k === 'sun') { const au = bodyDist('sun', ms); card(`<h4>☀️ Güneş</h4><div class="big">${fmtKm(au * AU_KM)}</div><div class="meta">Işığı bize ${lightT(au)}da ulaşıyor</div><div class="bars"><span>Yüzey</span><b>5.500 °C</b><span>Çekirdek</span><b>~15 milyon °C</b><span>Çap</span><b>1,39 milyon km</b></div>`); return; }
+  if (k === 'moon') { const p = moonPhase(ms), m = moonGeo(ms), fm = nextPhase(Date.now(), 180);
+    card(`<h4>🌙 Ay</h4><div class="big">${p.icon} ${p.name}</div><div class="meta">Aydınlık %${Math.round(p.ill * 100)} · ${fmtKm(m.km)}</div><div class="bars"><span>Sıradaki dolunay</span><b>${fm ? new Date(fm).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'short' }) : '—'}</b><span>Yörünge</span><b>27,3 gün</b></div>`); return; }
+  const b = BODY[k]; if (!b) return;
+  const au = k === 'earth' ? 0 : bodyDist(k, ms), hp = helio(b.el, ms), r = Math.hypot(...hp);
+  card(`<h4>🪐 ${b.n}</h4>${k === 'earth' ? '<div class="big">Buradasınız</div>' : `<div class="big">${fmtKm(au * AU_KM)}</div><div class="meta">Dünya'ya uzaklık · ışık ${lightT(au)}</div>`}
+    <div class="bars"><span>Güneş'e</span><b>${r.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} AU</b><span>Gün</span><b>${b.day}</b><span>Yıl</span><b>${b.year}</b><span>Uydu</span><b>${b.moons}</b><span>Yarıçap</span><b>${b.R.toLocaleString('tr-TR')} km</b></div>
+    <div class="meta" style="margin-top:6px">${esc(b.fact)}</div>`);
+}
+async function planetAnswer(k, distOnly) {
+  await ensureGlobe(); enterSpace(); setTimeout(() => focusBody(k), G.space ? 0 : 1300);
+  if (k === 'sun') { const au = bodyDist('sun', Date.now()); return `Güneş şu an ${fmtKm(au * AU_KM)} uzakta efendim. Işığı bize ${lightT(au)}da ulaşıyor.`; }
+  if (k === 'earth') return "Dünya'ya odaklanıyorum efendim.";
+  const b = BODY[k], au = bodyDist(k, Date.now());
+  const base = `${b.n} şu an Dünya'dan ${fmtKm(au * AU_KM)} uzakta; ışığı bize ${lightT(au)}da ulaşıyor.`;
+  return distOnly ? base : `${base} ${b.fact}`;
+}
+async function moonAnswer(show) {
+  if (show) { await ensureGlobe(); enterSpace(); setTimeout(() => focusBody('moon'), G.space ? 0 : 1300); }
+  const now = Date.now(), p = moonPhase(now), fm = nextPhase(now, 180), nm = nextPhase(now, 0);
+  const d = t => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', weekday: 'long' });
+  return `Ay şu an ${p.name.toLocaleLowerCase('tr')} evresinde, yüzde ${Math.round(p.ill * 100)} aydınlık. Sıradaki dolunay ${fm ? d(fm) : 'yakında'}, yeni ay ${nm ? d(nm) : 'yakında'}.`;
+}
+function solarFrame(g, now) {
+  const S = sol; if (!S) return;
+  const dtR = Math.min(0.1, (now - (S.lastT || now)) / 1000); S.lastT = now;
+  const sp = WARPS[G.warp][0];
+  S.sim = sp ? S.sim + dtR * sp * 86400000 : Date.now();
+  const t = now / 1000, holo = G.holo ? 1 : 0;
+  // gezegen konumları
+  for (const B of Object.values(S.bodies)) {
+    B.pos.copy(disp(helio(B.b.el, S.sim))); B.holder.position.copy(B.pos);
+    B.u.time.value = t; B.u.holo.value = holo;
+    if (B.b.k === 'earth') B.mesh.rotation.y = sp <= 1 ? gmst(S.sim) : t * 0.6;
+    else B.mesh.rotation.y = t * (B.b.kind === 1 ? 0.25 : 0.08);
+  }
+  const EP = S.bodies.earth.pos;
+  // Ay: gerçek yöne, sıkıştırılmış uzaklığa
+  const mg = moonGeo(S.sim), ml = mg.lon * DEG, mb = mg.lat * DEG;
+  S.moon.position.copy(EP).add(ecl2three(Math.cos(mb) * Math.cos(ml), Math.cos(mb) * Math.sin(ml), Math.sin(mb)).multiplyScalar(0.55));
+  S.moon.rotation.y = Math.atan2(EP.x - S.moon.position.x, EP.z - S.moon.position.z);   // hep aynı yüzü bize
+  S.moonU.time.value = t; S.moonU.holo.value = holo;
+  S.moonOrbit.position.copy(EP); S.moonOrbit.rotation.x = -Math.PI / 2;
+  // ISS (Canlı Dünya'daki gerçek konum)
+  const j = globe.iss; S.iss.visible = !!j && G.layers.iss && sp <= 1;
+  if (S.iss.visible) S.iss.position.copy(ll(j.latitude, j.longitude, 1.25));
+  S.iss.children[0].scale.setScalar(1 + 0.3 * Math.sin(t * 4));
+  S.sunU.time.value = t; S.sunU.holo.value = holo;
+  S.glow.material.opacity = holo ? 0.35 : 1; S.glow.scale.setScalar(6.5 + Math.sin(t * 1.7) * 0.2);
+  S.orbitLines.visible = G.orbits; S.moonOrbit.visible = G.orbits;
+  S.belt.rotation.y = t * 0.01;
+  // kamera: odak gövdesinin etrafında dolaş
+  const fb = S.focus === 'sun' ? null : S.focus === 'moon' ? { pos: S.moon.position, size: 0.062 } : S.bodies[S.focus] ? { pos: S.bodies[S.focus].pos, size: S.bodies[S.focus].b.size } : null;
+  const tgtPos = fb ? fb.pos : S.v.set(0, 0, 0);
+  S.tgt.lerp(tgtPos, S.focus === 'earth' && now - S.intro < 1100 ? 1 : 0.09);
+  const base = S.cdT ?? (fb ? Math.max(0.5, fb.size * (S.focus === 'earth' ? 9 : 7)) : 34);
+  const want = base * Math.pow(g.dist / 3.6, 1.35);
+  g.dist += (g.tdist - g.dist) * 0.12;
+  S.cd += (want - S.cd) * 0.05;
+  S.yaw += (g.ty - S.yaw) * 0.1; S.pitch += (g.tx - S.pitch) * 0.1;
+  const cp = Math.cos(S.pitch);
+  S.cam.position.set(S.tgt.x + Math.sin(S.yaw) * cp * S.cd, S.tgt.y + Math.sin(S.pitch) * S.cd, S.tgt.z + Math.cos(S.yaw) * cp * S.cd);
+  S.cam.lookAt(S.tgt);
+  if (S.cam.aspect !== g.w / g.h) { S.cam.aspect = g.w / g.h; S.cam.updateProjectionMatrix(); }
+  // odak nişangahı
+  const rs = fb ? fb.size : 0.9;
+  S.ret.position.copy(fb ? fb.pos : S.v.set(0, 0, 0)); S.ret.quaternion.copy(S.cam.quaternion); S.ret.rotateZ(t * 0.8); S.ret.scale.setScalar(rs * (1.05 + 0.05 * Math.sin(t * 3)));
+  g.renderer.render(S.scene, S.cam);
+  // etiketler
+  const W = g.w, H = g.h;
+  for (const L of S.labels) {
+    let p = L.k === 'sun' ? S.v.set(0, 0.9, 0) : L.k === 'moon' ? S.v.copy(S.moon.position) : L.k === 'iss' ? (S.iss.visible ? S.iss.getWorldPosition(S.v) : null) : S.v.copy(S.bodies[L.k].pos);
+    const near = (L.k === 'moon' || L.k === 'iss') ? S.focus === 'earth' || S.focus === 'moon' : true;
+    if (!p || !near) { L.el.style.display = 'none'; continue; }
+    const sz = L.k === 'sun' ? 0.9 : L.k === 'moon' ? 0.062 : L.k === 'iss' ? 0.04 : S.bodies[L.k].b.size;
+    p = p.clone().add(S.v.set(0, sz * 1.15, 0)).project(S.cam);
+    if (p.z > 1 || Math.abs(p.x) > 1.1 || Math.abs(p.y) > 1.1) { L.el.style.display = 'none'; continue; }
+    L.el.style.display = ''; L.el.style.transform = `translate(${((p.x + 1) / 2 * W).toFixed(1)}px,${((1 - p.y) / 2 * H).toFixed(1)}px) translate(-50%,-120%)`;
+  }
+  // üst bilgi: (sanal) tarih ve hız
+  if (now - (S.statT || 0) > 250) { S.statT = now; const d = new Date(S.sim);
+    $('gstat').textContent = `📅 ${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' })}${sp ? ' · ⏩ ' + WARPS[G.warp][1] : ' · canlı'} · 🌙 ${moonPhase(S.sim).name}`; }
+}
+
+/* ================= GÖRSEL ŞOV: avuç hologramı · yüz HUD · parçacık büyüsü (tamamen cihazda) ================= */
+const fx = { cv: null, g: null, w: 0, h: 0, dpr: 1, last: 0, dirty: false, sprites: new Map(), acc: '#3ee6ff', accT: 0,
+  palm: null, palmT: 0, palmShow: false, holoA: 0, listenP: 0,
+  face: null, faceT: 0, faceSeen: 0, box: null, hudA: 0, lockT: 0, eyes: null,
+  parts: [], rings: [], tips: new Map(), charge: 0, chargeAt: null, lastFist: 0, fistId: null, quietUntil: 0, flash: 0 };
+const fxOn = k => !!$('fx' + k)?.checked;
+const fxFree = () => !holoOn && !globeOn && !pdfDoc;   // masa, dünya ve PDF açıkken şov efektleri araya girmez
+['palm', 'hud', 'magic'].forEach(k => { const el = $('fx' + k); el.checked = store.get('fx' + k, '1') === '1'; el.addEventListener('change', e => { store.set('fx' + k, e.target.checked ? '1' : '0'); if (!e.target.checked) fxClear(); }); });
+const L2S = p => view ? [view.left + (view.cw - (view.dx + p.x * view.dw)) / view.k, view.top + (view.dy + p.y * view.dh) / view.k] : [-999, -999];
+const FXC = { cyan: '#3ee6ff', white: '#eaffff', gold: '#ffc45a', blue: '#4d7cff', violet: '#c59bff' };
+function fxSprite(col) {
+  let sp = fx.sprites.get(col); if (sp) return sp;
+  sp = document.createElement('canvas'); sp.width = sp.height = 48; const g = sp.getContext('2d');
+  const gr = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+  gr.addColorStop(0, '#fff'); gr.addColorStop(0.18, col); gr.addColorStop(0.45, col + '55'); gr.addColorStop(1, col + '00');
+  g.fillStyle = gr; g.fillRect(0, 0, 48, 48); fx.sprites.set(col, sp); return sp;
+}
+function fxInit() {
+  const c = document.createElement('canvas'); c.id = 'fxcv'; document.body.append(c);
+  fx.cv = c; fx.g = c.getContext('2d');
+}
+function fxClear() {
+  fx.palmShow = false; fx.listenP = 0; fx.charge = 0; fx.tips.clear();
+  if (!fx.dirty) return; fx.dirty = false; fx.parts.length = 0; fx.rings.length = 0; fx.hudA = 0; fx.holoA = 0; fx.box = null;
+  fx.g?.clearRect(0, 0, fx.w, fx.h);
+}
+const handCenter = lm => { let x = 0, y = 0; for (const i of [0, 5, 9, 13, 17]) { const [a, b] = L2S(lm[i]); x += a; y += b; } return [x / 5, y / 5]; };
+function palmOpen(h) {
+  if (h.g === 'Open_Palm') return true;
+  if (h.g === 'Closed_Fist' || h.pinch) return false;
+  const lm = h.lm, d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), size = d(lm[0], lm[9]) || 1;
+  return [8, 12, 16, 20].every(i => d(lm[i], lm[0]) > size * 1.55);
+}
+function emit(x, y, vx, vy, life, size, col, att) {
+  if (fx.parts.length > 2400) fx.parts.splice(0, 200);
+  fx.parts.push({ x, y, vx, vy, life, max: life, size, col, att });
+}
+const rnd = (a = 1) => (Math.random() * 2 - 1) * a;
+
+function fxFrame(hands, now) {
+  if (!fx.cv) fxInit();
+  const dt = Math.min(0.05, (now - (fx.last || now)) / 1000) || 0.016; fx.last = now;
+  const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 1.5);
+  if (fx.w !== W || fx.h !== H || fx.dpr !== dpr) { fx.w = W; fx.h = H; fx.dpr = dpr; fx.cv.width = Math.round(W * dpr); fx.cv.height = Math.round(H * dpr); }
+  if (now - fx.accT > 1000) { fx.accT = now; const c = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim(); fx.acc = /^#[0-9a-f]{6}$/i.test(c) ? c : '#3ee6ff'; }
+  const g = fx.g; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const free = fxFree();
+  g.save(); const cr = cvRect; if (cr.width > 10) { g.beginPath(); g.rect(cr.left, cr.top, cr.width, cr.height); g.clip(); }   // efektler kamera alanının dışına taşmasın
+  palmHolo(g, hands, now, dt, free && fxOn('palm'));
+  if (free && fxOn('magic')) magic(g, hands, now, dt); else { fx.charge = 0; fx.tips.clear(); }
+  stepParticles(g, dt, now);
+  if (free && fxOn('hud')) faceHud(g, now, dt); else fx.hudA = 0;
+  g.restore();
+  if (fx.flash > 0.01) { g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(160,240,255,${fx.flash * 0.35})`; g.fillRect(0, 0, W, H); fx.flash *= Math.exp(-dt * 7); g.globalCompositeOperation = 'source-over'; }
+  fx.dirty = true;
+}
+
+/* ---- 🖐️ Avuç hologramı: Jarvis küresi avucuna iner, elinle döner, avucu tutunca dinler ---- */
+function palmHolo(g, hands, now, dt, on) {
+  const h = on ? hands.find(palmOpen) : null;
+  if (h) fx.palmT ||= now; else fx.palmT = 0;
+  const show = !!h && now - fx.palmT > 160;
+  if (show) {
+    const lm = h.lm, [cx, cy] = handCenter(lm), [wx, wy] = L2S(lm[0]), [mx, my] = L2S(lm[9]);
+    const size = Math.hypot(mx - wx, my - wy) || 1, ux = (mx - wx) / size, uy = (my - wy) / size;
+    const t = { cx: cx + ux * size * 0.12, cy: cy + uy * size * 0.12, r: size * 0.6, roll: Math.atan2(ux, -uy), ux, uy, size, px: cx, py: cy };
+    if (!fx.palm || !fx.palmShow) fx.palm = t;
+    else for (const k of ['cx', 'cy', 'r', 'px', 'py', 'size']) fx.palm[k] += (t[k] - fx.palm[k]) * 0.5;
+    if (fx.palm) { fx.palm.roll = t.roll; fx.palm.ux = t.ux; fx.palm.uy = t.uy; }
+    if (!fx.palmShow) { orbBump(0.9); if (orb) orb.form = Math.min(orb.form, 0.55); }
+  }
+  fx.palmShow = show;
+  fx.holoA += ((show ? 1 : 0) - fx.holoA) * Math.min(1, dt * (show ? 7 : 4));
+  const p = fx.palm; if (fx.holoA < 0.02 || !p) return;
+  const a = fx.holoA, T = now / 1000, acc = fx.acc, R = p.r;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  // avuçtaki yayıcı: dışa yayılan halkalar
+  for (let i = 0; i < 3; i++) {
+    const ph = (T * 0.8 + i / 3) % 1;
+    g.strokeStyle = acc; g.globalAlpha = a * (1 - ph) * 0.5; g.lineWidth = 1.5;
+    g.beginPath(); g.ellipse(p.px, p.py, R * (0.3 + ph * 1.1), R * (0.3 + ph * 1.1) * 0.42, p.roll, 0, Math.PI * 2); g.stroke();
+  }
+  // küre yoksa basit 2B hologram küre
+  if (!orb || !$('orbset').checked) {
+    const gr = g.createRadialGradient(p.cx, p.cy, 0, p.cx, p.cy, R);
+    gr.addColorStop(0, '#ffffffcc'); gr.addColorStop(0.3, acc + 'aa'); gr.addColorStop(1, acc + '00');
+    g.globalAlpha = a; g.fillStyle = gr; g.beginPath(); g.arc(p.cx, p.cy, R, 0, Math.PI * 2); g.fill();
+  }
+  // eğik yörüngeler ve üstünde gezen noktalar
+  for (let i = 0; i < 2; i++) {
+    const rx = R * (1.45 + i * 0.35), ry = rx * (0.28 + i * 0.1), rot = p.roll + (i ? -0.5 : 0.35);
+    g.globalAlpha = a * 0.55; g.strokeStyle = acc; g.lineWidth = 1;
+    g.setLineDash([6, 7]); g.lineDashOffset = -T * 30 * (i ? -1 : 1);
+    g.beginPath(); g.ellipse(p.cx, p.cy, rx, ry, rot, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+    const th = T * (i ? -1.3 : 1.7), ex = Math.cos(th) * rx, ey = Math.sin(th) * ry;
+    const dx = p.cx + ex * Math.cos(rot) - ey * Math.sin(rot), dy = p.cy + ex * Math.sin(rot) + ey * Math.cos(rot);
+    g.globalAlpha = a; g.drawImage(fxSprite(i ? FXC.violet : FXC.white), dx - 9, dy - 9, 18, 18);
+  }
+  // dinleme sayacı: avucu sabit tut → halka dolar → Jarvis dinler
+  if (fx.listenP > 0.02) {
+    g.globalAlpha = a; g.strokeStyle = FXC.gold; g.lineWidth = 3; g.lineCap = 'round';
+    g.beginPath(); g.arc(p.cx, p.cy, R * 1.18, -Math.PI / 2, -Math.PI / 2 + fx.listenP * Math.PI * 2); g.stroke();
+  }
+  // etrafında dönen bilgi kartları
+  const d = new Date(), st = recog ? 'DİNLİYOR' : busy ? 'DÜŞÜNÜYOR' : ttsActive() ? 'KONUŞUYOR' : 'HAZIR';
+  const chips = [d.toLocaleTimeString('tr', { hour: '2-digit', minute: '2-digit' }), d.toLocaleDateString('tr', { weekday: 'short', day: 'numeric', month: 'short' }).toLocaleUpperCase('tr'), 'JARVIS · ' + st];
+  g.globalCompositeOperation = 'source-over'; g.font = `600 ${Math.max(11, Math.min(15, R * 0.2))}px Rajdhani, system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  chips.forEach((txt, i) => {
+    const ang = -Math.PI / 2 + p.roll + (i - 1) * 0.95 + Math.sin(T * 0.7 + i) * 0.06, rr = R * 2.05;
+    const x = p.cx + Math.sin(ang + Math.PI / 2) * rr, y = p.cy - Math.cos(ang + Math.PI / 2) * rr;
+    const w = g.measureText(txt).width + 18, hh = 22;
+    g.globalAlpha = a * 0.35; g.strokeStyle = acc; g.lineWidth = 1; g.beginPath(); g.moveTo(p.cx + (x - p.cx) * 0.55, p.cy + (y - p.cy) * 0.55); g.lineTo(x, y); g.stroke();
+    g.globalAlpha = a * 0.8; g.fillStyle = 'rgba(4,20,28,.72)'; g.beginPath(); if (g.roundRect) g.roundRect(x - w / 2, y - hh / 2, w, hh, 6); else g.rect(x - w / 2, y - hh / 2, w, hh); g.fill();
+    g.globalAlpha = a; g.strokeStyle = acc; g.stroke(); g.fillStyle = i === 2 && st !== 'HAZIR' ? FXC.gold : '#dff9ff'; g.fillText(txt, x, y + 1);
+  });
+  g.restore();
+}
+
+/* ---- ✨ Parçacık büyüsü ---- */
+function magic(g, hands, now, dt) {
+  for (const h of hands) {
+    const lm = h.lm;
+    for (const i of [4, 8, 12, 16, 20]) {   // parmak uçlarından ışık izleri
+      const [x, y] = L2S(lm[i]), key = h.id + i, p = fx.tips.get(key); fx.tips.set(key, { x, y, t: now });
+      if (!p || now - p.t > 150) continue;
+      const vx = (x - p.x) / dt, vy = (y - p.y) / dt, sp = Math.hypot(vx, vy);
+      const n = Math.min(5, sp / 320) + (Math.random() < 0.18 ? 1 : 0);
+      const col = h.pinch && (i === 4 || i === 8) ? FXC.gold : i === 8 ? FXC.white : Math.random() < 0.3 ? FXC.blue : FXC.cyan;
+      for (let k = 0; k < n; k++) { const f = Math.random(); emit(p.x + (x - p.x) * f, p.y + (y - p.y) * f, vx * 0.06 + rnd(35), vy * 0.06 + rnd(35) - 20, 0.45 + Math.random() * 0.55, 1.6 + Math.random() * 2.6, col); }
+    }
+  }
+  // ✊ yumruk: enerji topla
+  const fist = hands.find(h => h.g === 'Closed_Fist');
+  if (fist) {
+    const [cx, cy] = handCenter(fist.lm);
+    fx.chargeAt = { x: cx, y: cy }; fx.charge = Math.min(1.6, fx.charge + dt); fx.lastFist = now; fx.fistId = fist.id;
+    const n = 2 + fx.charge * 3;
+    for (let k = 0; k < n; k++) { const an = Math.random() * Math.PI * 2, R = 110 + Math.random() * 170; emit(cx + Math.cos(an) * R, cy + Math.sin(an) * R, -Math.sin(an) * 90, Math.cos(an) * 90, 1.2, 1.6 + Math.random() * 2, Math.random() < 0.5 ? FXC.cyan : FXC.violet, fx.chargeAt); }
+  } else if (fx.charge > 0) {
+    const h = hands.find(q => q.id === fx.fistId) || hands[0];
+    if (h && palmOpen(h) && fx.charge > 0.3 && now - fx.lastFist < 800) { const [cx, cy] = handCenter(h.lm); explode(cx, cy, fx.charge, now); fx.charge = 0; }
+    else if (now - fx.lastFist > 800) fx.charge = Math.max(0, fx.charge - dt * 2);
+  }
+  if (fx.charge > 0.02 && fx.chargeAt) {   // toplanan enerji çekirdeği
+    const { x, y } = fx.chargeAt, c = Math.min(1, fx.charge / 1.2), fl = 0.85 + Math.random() * 0.3;
+    g.save(); g.globalCompositeOperation = 'lighter';
+    const r = (18 + 46 * c) * fl; g.globalAlpha = 0.9; g.drawImage(fxSprite(FXC.cyan), x - r * 2, y - r * 2, r * 4, r * 4);
+    g.drawImage(fxSprite(FXC.white), x - r * 0.8, y - r * 0.8, r * 1.6, r * 1.6);
+    g.strokeStyle = FXC.cyan; g.lineWidth = 2; g.globalAlpha = 0.6 * c;
+    for (let i = 0; i < 3; i++) { const st = now / 300 * (i % 2 ? -1 : 1) + i * 2; g.beginPath(); g.arc(x, y, r * (1.5 + i * 0.4), st, st + 1.6 + c * 2); g.stroke(); }
+    g.restore();
+  }
+  // ☝️☝️ iki işaret parmağı: aralarında şimşek
+  const pts = hands.filter(h => h.g === 'Pointing_Up');
+  if (pts.length >= 2) {
+    const A = L2S(pts[0].lm[8]), B = L2S(pts[1].lm[8]), dist = Math.hypot(B[0] - A[0], B[1] - A[1]);
+    if (dist > 30 && dist < innerWidth * 0.9) {
+      g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
+      for (let s = 0; s < 3; s++) {
+        const path = bolt(A, B, dist * 0.16, 6);
+        for (const [lw, col, al] of [[7, FXC.blue, 0.25], [3, FXC.cyan, 0.6], [1.3, '#ffffff', 0.95]]) {
+          g.globalAlpha = al * (s ? 0.55 : 1); g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(path[0][0], path[0][1]); for (const q of path) g.lineTo(q[0], q[1]); g.stroke();
+        }
+      }
+      g.globalAlpha = 1; for (const q of [A, B]) { g.drawImage(fxSprite(FXC.white), q[0] - 22, q[1] - 22, 44, 44); if (Math.random() < 0.6) emit(q[0], q[1], rnd(160), rnd(160), 0.35, 2, FXC.cyan); }
+      g.restore();
+    }
+  }
+}
+function bolt(A, B, amp, depth) {
+  let pts = [A, B];
+  for (let d = 0; d < depth; d++) {
+    const n = [pts[0]];
+    for (let i = 1; i < pts.length; i++) {
+      const [x1, y1] = pts[i - 1], [x2, y2] = pts[i], mx = (x1 + x2) / 2, my = (y1 + y2) / 2, l = Math.hypot(x2 - x1, y2 - y1) || 1;
+      const o = rnd(amp); n.push([mx - (y2 - y1) / l * o, my + (x2 - x1) / l * o], pts[i]);
+    }
+    pts = n; amp *= 0.55;
+  }
+  return pts;
+}
+function explode(x, y, ch, now) {
+  const n = Math.round(160 + 220 * ch), cols = [FXC.cyan, FXC.white, FXC.blue, FXC.violet, FXC.cyan];
+  for (let i = 0; i < n; i++) { const an = Math.random() * Math.PI * 2, sp = (250 + Math.random() * 950) * (0.6 + ch * 0.5); emit(x, y, Math.cos(an) * sp, Math.sin(an) * sp, 0.7 + Math.random() * 1.0, 1.8 + Math.random() * 3.5, cols[i % 5]); }
+  fx.rings.push({ x, y, t: now, max: 220 + 320 * ch, dur: 700 }, { x, y, t: now + 90, max: 140 + 200 * ch, dur: 600 });
+  fx.flash = Math.min(1, 0.4 + ch * 0.4); fx.quietUntil = now + 1500;
+  orbBump(1.6); blip(120, 0.3); setTimeout(() => blip(520, 0.12), 60);
+}
+function stepParticles(g, dt, now) {
+  if (!fx.parts.length && !fx.rings.length) return;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const drag = Math.exp(-dt * 2.4), keep = [];
+  for (const p of fx.parts) {
+    p.life -= dt; if (p.life <= 0) continue;
+    if (p.att) {
+      const dx = p.att.x - p.x, dy = p.att.y - p.y, d = Math.hypot(dx, dy) || 1;
+      if (d < 14) continue;
+      const f = 2600 / Math.max(0.35, d / 120); p.vx = (p.vx + dx / d * f * dt) * 0.93; p.vy = (p.vy + dy / d * f * dt) * 0.93;
+    } else { p.vx *= drag; p.vy = p.vy * drag - 25 * dt; }
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    const k = p.life / p.max, s = p.size * (0.4 + k) * 3.2;
+    g.globalAlpha = Math.min(1, k * 1.6); g.drawImage(fxSprite(p.col), p.x - s, p.y - s, s * 2, s * 2);
+    keep.push(p);
+  }
+  fx.parts = keep;
+  fx.rings = fx.rings.filter(r => {
+    const q = (now - r.t) / r.dur; if (q < 0) return true; if (q >= 1) return false;
+    const e = 1 - Math.pow(1 - q, 3);
+    g.globalAlpha = (1 - q) * 0.9; g.strokeStyle = FXC.cyan; g.lineWidth = 1 + 7 * (1 - q);
+    g.beginPath(); g.arc(r.x, r.y, r.max * e, 0, Math.PI * 2); g.stroke(); return true;
+  });
+  g.restore();
+}
+
+/* ---- 🎯 Yüz HUD'ı: hedef kilitleme, tarama ve canlı bilgiler (yüz algılama cihazda) ---- */
+function faceHud(g, now, dt) {
+  const f = fx.face, vw = video.videoWidth, vh = video.videoHeight;
+  let tgt = null;
+  if (f && vw && view && now - fx.faceSeen < 350) {
+    const bb = f.boundingBox, A = L2S({ x: bb.originX / vw, y: bb.originY / vh }), B = L2S({ x: (bb.originX + bb.width) / vw, y: (bb.originY + bb.height) / vh });
+    tgt = { x: Math.min(A[0], B[0]), y: Math.min(A[1], B[1]), w: Math.abs(B[0] - A[0]), h: Math.abs(B[1] - A[1]), fw: bb.width / vw };
+    tgt.y -= tgt.h * 0.2; tgt.h *= 1.28;
+    const kp = f.keypoints || [];
+    if (kp.length >= 2) fx.eyes = [L2S(kp[0]), L2S(kp[1])];
+  }
+  if (tgt) {
+    if (!fx.box || fx.hudA < 0.05) { fx.box = { ...tgt }; fx.lockT = now; blip(1320, 0.05); }
+    else for (const k of ['x', 'y', 'w', 'h', 'fw']) fx.box[k] += (tgt[k] - fx.box[k]) * 0.35;
+  }
+  fx.hudA += ((tgt ? 1 : 0) - fx.hudA) * Math.min(1, dt * (tgt ? 6 : 2.5));
+  const b = fx.box; if (fx.hudA < 0.02 || !b) return;
+  const a = fx.hudA, acc = fx.acc, T = now / 1000, lp = Math.min(1, (now - fx.lockT) / 750), e = 1 - Math.pow(1 - lp, 3);
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, sc = 1 + (1 - e) * 0.9, w = b.w * sc, h = b.h * sc, x = cx - w / 2, y = cy - h / 2, L = Math.min(w, h) * 0.2;
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'square';
+  // köşe parantezleri (kilitlenirken dışarıdan içeri kapanır)
+  const col = lp < 1 ? (Math.floor(now / 90) % 2 ? FXC.gold : acc) : acc;
+  for (const [lw, al] of [[6, 0.18], [2, 0.95]]) {
+    g.lineWidth = lw; g.strokeStyle = col; g.globalAlpha = a * al; g.beginPath();
+    for (const [px, py, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) { g.moveTo(px, py + sy * L); g.lineTo(px, py); g.lineTo(px + sx * L, py); }
+    g.stroke();
+  }
+  // başın etrafında dönen kesikli halkalar
+  const R = Math.max(w, h) * 0.62;
+  g.lineWidth = 1.2; g.strokeStyle = acc;
+  g.globalAlpha = a * 0.45; g.setLineDash([2, 9]); g.beginPath(); g.arc(cx, cy, R, T * 0.6, T * 0.6 + Math.PI * 1.6); g.stroke();
+  g.globalAlpha = a * 0.3; g.setLineDash([18, 10]); g.beginPath(); g.arc(cx, cy, R * 1.09, -T * 0.4, -T * 0.4 + Math.PI * 1.2); g.stroke(); g.setLineDash([]);
+  for (let i = 0; i < 36; i++) { const an = i / 36 * Math.PI * 2 + T * 0.15, r1 = R * 1.16, r2 = r1 + (i % 9 ? 4 : 10); g.globalAlpha = a * 0.4; g.beginPath(); g.moveTo(cx + Math.cos(an) * r1, cy + Math.sin(an) * r1); g.lineTo(cx + Math.cos(an) * r2, cy + Math.sin(an) * r2); g.stroke(); }
+  // tarama çizgisi
+  const sy = b.y + ((T * 0.7) % 1) * b.h, grd = g.createLinearGradient(0, sy - 26, 0, sy);
+  grd.addColorStop(0, acc + '00'); grd.addColorStop(1, acc + '66');
+  g.globalAlpha = a * 0.7; g.fillStyle = grd; g.fillRect(b.x, sy - 26, b.w, 26); g.fillStyle = acc; g.fillRect(b.x, sy, b.w, 1.2);
+  // göz nişangahları
+  if (fx.eyes && lp >= 1) for (const [ex, ey] of fx.eyes) {
+    const r = b.w * 0.07; g.globalAlpha = a * 0.85; g.lineWidth = 1.2;
+    g.beginPath(); g.arc(ex, ey, r, 0, Math.PI * 2); g.moveTo(ex - r * 1.7, ey); g.lineTo(ex - r * 0.5, ey); g.moveTo(ex + r * 0.5, ey); g.lineTo(ex + r * 1.7, ey); g.moveTo(ex, ey - r * 1.6); g.lineTo(ex, ey - r * 0.5); g.stroke();
+  }
+  g.restore();
+  // bilgi paneli (yazılar daktilo gibi belirir)
+  const name = (userName() || 'Yetkili kullanıcı').toLocaleUpperCase('tr');
+  const tilt = fx.eyes ? Math.round(Math.atan2(fx.eyes[0][1] - fx.eyes[1][1], fx.eyes[0][0] - fx.eyes[1][0]) * 180 / Math.PI) : 0;
+  const tiltN = Math.abs(tilt) > 90 ? (tilt > 0 ? tilt - 180 : tilt + 180) : tilt;
+  const dist = Math.round(Math.min(250, 9.8 / Math.max(0.02, b.fw)));
+  const st = recog ? 'DİNLİYOR' : busy ? 'DÜŞÜNÜYOR' : ttsActive() ? 'KONUŞUYOR' : 'BEKLEMEDE';
+  const lines = lp < 1 ? ['HEDEF TARANIYOR…', '█'.repeat(Math.round(lp * 12)).padEnd(12, '░')]
+    : ['● KİLİTLENDİ', 'KİMLİK  ' + name, 'MESAFE  ~' + dist + ' cm', 'EĞİM    ' + (tiltN > 0 ? '+' : '') + tiltN + '°', 'JARVIS  ' + st, new Date().toLocaleTimeString('tr')];
+  const right = b.x + b.w + 170 < (cvRect.left + cvRect.width || innerWidth), px = right ? b.x + b.w + 34 : b.x - 34, py = b.y + 8, typed = Math.max(0, (now - fx.lockT - 750) / 18);
+  g.save(); g.globalAlpha = a; g.font = '600 13px Rajdhani, ui-monospace, monospace'; g.textBaseline = 'top'; g.textAlign = right ? 'left' : 'right';
+  g.strokeStyle = acc; g.lineWidth = 1; g.globalAlpha = a * 0.6; g.beginPath(); g.moveTo(right ? b.x + b.w : b.x, b.y + 6); g.lineTo(px - (right ? 8 : -8), py + 2); g.lineTo(px, py + 2); g.stroke();
+  let used = 0;
+  lines.forEach((ln, i) => {
+    const shown = lp < 1 ? ln : ln.slice(0, Math.max(0, Math.floor(typed - used))); used += ln.length;
+    g.globalAlpha = a * (i ? 0.9 : 1); g.fillStyle = i === 0 ? (lp < 1 ? FXC.gold : '#7dffb4') : '#dff9ff';
+    g.fillText(shown, px, py + 8 + i * 17);
+  });
+  g.restore();
+}
 // Sayfa açıldıktan kısa süre sonra el ve yüz modellerini sessizce hazırla: başlatınca kamera takılmadan gelsin
 setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 0)))(() => prepareVision().catch(e => console.warn('Ön yükleme', e))), 1800);
 
