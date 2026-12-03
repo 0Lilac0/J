@@ -724,7 +724,7 @@ const piperWanted = () => { const v = $('ttseng')?.value || ''; return v.startsW
 const piperReady = () => !!(piper.session && piper.id === piperWanted() && actx);
 function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(new Error('yüklenemedi: ' + src)); document.head.append(s); }); }
 async function cachedFetch(url, onProg) {   // modeli bir kez indir, sonra önbellekten oku
-  let cache = null; try { cache = await caches.open('jarvis-piper-v1'); const hit = await cache.match(url); if (hit) return hit.arrayBuffer(); } catch {}
+  let cache = null; try { cache = await caches.open('jarvis-piper-v1'); const hit = await cache.match(url); if (hit) { const b = await hit.arrayBuffer(); if (b.byteLength > 1e6) return b; await cache.delete(url); } } catch {}
   const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
   const total = +r.headers.get('content-length') || 63e6, rd = r.body?.getReader?.();
   let buf;
@@ -733,6 +733,7 @@ async function cachedFetch(url, onProg) {   // modeli bir kez indir, sonra önbe
     for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProg?.(Math.min(0.99, got / total)); }
     const out = new Uint8Array(got); let o = 0; for (const c of parts) { out.set(c, o); o += c.length; } buf = out.buffer; onProg?.(1);
   } else buf = await r.arrayBuffer();
+  if (buf.byteLength < 1e6) throw new Error(`model dosyası eksik geldi (${Math.round(buf.byteLength / 1024)} KB)`);
   try { await cache?.put(url, new Response(buf.slice(0), { headers: { 'content-type': 'application/octet-stream' } })); } catch (e) { console.warn('Önbelleğe yazılamadı', e); }
   return buf;
 }
@@ -741,24 +742,28 @@ async function piperLoad(id) {
   if (piper.loading?.id === id) return piper.loading.p;
   const pstat = $('pstat'), set = t => { if (pstat) pstat.textContent = t; };
   const p = (async () => {
+    let stage = 'başlangıç';
     try {
       set('🧠 Ses motoru hazırlanıyor…');
-      if (!window.ort) await loadScript(PIPER.ort + 'ort.wasm.min.js');
+      stage = 'ONNX motoru'; if (!window.ort) await loadScript(PIPER.ort + 'ort.wasm.min.js');
       ort.env.wasm.wasmPaths = PIPER.ort; ort.env.wasm.numThreads = 1;   // GitHub Pages'te çoklu iş parçacığı yok
-      if (!window.createPiperPhonemize) await loadScript(PIPER.ph + '.js');
+      stage = 'fonem motoru'; if (!window.createPiperPhonemize) await loadScript(PIPER.ph + '.js');
       const [name, q] = id.split('-').slice(1), base = `${PIPER.hf}${name}/${q}/${id}`;
-      piper.cfg = await (await fetch(base + '.onnx.json')).json();
+      stage = 'ses ayarları';
+      piper.cfg = { espeak: { voice: 'tr' }, audio: { sample_rate: 22050 }, inference: { noise_scale: 0.667, length_scale: 1, noise_w: 0.8 }, num_speakers: 1 };   // Piper'ın Türkçe orta modelleri için standart değerler
+      try { const r = await fetch(base + '.onnx.json'); const txt = await r.text(); if (r.ok && txt.trim().startsWith('{')) piper.cfg = JSON.parse(txt); } catch (e) { console.warn('Ses ayarı indirilemedi, varsayılan kullanılıyor', e); }
+      stage = 'model indirme';
       let last = 0;
       const model = await cachedFetch(base + '.onnx', f => { const pc = Math.round(f * 100); if (pc !== last) { last = pc; set(`⬇️ ${name} sesi indiriliyor… %${pc}`); if (pc % 25 === 0) toast(`🧠 Jarvis sesi indiriliyor %${pc}`, 1200); } });
-      set('🧠 Ses yükleniyor…');
+      set('🧠 Ses yükleniyor…'); stage = 'model açma';
       piper.session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
       piper.id = id; piper.failed = false;
-      await piperPhonemes('merhaba');   // fonem motorunu ısıt
+      stage = 'fonem çevirici'; await piperPhonemes('merhaba');   // fonem motorunu ısıt
       set(`✅ ${name.charAt(0).toUpperCase() + name.slice(1)} hazır · iPad'in içinde çalışıyor`);
       return true;
     } catch (e) {
       console.warn('Piper', e); piper.failed = true; piper.session = null;
-      set('⚠️ Piper sesi yüklenemedi (' + (e.message || e) + '). iPad sesi kullanılıyor.');
+      set(`⚠️ Piper sesi yüklenemedi · aşama: ${stage} · ${e.message || e}. iPad sesi kullanılıyor. Tekrar denemek için sesi yeniden seç.`);
       return false;
     } finally { piper.loading = null; }
   })();
