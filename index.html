@@ -287,6 +287,26 @@ body.globe .hud{display:none}
 .gl-dock button small{font-size:9.5px;font-weight:600}
 .gl-dock button.on{border-color:var(--acc);color:var(--ink);background:rgba(62,230,255,.2);box-shadow:0 0 14px rgba(62,230,255,.35)}
 .gl-dock .exit{border-color:#ff6b7a;color:var(--ink)}
+/* Bekleme modu, kapanış/açılış animasyonları */
+#standby{position:fixed;inset:0;z-index:85;background:radial-gradient(circle at 50% 42%,#071a24,#000 70%);display:grid;place-content:center;text-align:center;gap:16px;color:var(--dim);padding:24px}
+#standby .reactor{opacity:.45;animation-duration:4s;transition:opacity .15s,box-shadow .15s}
+#standby.flash .reactor{opacity:1;box-shadow:0 0 90px var(--acc),inset 0 0 60px var(--acc)}
+#standby b{font:700 28px Rajdhani,sans-serif;color:var(--ink);letter-spacing:.08em}
+#standby .lvl{width:180px;height:4px;margin:0 auto;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
+#standby .lvl i{display:block;height:100%;width:0;background:var(--acc);transition:width .05s}
+#joinring{position:fixed;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;z-index:75;pointer-events:none;display:grid;place-items:center;font:700 16px Rajdhani,sans-serif;color:#fff;text-shadow:0 1px 6px #000;
+  background:conic-gradient(var(--warm) calc(var(--p,0)*1turn),rgba(255,255,255,.12) 0);-webkit-mask:radial-gradient(circle,transparent 62%,#000 63%);mask:radial-gradient(circle,transparent 62%,#000 63%)}
+#joinlbl{position:fixed;left:50%;top:calc(50% + 90px);transform:translateX(-50%);z-index:75;font:700 18px Rajdhani,sans-serif;color:var(--warm);text-shadow:0 1px 8px #000;pointer-events:none;white-space:nowrap}
+#power{position:fixed;inset:0;z-index:95;pointer-events:none;display:grid;place-items:center}
+#power.down{background:rgba(0,0,0,.0);animation:pdBg 1.1s ease-in forwards}
+#power.down::before{content:'';position:absolute;left:0;right:0;top:50%;height:100%;transform:translateY(-50%);background:rgba(190,245,255,.9);animation:crt 1s cubic-bezier(.7,0,.3,1) forwards}
+@keyframes crt{0%{height:100%;opacity:0}30%{height:100%;opacity:.15}65%{height:3px;left:0;right:0;opacity:1}100%{height:2px;left:50%;right:50%;opacity:0}}
+@keyframes pdBg{0%{background:rgba(0,0,0,0)}60%{background:rgba(0,0,0,.85)}100%{background:#000}}
+#power.up::before{content:'';width:40px;height:40px;border-radius:50%;border:3px solid var(--acc);box-shadow:0 0 40px var(--acc);animation:boot 1.1s ease-out forwards}
+#power.up::after{content:'SİSTEMLER ÇEVRİMİÇİ';position:absolute;font:700 26px Rajdhani,sans-serif;letter-spacing:.3em;color:var(--acc);text-shadow:0 0 18px var(--acc);animation:bootTxt 1.4s ease-out forwards}
+@keyframes boot{0%{transform:scale(.2);opacity:1}100%{transform:scale(40);opacity:0}}
+@keyframes bootTxt{0%{opacity:0;letter-spacing:.6em}30%{opacity:1}80%{opacity:1}100%{opacity:0;letter-spacing:.3em}}
+@media (prefers-reduced-motion:reduce){#power::before,#power::after{animation-duration:.01s!important}}
 /* Uyku */
 #sleep{position:fixed;inset:0;z-index:80;background:rgba(1,6,9,.94);display:grid;place-content:center;text-align:center;gap:14px;color:var(--dim)}
 #sleep .reactor{opacity:.35;animation-duration:5s}
@@ -312,7 +332,7 @@ body.globe .hud{display:none}
       <div class="reactor"></div>
       <h2>El hareketi kontrolü</h2>
       <p>Kamera görüntüsü yalnızca bu cihazda işlenir, hiçbir yere gönderilmez.</p>
-      <div><button id="go">Başlat</button></div>
+      <div class="btns" style="justify-content:center"><button id="go">Başlat</button><button type="button" class="ghost" id="sbgo">👏 Alkışla başlat</button></div>
       <p id="err"></p>
     </div>
   </section>
@@ -412,6 +432,9 @@ body.globe .hud{display:none}
     <details class="panel">
       <summary>AYARLAR</summary>
       <label class="chk"><input type="checkbox" id="presence" checked> Beni görünce selamla, gidince uyu</label>
+      <label class="chk"><input type="checkbox" id="clapctl" checked> 👏 Alkışla aç · 🙏 elleri birleştirince kapat</label>
+      <div class="row two"><span>Açma sesi</span><select id="clapmode"><option value="double">Çift alkış / şıklatma</option><option value="single">Tek alkış / şıklatma</option></select></div>
+      <div class="row"><span>Ses hassasiyeti</span><input type="range" id="clapsens" min="1" max="5" step="1" value="3"><output id="clapsensv">3</output></div>
       <div class="row two"><span>Uyku süresi</span>
         <select id="away"><option value="15">15 saniye</option><option value="30" selected>30 saniye</option><option value="60">1 dakika</option><option value="120">2 dakika</option></select></div>
       <label class="chk"><input type="checkbox" id="mouse"> Hava faresi (☝️ imleç, 🤏 tıkla)</label>
@@ -439,6 +462,16 @@ body.globe .hud{display:none}
 <input type="file" id="mfiles" accept="audio/*" multiple hidden>
 <div id="toast"></div>
 <div id="trash">🗑️ Buraya bırak: kapat</div>
+<div id="joinring" hidden></div><div id="joinlbl" hidden>🙏 Sistem kapanıyor…</div>
+<div id="power" hidden></div>
+<div id="standby" hidden>
+  <div class="reactor"></div>
+  <b>BEKLEME MODU</b>
+  <span id="sbtxt">Mikrofon hazırlanıyor…</span>
+  <div class="lvl"><i id="sblvl"></i></div>
+  <div class="btns" style="justify-content:center"><button type="button" id="sbtap">Dokunarak başlat</button><button type="button" class="ghost" id="sbexit">Bekleme modundan çık</button></div>
+  <small>Kamera kapalı. Mikrofon yalnızca alkış sesini dinliyor, hiçbir şey kaydedilmiyor ve gönderilmiyor.</small>
+</div>
 <div id="gfx" hidden>
   <canvas id="globecv"></canvas>
   <div id="glabels"></div>
@@ -485,6 +518,8 @@ const GUNLER = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 const CMDS = {
   Open_Palm:   { icon: '✋', name: 'Açık avuç',   act: 'Dinle' },
   Closed_Fist: { icon: '✊', name: 'Yumruk',      act: 'Sus / durdur' , globe: 'Dur' },
+  Join:        { icon: '🙏', name: 'Elleri birleştir', act: 'Sistemi kapat' },
+  Clap:        { icon: '👏', name: 'Alkış / şıklatma', act: 'Sistemi aç (bekleme modunda)' },
   Thumb_Up:    { icon: '👍', name: 'Başparmak ↑', act: 'Onayla', say: 'Onaylandı', pdf: 'Yakınlaştır', holo: 'Paneli büyüt' , globe: 'Yakınlaş' },
   Thumb_Down:  { icon: '👎', name: 'Başparmak ↓', act: 'Reddet', say: 'İptal edildi', pdf: 'Uzaklaştır', holo: 'Paneli küçült' , globe: 'Uzaklaş' },
   Victory:     { icon: '✌️', name: 'Zafer',       act: 'Hava faresi aç/kapat' , globe: 'Görünüm değiştir' },
@@ -715,6 +750,8 @@ function intent(t) {
     const l = upcomingToday();
     return l.length ? `Bugün ${l.length} etkinliğiniz var. ` + l.map(e => `${e.time || ''} ${e.title}`).join(', ') + '.' : 'Bugün takviminizde başka etkinlik yok efendim.';
   }
+  // Sistemi kapat
+  if (/(sistem(i|leri)?|kendini|jarvis'?i?)\s+(kapat|uyut)/.test(s)) { setTimeout(shutdown, 1600); return 'Sistemleri kapatıyorum efendim.'; }
   // Canlı Dünya
   if (/(dünya|küre)/.test(s) && /(aç|göster|başlat|kapat|gizle|çık)/.test(s) && !/(kupa|ligi)/.test(s)) {
     if (/kapat|gizle|çık/.test(s)) { closeGlobe(); return 'Küresel izleme kapatıldı efendim.'; }
@@ -2251,6 +2288,7 @@ function airMouse(h, now) {
 const RADIAL = [['news', '📰', 'Haber'], ['weather', '🌤️', 'Hava'], ['market', '💹', 'Piyasa'], ['clock', '🕒', 'Saat'], ['cal', '📅', 'Takvim'],
                 ['notes', '📝', 'Notlar'], ['timer', '⏱️', 'Sayaç'], ['system', '📊', 'Sistem'], ['model', '🌐', '3D'], ['globe', '🌍', 'Dünya'], ['mic', '🎙️', 'Dinle']];
 function palmMenu(q, h, now) {
+  if (joinActive && !q.menu) { q.palmT = 0; return; }   // eller birleşirken menü açılmasın
   if (q.menu) {
     if ([...ptrs.values()].some(o => o.hover?.closest('.radial') === q.menu.el)) q.menu.t = now;   // kullanılıyor
     if (h.g === 'Closed_Fist' || now - q.menu.t > 6000) closeRadial(q);
@@ -2447,6 +2485,7 @@ function loop() {
   if (asleep) { requestAnimationFrame(loop); return; }
 
   const hands = analyze(lastRes), h0 = hands[0];
+  if (checkJoin(hands, now)) return;   // 🙏 sistem kapanıyor
   const { g: raw, s, lm } = h0 || { g: 'None', s: 0 };
   draw(hands);
   votes.push(raw); if (votes.length > 3) votes.shift();
@@ -2487,7 +2526,7 @@ function loop() {
   if (g !== cur) { fired = false; cur = g; holdStart = now; }
   else if (moving) holdStart = now;
   const c = CMDS[g], HOLD = SENS.hold[lvl];
-  const suppressed = g === 'Pinch' || (mouseOn && g === 'Pointing_Up') || dragging || two || anyPress();
+  const suppressed = g === 'Pinch' || (mouseOn && g === 'Pointing_Up') || dragging || two || anyPress() || joinActive;
   $('gesture').textContent = two ? '🙌 İki el' : c ? `${c.icon} ${c.name}` : (lm ? 'El görüldü' : '—');
   $('conf').textContent = mouseOn && lm && (g === 'Pointing_Up' || g === 'Pinch' || g === 'None') ? 'Hava faresi' : c ? `${labelOf(c)} · %${Math.round(s * 100)}` : (lm ? 'Bir hareket yap' : 'El bekleniyor');
   const ready = g !== 'None' && !fired && now > cool && !suppressed;
@@ -2508,11 +2547,11 @@ let wakeLock = null;
 async function keepAwake() { try { wakeLock = await navigator.wakeLock?.request('screen'); } catch {} }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && running) keepAwake(); });
 
-$('go').addEventListener('click', async () => {
+// Sistemi başlat: kamerayı aç, el modelini yükle, döngüyü çalıştır. Başarılıysa true döner.
+async function startSystem() {
   const btn = $('go'), err = $('err'); err.textContent = '';
-  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) { err.textContent = 'Kamera için sayfanın https adresinden açılması gerekiyor.'; return; }
-  if ('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance(''));
-  unlockAudio();
+  if (running) return true;
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) { err.textContent = 'Kamera için sayfanın https adresinden açılması gerekiyor.'; return false; }
   btn.disabled = true;
   try {
     btn.textContent = 'Kamera açılıyor…';
@@ -2522,15 +2561,144 @@ $('go').addEventListener('click', async () => {
     $('start').hidden = true; $('stop').hidden = false;
     resize(); setState('on'); running = true; keepAwake();
     present = false; greetedOnce = false; lastSeen = performance.now();
-    if (!$('presence').checked) speak('Sistemler hazır efendim');
+    if (!$('presence').checked) speak('Sistemler çevrimiçi efendim');
     requestAnimationFrame(loop);
+    return true;
   } catch (e) {
     console.error(e);
     err.textContent = e.name === 'NotAllowedError'
       ? 'Kamera izni verilmedi. Ayarlar › Safari › Kamera bölümünden izin verip tekrar dene.'
       : 'Başlatılamadı: ' + (e.message || e.name) + '. İnternet bağlantısını kontrol edip tekrar dene.';
-    stream?.getTracks().forEach(t => t.stop());
+    stream?.getTracks().forEach(t => t.stop()); stream = null;
+    return false;
   } finally { btn.disabled = false; btn.textContent = 'Başlat'; }
+}
+function unlockSpeech() { if ('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance('')); unlockAudio(); }
+$('go').addEventListener('click', () => { unlockSpeech(); startSystem(); });
+$('sbgo').addEventListener('click', () => { unlockSpeech(); enterStandby(); });
+
+/* ================= KAPANIŞ (🙏) VE BEKLEME (👏) ================= */
+let joinT = 0, joinActive = false, standbyOn = false, waking = false;
+function powerAnim(kind) { const el = $('power'); el.className = ''; el.hidden = false; void el.offsetWidth; el.className = kind; setTimeout(() => { el.hidden = true; el.className = ''; }, 1500); }
+function showJoin(p) { $('joinring').hidden = $('joinlbl').hidden = p < 0.12; $('joinring').style.setProperty('--p', clamp(p, 0, 1).toFixed(3)); }
+function hideJoin() { $('joinring').hidden = $('joinlbl').hidden = true; }
+// İki el avuç avuca / yan yana birleşince (çimdik değilken) kısa süre tutulursa sistemi kapatır
+function checkJoin(hands, now) {
+  joinActive = false;
+  if (!$('clapctl').checked || hands.length !== 2 || (hands[0].pinch && hands[1].pinch)) { joinT = 0; hideJoin(); return false; }
+  const [A, B] = hands, d = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const size = (d(A.lm[0], A.lm[9]) + d(B.lm[0], B.lm[9])) / 2 || 1;
+  const joined = d(A.lm[9], B.lm[9]) < size * 1.1 && d(A.lm[0], B.lm[0]) < size * 1.5 && d(A.lm[12], B.lm[12]) < size * 1.3;
+  if (!joined) { joinT = 0; hideJoin(); return false; }
+  joinActive = true; joinT ||= now;
+  const p = (now - joinT) / 1000; showJoin(p);
+  if (p >= 1) { joinT = 0; hideJoin(); shutdown(); return true; }
+  return false;
+}
+async function shutdown() {
+  if (!running) return;
+  addLog('🙏 Sistem kapatıldı');
+  stopAll(false); hideCursor(); cancelPresses?.();
+  speak('Sistemleri kapatıyorum efendim. Görüşmek üzere.', true);
+  powerAnim('down'); blip(660, 0.2); setTimeout(() => blip(330, 0.35), 220);
+  await new Promise(r => setTimeout(r, 900));
+  running = false; stream?.getTracks().forEach(t => t.stop()); stream = null; video.srcObject = null;
+  ctx.clearRect(0, 0, cv.width, cv.height); setState('off'); wake();
+  if (globeOn) closeGlobe();
+  $('stop').hidden = true;
+  if ($('clapctl').checked) enterStandby(); else { $('start').hidden = false; try { wakeLock?.release(); } catch {} }
+}
+// Konuşma bitene kadar bekle (Jarvis'in kendi sesi alkış sanılmasın)
+const waitQuiet = () => new Promise(r => { const t0 = Date.now(); const iv = setInterval(() => { if (!window.speechSynthesis?.speaking || Date.now() - t0 > 6000) { clearInterval(iv); setTimeout(r, 400); } }, 150); });
+async function enterStandby() {
+  standbyOn = true; $('standby').hidden = false; $('start').hidden = true; $('sbtxt').textContent = 'Mikrofon hazırlanıyor…';
+  keepAwake();
+  await waitQuiet(); if (!standbyOn) return;
+  const ok = await startClapDetector();
+  $('sbtxt').textContent = ok ? ($('clapmode').value === 'double' ? 'Açmak için iki kez alkışla ya da parmak şıklat' : 'Açmak için alkışla ya da parmak şıklat') : 'Mikrofon açılamadı · başlatmak için dokun';
+}
+function exitStandby() { standbyOn = false; stopClapDetector(); $('standby').hidden = true; if (!running) $('start').hidden = false; }
+async function wakeFromStandby() {
+  if (waking || !standbyOn) return; waking = true;
+  stopClapDetector(); standbyOn = false;
+  $('standby').hidden = true; powerAnim('up'); blip(440, 0.2); setTimeout(() => blip(880, 0.15), 250);
+  addLog('👏 Sistem açıldı');
+  const ok = await startSystem();
+  if (!ok) {   // iPad dokunmadan kamera açtırmazsa: bekleme ekranında dokunmayı iste
+    standbyOn = true; $('standby').hidden = false; $('sbtxt').textContent = 'Kamerayı açmak için ekrana bir kez dokun';
+    speak('Kamerayı açmak için ekrana dokunun efendim.');
+    startClapDetector();
+  }
+  waking = false;
+}
+$('sbtap').addEventListener('click', () => { unlockSpeech(); wakeFromStandby(); });
+$('sbexit').addEventListener('click', exitStandby);
+// Bekleme ekranında herhangi bir yere dokunmak da başlatır
+$('standby').addEventListener('click', e => { if (!e.target.closest('button')) { unlockSpeech(); wakeFromStandby(); } });
+$('clapctl').checked = store.get('clapctl', '1') === '1';
+$('clapctl').addEventListener('change', e => store.set('clapctl', e.target.checked ? '1' : '0'));
+$('clapmode').value = store.get('clapmode', 'double');
+$('clapmode').addEventListener('change', e => { store.set('clapmode', e.target.value); if (standbyOn) enterStandby(); });
+$('clapsens').value = store.get('clapsens', '3'); $('clapsensv').textContent = $('clapsens').value;
+$('clapsens').addEventListener('input', e => { store.set('clapsens', e.target.value); $('clapsensv').textContent = e.target.value; });
+
+/* ---------- Alkış / parmak şıklatma algılama (yalnızca bekleme modunda, tamamen cihazda) ---------- */
+const clap = { stream: null, src: null, an: null, buf: null, fbuf: null, tick: 0, floor: 0.004, prev: 0, peaks: [], cool: 0, pending: null, on: false };
+async function startClapDetector() {
+  if (clap.on) return true;
+  unlockAudio(); if (!actx) return false;
+  try { await actx.resume(); } catch {}
+  try { clap.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }, video: false }); }
+  catch (e) { console.warn(e); return false; }
+  clap.src = actx.createMediaStreamSource(clap.stream);
+  clap.an = actx.createAnalyser(); clap.an.fftSize = 1024; clap.an.smoothingTimeConstant = 0;
+  clap.src.connect(clap.an);
+  clap.buf = new Float32Array(clap.an.fftSize); clap.fbuf = new Float32Array(clap.an.frequencyBinCount);
+  Object.assign(clap, { on: true, peaks: [], floor: 0.004, prev: 0, pending: null, cool: 0 });
+  clap.tick = setInterval(clapTick, 16);
+  return true;
+}
+function stopClapDetector() {
+  if (!clap.on) return; clap.on = false; clearInterval(clap.tick);
+  try { clap.src.disconnect(); } catch {}
+  clap.stream?.getTracks().forEach(t => t.stop()); clap.stream = null;
+}
+// Alkış ve şıklatma: çok ani yükselen, hemen sönen ve tiz frekansları güçlü kısa bir ses.
+// Konuşma ve müzik daha yavaş yükselir ve daha çok kalın frekanslardadır.
+function clapTick() {
+  const an = clap.an; if (!an) return;
+  an.getFloatTimeDomainData(clap.buf);
+  let sum = 0; for (let i = 0; i < clap.buf.length; i++) sum += clap.buf[i] * clap.buf[i];
+  const rms = Math.sqrt(sum / clap.buf.length), now = performance.now(), sens = +$('clapsens').value;
+  $('sblvl').style.width = Math.min(100, rms * 400) + '%';
+  const ratio = [6, 4.5, 3.5, 2.8, 2.2][sens - 1], minRms = [0.07, 0.05, 0.032, 0.022, 0.014][sens - 1];
+  const onset = !clap.pending && now > clap.cool && rms > minRms && rms > clap.floor * ratio && rms > clap.prev * 2.2;
+  if (onset) {
+    an.getFloatFrequencyData(clap.fbuf);
+    const binHz = actx.sampleRate / an.fftSize; let lo = 0, hi = 0;
+    for (let i = 1; i < clap.fbuf.length; i++) { const pw = Math.pow(10, clap.fbuf[i] / 10), f = i * binHz; if (f < 1500) lo += pw; else if (f < 12000) hi += pw; }
+    if (hi / (lo + hi + 1e-12) > 0.3) clap.pending = { t: now, peak: rms, floor: clap.floor };
+  }
+  if (clap.pending && now - clap.pending.t > 110) {
+    const pk = clap.pending; clap.pending = null;
+    if (rms < pk.peak * 0.5 || rms < pk.floor * 2.5) registerClap(now); else clap.cool = now + 250;   // uzun süren ses: alkış değil
+  }
+  if (!onset && !clap.pending) clap.floor = clap.floor * 0.985 + rms * 0.015;
+  clap.prev = rms;
+}
+function registerClap(now) {
+  clap.cool = now + 130;
+  const sb = $('standby'); sb.classList.add('flash'); setTimeout(() => sb.classList.remove('flash'), 160);
+  clap.peaks = clap.peaks.filter(t => now - t < 900); clap.peaks.push(now);
+  const need = $('clapmode').value === 'double' ? 2 : 1;
+  if (clap.peaks.length < need) return;
+  const gap = need === 2 ? clap.peaks.at(-1) - clap.peaks.at(-2) : 300;
+  if (gap > 140 && gap < 850) { clap.peaks = []; wakeFromStandby(); }
+}
+// Safari arka plana atılıp dönülürse mikrofonu tazele
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !standbyOn) return;
+  if (!clap.on || clap.stream?.getAudioTracks()[0]?.readyState === 'ended') { stopClapDetector(); startClapDetector(); }
 });
 
 $('stop').addEventListener('click', () => {
