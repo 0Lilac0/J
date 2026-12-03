@@ -364,7 +364,7 @@ body:not(.orbon) #orbmini{background:radial-gradient(circle,var(--acc),rgba(62,2
 <header>
   <h1>J.A.R.V.<span>I</span>.S</h1>
   <button type="button" id="orbmini" aria-label="Jarvis ile konuş" title="Konuşmak için dokun"></button>
-  <div class="hr"><span id="hclock">--:--</span><div id="status"><i id="dot"></i><span id="stxt">Kapalı</span></div></div>
+  <div class="hr"><span id="hclock">--:--</span><div id="status"><i id="dot"></i><span id="stxt">Kapalı</span><span id="earind" title="'Jarvis' diye seslenmeni dinliyorum" hidden> 👂</span></div></div>
 </header>
 
 <main>
@@ -481,6 +481,8 @@ body:not(.orbon) #orbmini{background:radial-gradient(circle,var(--acc),rgba(62,2
       <summary>AYARLAR</summary>
       <label class="chk"><input type="checkbox" id="presence" checked> Beni görünce selamla, gidince uyu</label>
       <label class="chk"><input type="checkbox" id="briefauto" checked> ☀️ Sabah ilk görüşte brifing ver</label>
+      <label class="chk"><input type="checkbox" id="wakeset" checked> 👂 "Jarvis" diye seslenince dinle (mikrofon açık kalır, ses cihazda işlenir)</label>
+      <label class="chk"><input type="checkbox" id="wxlayer" checked> 🌦️ Hava katmanı (yağmur, kar, sis, güneş kamerada)</label>
       <label class="chk"><input type="checkbox" id="convoset" checked> 🗣️ Sürekli sohbet (cevaptan sonra dinlemeye devam eder · "teşekkürler Jarvis" deyince biter)</label>
       <label class="chk"><input type="checkbox" id="orbset" checked> 🔵 Jarvis küresi (karşılama ve üst çubuk)</label>
       <label class="chk"><input type="checkbox" id="fxpalm" checked> 🖐️ Avuç hologramı (avucunu aç: Jarvis elinde · tut: dinler)</label>
@@ -666,7 +668,7 @@ $('vrefresh').addEventListener('click', () => { loadVoices(); toast(`🔊 ${vlis
 $('vsel').addEventListener('change', e => { voice = vlist[+e.target.value]; store.set('voice', voice?.name || ''); speak('Merhaba, ben Jarvis', true); });
 $('pitch').addEventListener('input', e => { setPitch(e.target.value); store.set('pitch', e.target.value); });
 $('vtest').addEventListener('click', () => speak('Merhaba efendim, ben Jarvis. Tüm sistemler çalışıyor.', true));
-function utter(t) { const u = new SpeechSynthesisUtterance(t); u.lang = voice?.lang || 'tr-TR'; if (voice) u.voice = voice; u.pitch = +$('pitch').value; u.rate = +($('prate')?.value || 1.05); u.onboundary = () => orbBump(0.55); return u; }
+function utter(t) { const u = new SpeechSynthesisUtterance(t); u.lang = voice?.lang || 'tr-TR'; try { if (voice) u.voice = voice; } catch {} u.pitch = +$('pitch').value; u.rate = +($('prate')?.value || 1.05); u.onboundary = () => orbBump(0.55); return u; }
 // Konuşma sırası: cümleler tek tek, biri bitince diğeri okunur. iPad'deki bilinen hatalara karşı:
 // · başlamayan cümle 1,4 sn sonra bir kez yeniden denenir · takılan cümle süresi dolunca atlanır
 // · konuşma nesneleri bellekte tutulur (Safari onları erken silip "bitti" olayını kaçırmasın)
@@ -982,6 +984,11 @@ const sayNum = v => v >= 100 ? Math.round(v).toLocaleString('tr-TR') : v.toFixed
 function intent(t) {
   const s = t.toLocaleLowerCase('tr').trim();
   let m;
+  // Seslenme ve hava katmanı
+  if (/(seslenme|uyandırma|jarvis diye)/.test(s) && /(aç|kapat|kapa)/.test(s)) { const on = !/kapat|kapa/.test(s); $('wakeset').checked = on; store.set('wake', on ? '1' : '0'); if (!on) wakeStop(true); return on ? 'Artık Jarvis diye seslendiğinizde dinleyeceğim efendim.' : 'Seslenme dinlemesi kapalı efendim.'; }
+  if (/hava katman/.test(s) && /(aç|kapat|kapa|göster|gizle)/.test(s)) { const on = !/kapat|kapa|gizle/.test(s); $('wxlayer').checked = on; store.set('wxlayer', on ? '1' : '0'); return on ? 'Hava katmanı açık efendim.' : 'Hava katmanı kapalı efendim.'; }
+  { const fm = s.match(/(yağmur yağdır|kar yağdır|şimşek çak|fırtına|sis(i)? getir|güneş(i)? aç)/);
+    if (fm && !/hava (nasıl|durumu)/.test(s)) { const c = /yağmur/.test(fm[0]) ? 63 : /kar/.test(fm[0]) ? 73 : /şimşek|fırtına/.test(fm[0]) ? 95 : /sis/.test(fm[0]) ? 45 : 0; wxl.force = c; wxl.forceUntil = performance.now() + 30000; return ['Yağmur geliyor efendim.', 'Kar yağıyor efendim.', 'Fırtına başlıyor efendim.', 'Sis çöküyor efendim.', 'Güneş açtı efendim.'][[63, 73, 95, 45, 0].indexOf(c)]; } }
   // Sürekli sohbet ve brifing
   if (/sohbet mod/.test(s)) { const on = !/(kapat|kapa|bitir)/.test(s); $('convoset').checked = on; store.set('convo', on ? '1' : '0'); convo.on = on && running; return on ? 'Sohbet modu açık. Ben cevap verdikten sonra dinlemeye devam edeceğim; bitirmek için teşekkürler Jarvis demeniz yeterli.' : 'Sohbet modu kapalı efendim.'; }
   if (/(günaydın|brifing|günü(mü)? özetle|güne başla|bugün(ün)? özeti|bugün neler var|günün özeti)/.test(s)) { briefing(); return { silent: true }; }
@@ -1107,12 +1114,18 @@ async function ask(text, opts = {}) {
   let retry = false;
   abortCtl = new AbortController();
   let ctxInfo = '', sources = [];
-  if (!opts.noIntent && needsWeb(text)) {
+  let llmText = text;
+  if (!opts.noIntent && pdfDoc && pdfQuestion(text)) {   // açık PDF'e soru: ilgili sayfaları bul, cevabı onlara dayandır
+    out.textContent = '📄 Belgeye bakıyorum…';
+    try { const r = await pdfContext(text); ctxInfo = r.info; sources = r.src; llmText = text + '\n(Bu soruyu yalnızca yukarıdaki belge bölümlerine dayanarak cevapla. Özet istendiyse 4-6 cümle kullanabilirsin. Belgede yoksa açıkça söyle.)'; }
+    catch (e) { console.warn(e); }
+    if (!busy) return;
+  } else if (!opts.noIntent && needsWeb(text)) {
     out.textContent = '🔎 Araştırıyorum…';
     try { const r = await research(text); ctxInfo = r.info; sources = r.src; } catch {}
     if (!busy) return;
   }
-  history.push({ role: 'user', content: text }); history = history.slice(-10);
+  history.push({ role: 'user', content: llmText }); history = history.slice(-10);
   let full = '', pending = '', first = true;
   try {
     const sys = SYSTEM() + memoryText() + (ctxInfo ? `\n\nGüncel bilgiler (cevabını bunlara dayandır, uydurma):\n${ctxInfo}` : '');
@@ -1324,7 +1337,7 @@ async function whisperListen() {
   const cleanup = () => { clearInterval(iv); if (proc) proc.onaudioprocess = null; try { src?.disconnect(); proc?.disconnect(); mute?.disconnect(); } catch {} $('mic').classList.remove('on'); if (recog === r) recog = null; };
   const finish = async why => {
     if (done) return; done = true; cleanup();
-    clearTimeout(wh.idleT); wh.idleT = setTimeout(() => { if (!recog) { wh.stream?.getTracks().forEach(t => t.stop()); wh.stream = null; } }, 30000);   // mikrofonu bir süre sonra bırak
+    clearTimeout(wh.idleT); wh.idleT = setTimeout(() => { if (!recog && !wk.on) { wh.stream?.getTracks().forEach(t => t.stop()); wh.stream = null; } }, 30000);   // mikrofonu bir süre sonra bırak
     if (r._cancel) return;
     if (!speech) { heard('', 'nospeech'); return; }
     blip(880, 0.06); setState('think'); $('q').value = '…'; convo.wait = true;
@@ -1378,23 +1391,128 @@ async function whisperListen() {
     else if (now - t0 > LISTEN.max) finish('max');
   }, 80);
 }
+/* ---------- 👂 "Jarvis" diye seslenme ----------
+   Mikrofon açık kalır ama yalnızca konuşma algılanınca o kısa parça Whisper'a verilir ve "Jarvis" kelimesi aranır.
+   Jarvis konuşurken, dinlerken ya da düşünürken duraklar (kendi sesini duymasın). Ses hiçbir yere gönderilmez. */
+const wk = { on: false, starting: false, src: null, proc: null, mute: null, seg: null, pre: [], floor: 0.006, busy: false };
+const deTR = w => w.toLocaleLowerCase('tr').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ş/g, 's').replace(/ü/g, 'u').replace(/[^a-z0-9]/g, '');
+function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+const isWakeWord = w => { w = deTR(w); if (w.length < 4 || w.length > 9) return false; return ['jarvis', 'carvis', 'jarvisi', 'yarvis', 'cervis', 'jervis'].some(k => lev(w, k) <= (k.length > 6 ? 2 : 1)) || /^(jarv|carv|cerv|jerv|cavi|jarw|ciarv)/.test(w); };
+const wakeWanted = () => $('wakeset').checked && running && !standbyOn && sttEngine() !== 'none';
+function wakeIdle() { return !recog && !busy && !convo.wait && !ttsActive() && !briefOn && !wk.busy; }
+async function wakeStart() {
+  if (wk.on || wk.starting) return; wk.starting = true;
+  try {
+    if (!(await whisperLoad())) return;
+    unlockAudio(); try { await actx.resume(); } catch {}
+    if (!wh.stream || wh.stream.getAudioTracks()[0]?.readyState !== 'live')
+      wh.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false });
+    if (!wakeWanted()) return;
+    wk.src = actx.createMediaStreamSource(wh.stream); wk.proc = actx.createScriptProcessor(4096, 1, 1); wk.mute = actx.createGain(); wk.mute.gain.value = 0;
+    wk.src.connect(wk.proc); wk.proc.connect(wk.mute); wk.mute.connect(actx.destination);
+    wk.proc.onaudioprocess = wakeAudio; wk.on = true; $('earind').hidden = false;
+  } catch (e) { console.warn('Uyandırma sözcüğü başlatılamadı', e); } finally { wk.starting = false; }
+}
+function wakeStop(release) {
+  if (wk.proc) wk.proc.onaudioprocess = null;
+  try { wk.src?.disconnect(); wk.proc?.disconnect(); wk.mute?.disconnect(); } catch {}
+  wk.on = false; wk.seg = null; wk.pre = []; $('earind').hidden = true;
+  if (release && !recog) { wh.stream?.getTracks().forEach(t => t.stop()); wh.stream = null; }
+}
+function wakeAudio(ev) {
+  if (!wakeIdle()) { wk.seg = null; wk.pre = []; return; }
+  const x = ev.inputBuffer.getChannelData(0); let ss = 0; for (let i = 0; i < x.length; i++) ss += x[i] * x[i];
+  const rms = Math.sqrt(ss / x.length), now = performance.now(), copy = new Float32Array(x);
+  if (!wk.seg) {
+    wk.pre.push(copy); if (wk.pre.length > 3) wk.pre.shift();
+    if (rms > Math.max(0.014, wk.floor * 3.5)) wk.seg = { chunks: [...wk.pre], t0: now, last: now };
+    else wk.floor = wk.floor * 0.95 + rms * 0.05;
+    return;
+  }
+  wk.seg.chunks.push(copy);
+  if (rms > Math.max(0.01, wk.floor * 2.2)) wk.seg.last = now;
+  if (now - wk.seg.last > 650 || now - wk.seg.t0 > 7000) { const seg = wk.seg; wk.seg = null; wk.pre = []; wakeCheck(seg, now); }
+}
+async function wakeCheck(seg, now) {
+  if (now - seg.t0 < 350 || !wh.asr) return;
+  wk.busy = true; let t = '';
+  try { t = String((await wh.asr(to16k(seg.chunks, actx.sampleRate), { language: 'turkish', task: 'transcribe' }))?.text || '').replace(/\s+/g, ' ').trim(); }
+  catch (e) { console.warn(e); } finally { wk.busy = false; }
+  if (!t || WH_JUNK.test(t)) return;
+  const words = t.split(' '), i = words.findIndex(isWakeWord);
+  if (i < 0 || !running) return;
+  addLog('👂 Jarvis çağrıldı'); orbBump(1.2); if (asleep) { wake(); present = true; }
+  const rest = words.slice(i + 1).join(' ').replace(/^[\s,.!?…-]+/, '').trim();
+  if ($('convoset').checked) convo.on = true;
+  if (rest.split(/\s+/).filter(Boolean).length >= 2) { heard(rest, 'wake'); return; }   // "Jarvis, yarın hava nasıl?" → doğrudan sor
+  blip(990, 0.07); setTimeout(() => blip(1320, 0.06), 90);
+  if (sttEngine() === 'ios') wakeStop(true);   // iPad ses tanıması mikrofonu kendisi açar
+  setTimeout(listen, 150);
+}
+setInterval(() => {   // açık/kapalı durumunu izle
+  const want = wakeWanted();
+  if (want && !wk.on && !wk.starting && wakeIdle()) wakeStart();
+  else if (!want && wk.on) wakeStop(true);
+}, 1500);
+$('wakeset').checked = store.get('wake', '1') === '1';
+$('wakeset').addEventListener('change', e => { store.set('wake', e.target.checked ? '1' : '0'); if (!e.target.checked) wakeStop(true); else toast('👂 "Jarvis" diye seslenmeni dinleyeceğim', 2000); });
 $('stteng').value = store.get('stteng', 'auto'); if (!$('stteng').value) $('stteng').value = 'auto';
 $('stteng').addEventListener('change', e => { store.set('stteng', e.target.value); srBlocked = false; if (sttEngine() === 'whisper') whisperLoad(); });
 $('wmodel').value = store.get('wmodel', 'onnx-community/whisper-base'); if (!$('wmodel').value) $('wmodel').value = 'onnx-community/whisper-base';
 $('wmodel').addEventListener('change', e => { store.set('wmodel', e.target.value); wh.asr = null; whisperLoad(); });
 // Whisper gerekecekse açılıştan sonra arka planda hazırla (Piper sesinden sonra, ikisi aynı anda inmesin)
-setTimeout(() => { if (sttEngine() === 'whisper') whisperLoad(); }, 9000);
+setTimeout(() => { if (sttEngine() === 'whisper' || $('wakeset').checked) whisperLoad(); }, 9000);
 $('convoset').checked = store.get('convo', '1') === '1';
 $('convoset').addEventListener('change', e => { store.set('convo', e.target.checked ? '1' : '0'); if (!e.target.checked) convo.on = false; });
 $('briefauto').checked = store.get('briefauto', '1') === '1';
 $('briefauto').addEventListener('change', e => store.set('briefauto', e.target.checked ? '1' : '0'));
 
 /* ================= PDF ================= */
+/* ---------- 📄 PDF'e soru sorma ----------
+   Sayfa metinleri bir kez çıkarılır; soruya göre ilgili parçalar seçilip beyne bağlam olarak verilir (her şey cihazda/beyinde). */
+let pdfText = null;
+const PDF_Q = /(belge|pdf|doküman|döküman|makale|kitap|metin|yazı(da|nın)|bu sayfa|sayfa(da|sında|yı)|\d+\.\s*sayfa|özetle|özet|bölüm|ana fikir|ne anlatıyor|ne diyor|burada|yazarı|kaynakça)/;
+const pdfQuestion = t => PDF_Q.test(t.toLocaleLowerCase('tr'));
+async function pdfPages() {
+  if (pdfText) return pdfText;
+  const doc = pdfDoc, out = [];
+  for (let i = 1; i <= Math.min(doc.numPages, 400); i++) {
+    const tc = await (await doc.getPage(i)).getTextContent();
+    out.push(tc.items.map(x => x.str + (x.hasEOL ? '\n' : ' ')).join('').replace(/[ \t]+/g, ' ').trim());
+    if (i % 20 === 0) toast(`📄 Belge okunuyor… ${i}/${doc.numPages}`, 900);
+  }
+  if (doc === pdfDoc) pdfText = out;
+  return out;
+}
+const trNorm = w => w.toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]/gu, '');
+const PDF_STOP = new Set('bir bu şu ve ile için de da ne mi mı mu mü ki ya ama gibi daha çok en olan olarak sonra önce kadar var yok nedir nasıl neden hangi kim belge pdf sayfa sayfada belgede metinde bana söyle anlat açıkla'.split(' '));
+async function pdfContext(q) {
+  const pages = await pdfPages(), lq = q.toLocaleLowerCase('tr');
+  const limit = $('brain').value === 'groq' ? 14000 : 3500;   // yerel modelin bağlam penceresi küçük
+  const pick = [];
+  const pm = lq.match(/(\d+)\.\s*sayfa|sayfa\s*(\d+)/);
+  if (pm) { const n = +(pm[1] || pm[2]) - 1; if (pages[n] != null) pick.push(n); }
+  else if (/bu sayfa|şu anki sayfa|açık sayfa/.test(lq)) pick.push(curPage());
+  if (!pick.length && /(özet|ana fikir|ne anlatıyor|genel olarak|tamamı|ne hakkında|konusu ne)/.test(lq)) {
+    // özet: belgenin başından eşit aralıklı sayfalar
+    const step = Math.max(1, Math.ceil(pages.length / 12)); for (let i = 0; i < pages.length && pick.length < 12; i += step) pick.push(i);
+  }
+  if (!pick.length) {   // anahtar kelime eşleşmesiyle en ilgili sayfalar (Türkçe ekler için kök: ilk 5 harf)
+    const keys = [...new Set(q.split(/\s+/).map(trNorm).filter(w => w.length > 2 && !PDF_STOP.has(w)).map(w => w.slice(0, Math.max(4, Math.min(6, w.length - 1)))))];
+    const scored = pages.map((p, i) => { const lp = p.toLocaleLowerCase('tr'); let sc = 0; for (const k of keys) { const m = lp.split(k).length - 1; if (m) sc += 1 + Math.log(m); } return [sc, i]; }).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
+    scored.slice(0, 5).forEach(([, i]) => pick.push(i));
+    if (!pick.length) pick.push(curPage());
+  }
+  const per = Math.floor(limit / pick.length);
+  const info = `Kullanıcının açık PDF belgesinden (${pdfDoc.numPages} sayfa) ilgili bölümler:\n` + pick.sort((a, b) => a - b).map(i => `[Sayfa ${i + 1}] ${pages[i].slice(0, per)}`).join('\n\n');
+  return { info, src: pick.map(i => 'Sayfa ' + (i + 1)) };
+}
 $('pdffile').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   if (!window.pdfjsLib) { toast('PDF okuyucu yüklenemedi'); return; }
   try {
-    pdfDoc = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise;
+    pdfDoc = await pdfjsLib.getDocument({ data: await f.arrayBuffer() }).promise; pdfText = null;
     if (holoOn) closeWS();
     zoom = 1; document.body.classList.add('pdf'); setCmdLabels(); renderPdf(); addLog('📄 ' + f.name);
   } catch (err) { console.error(err); toast('PDF açılamadı'); }
@@ -3879,11 +3997,99 @@ function fxFrame(hands, now) {
   const g = fx.g; g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   const free = fxFree();
   g.save(); const cr = cvRect; if (cr.width > 10) { g.beginPath(); g.rect(cr.left, cr.top, cr.width, cr.height); g.clip(); }   // efektler kamera alanının dışına taşmasın
+  if (free && $('wxlayer').checked) weatherLayer(g, now, dt);
   palmHolo(g, hands, now, dt, free && fxOn('palm'));
   if (free && fxOn('hud')) faceHud(g, now, dt); else fx.hudA = 0;
   g.restore();
   fx.dirty = true;
 }
+
+/* ---- 🌦️ Hava katmanı: dışarıdaki gerçek hava kamera görüntüsünde ---- */
+const wxl = { code: null, wind: 0, day: true, temp: null, place: '', t: 0, force: null, forceUntil: 0, drops: [], flakes: [], fog: [], flash: 0, nextBolt: 0 };
+async function wxlRefresh() {
+  wxl.t = performance.now();
+  const loc = getLoc(); if (!loc) return;
+  try {
+    const w = await getWeather(loc), d = w.daily, now = new Date();
+    wxl.code = w.current.weather_code; wxl.wind = w.current.wind_speed_10m || 0; wxl.temp = Math.round(w.current.temperature_2m); wxl.place = w.loc.name;
+    const sr = new Date(d.sunrise[0]), ss = new Date(d.sunset[0]); wxl.day = now > sr && now < ss;
+  } catch (e) { console.warn('Hava katmanı', e); }
+}
+function wxKind(c) {
+  if (c == null) return null;
+  if (c >= 95) return 'storm'; if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'snow';
+  if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return c <= 57 ? 'drizzle' : (c === 65 || c === 82 || c === 67) ? 'heavy' : 'rain';
+  if (c === 45 || c === 48) return 'fog'; if (c <= 1) return 'clear'; return 'cloudy';
+}
+function weatherLayer(g, now, dt) {
+  if (now - wxl.t > 15 * 60000 || !wxl.t) wxlRefresh();
+  const forced = now < wxl.forceUntil, kind = wxKind(forced ? wxl.force : wxl.code); if (!kind) return;
+  const r = cvRect, W = r.width, H = r.height, X = r.left, Y = r.top; if (W < 10) return;
+  const T = now / 1000, wind = Math.min(1, wxl.wind / 40) * (forced ? 0.5 : 1);
+  g.save();
+  if (kind === 'rain' || kind === 'heavy' || kind === 'drizzle' || kind === 'storm') {
+    const N = { drizzle: 90, rain: 200, heavy: 320, storm: 300 }[kind];
+    while (wxl.drops.length < N) wxl.drops.push({ x: Math.random() * W, y: Math.random() * H, l: 10 + Math.random() * 18, v: 900 + Math.random() * 700, a: 0.15 + Math.random() * 0.25 });
+    wxl.drops.length = N;
+    g.lineCap = 'round'; g.lineWidth = kind === 'drizzle' ? 1 : 1.4;
+    const sx = 0.12 + wind * 0.35;
+    for (const p of wxl.drops) {
+      p.y += p.v * dt; p.x += p.v * sx * dt;
+      if (p.y > H) { p.y = -p.l; p.x = Math.random() * W * 1.2 - W * 0.1; if (Math.random() < 0.3) wxl.flakes.push({ x: p.x, y: H - 4 - Math.random() * 40, splash: 1 }); }
+      if (p.x > W) p.x -= W;
+      const l = kind === 'drizzle' ? p.l * 0.5 : p.l;
+      g.strokeStyle = `rgba(190,215,255,${p.a})`; g.beginPath(); g.moveTo(X + p.x, Y + p.y); g.lineTo(X + p.x - l * sx, Y + p.y - l); g.stroke();
+    }
+    wxl.flakes = wxl.flakes.filter(f => f.splash && (f.splash -= dt * 4) > 0);   // yere düşen damlaların sıçraması
+    g.strokeStyle = 'rgba(190,215,255,.35)'; for (const f of wxl.flakes) { g.globalAlpha = f.splash; g.beginPath(); g.ellipse(X + f.x, Y + f.y, (1 - f.splash) * 9 + 1, (1 - f.splash) * 2 + 0.5, 0, 0, Math.PI * 2); g.stroke(); }
+    g.globalAlpha = 1;
+    const gr = g.createLinearGradient(0, Y, 0, Y + H); gr.addColorStop(0, 'rgba(20,30,50,.28)'); gr.addColorStop(1, 'rgba(20,30,50,0)'); g.fillStyle = gr; g.fillRect(X, Y, W, H);
+    if (kind === 'storm') {
+      if (now > wxl.nextBolt) { wxl.flash = 1; wxl.nextBolt = now + 5000 + Math.random() * 9000; setTimeout(() => { wxl.flash = Math.max(wxl.flash, 0.7); }, 140); }
+      if (wxl.flash > 0.02) { g.fillStyle = `rgba(220,235,255,${wxl.flash * 0.35})`; g.fillRect(X, Y, W, H); wxl.flash *= Math.exp(-dt * 6); }
+    }
+  } else if (kind === 'snow') {
+    while (wxl.flakes.length < 160) wxl.flakes.push({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.6, v: 30 + Math.random() * 60, ph: Math.random() * 6 });
+    g.fillStyle = 'rgba(255,255,255,.8)';
+    for (const f of wxl.flakes) {
+      if (f.splash) continue;
+      f.y += f.v * dt; f.x += (Math.sin(T * 0.8 + f.ph) * 18 + wind * 40) * dt;
+      if (f.y > H) { f.y = -5; f.x = Math.random() * W; } if (f.x > W) f.x -= W; if (f.x < 0) f.x += W;
+      g.globalAlpha = 0.45 + f.r / 6; g.beginPath(); g.arc(X + f.x, Y + f.y, f.r, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+  } else if (kind === 'fog') {
+    while (wxl.fog.length < 5) wxl.fog.push({ x: Math.random() * W, y: H * (0.3 + Math.random() * 0.7), r: W * (0.25 + Math.random() * 0.25), v: 6 + Math.random() * 14 });
+    for (const f of wxl.fog) {
+      f.x += f.v * dt; if (f.x - f.r > W) f.x = -f.r;
+      const gr = g.createRadialGradient(X + f.x, Y + f.y, 0, X + f.x, Y + f.y, f.r); gr.addColorStop(0, 'rgba(215,225,235,.22)'); gr.addColorStop(1, 'rgba(215,225,235,0)');
+      g.fillStyle = gr; g.fillRect(X, Y, W, H);
+    }
+  } else if (kind === 'clear' && (wxl.day || forced)) {
+    const cx = X + W * 0.92, cy = Y + H * 0.04, R = Math.max(W, H) * 0.9;
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, R * 0.6); gr.addColorStop(0, 'rgba(255,225,150,.30)'); gr.addColorStop(0.25, 'rgba(255,200,120,.10)'); gr.addColorStop(1, 'rgba(255,200,120,0)');
+    g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.fillRect(X, Y, W, H);
+    for (let i = 0; i < 5; i++) {   // ışık huzmeleri
+      const a = 1.9 + i * 0.22 + Math.sin(T * 0.15 + i) * 0.04;
+      g.fillStyle = `rgba(255,230,170,${0.045 + 0.02 * Math.sin(T * 0.5 + i * 2)})`;
+      g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a - 0.035) * R, cy + Math.sin(a - 0.035) * R); g.lineTo(cx + Math.cos(a + 0.035) * R, cy + Math.sin(a + 0.035) * R); g.closePath(); g.fill();
+    }
+    g.globalCompositeOperation = 'source-over';
+  } else if (kind === 'cloudy') {
+    const gr = g.createLinearGradient(0, Y, 0, Y + H * 0.45); gr.addColorStop(0, 'rgba(60,70,85,.28)'); gr.addColorStop(1, 'rgba(60,70,85,0)'); g.fillStyle = gr; g.fillRect(X, Y, W, H * 0.45);
+  }
+  // küçük hava etiketi
+  if (wxl.temp != null || forced) {
+    const ic = { storm: '⛈️', snow: '❄️', rain: '🌧️', heavy: '🌧️', drizzle: '🌦️', fog: '🌫️', clear: wxl.day ? '☀️' : '🌙', cloudy: '☁️' }[kind];
+    const txt = forced ? `${ic} gösteri modu` : `${ic} ${wxl.temp}° · ${wxl.place}`;
+    g.font = '600 12px Inter, system-ui, sans-serif'; const w = g.measureText(txt).width + 18;
+    g.fillStyle = 'rgba(4,16,24,.6)'; g.beginPath(); if (g.roundRect) g.roundRect(X + 12, Y + H - 34, w, 22, 11); else g.rect(X + 12, Y + H - 34, w, 22); g.fill();
+    g.fillStyle = '#dff6ff'; g.textBaseline = 'middle'; g.fillText(txt, X + 21, Y + H - 23);
+  }
+  g.restore();
+}
+$('wxlayer').checked = store.get('wxlayer', '1') === '1';
+$('wxlayer').addEventListener('change', e => store.set('wxlayer', e.target.checked ? '1' : '0'));
 
 /* ---- 🖐️ Avuç hologramı: Jarvis küresi avucuna iner, elinle döner, avucu tutunca dinler ---- */
 function palmHolo(g, hands, now, dt, on) {
