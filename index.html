@@ -493,6 +493,13 @@ body:not(.orbon) #orbmini{background:radial-gradient(circle,var(--acc),rgba(62,2
       <label class="chk"><input type="checkbox" id="mouse"> Hava faresi (☝️ imleç, 🤏 tıkla)</label>
       <label class="chk"><input type="checkbox" id="armode" checked> AR modu: masada paneller kameranın üstünde</label>
       <div class="row"><span>Hassasiyet</span><input type="range" id="sens" min="1" max="5" step="1" value="4"><output id="sensv">4</output></div>
+      <div class="row two"><span>Jarvis sesi</span><select id="ttseng">
+        <option value="piper:tr_TR-fahrettin-medium">🧠 Fahrettin · erkek (Piper)</option>
+        <option value="piper:tr_TR-fettah-medium">🧠 Fettah · erkek (Piper)</option>
+        <option value="piper:tr_TR-dfki-medium">🧠 DFKI · erkek (Piper)</option>
+        <option value="system">📱 iPad sesi (aşağıdan seç)</option></select></div>
+      <p class="note" id="pstat">Piper sesleri iPad'in içinde üretilir; ilk seçimde bir kez ~63 MB iner, sonra internetsiz çalışır.</p>
+      <div class="row"><span>Konuşma hızı</span><input type="range" id="prate" min="0.8" max="1.3" step="0.05" value="1.05"><output id="pratev">1.05</output></div>
       <div class="row two"><span>Ses</span><select id="vsel"></select></div>
       <p class="note" id="vinfo"></p>
       <div class="row"><span>Ses tonu</span><input type="range" id="pitch" min="0.5" max="1.5" step="0.05" value="1"><output id="pitchv">1</output></div>
@@ -650,7 +657,7 @@ $('vrefresh').addEventListener('click', () => { loadVoices(); toast(`🔊 ${vlis
 $('vsel').addEventListener('change', e => { voice = vlist[+e.target.value]; store.set('voice', voice?.name || ''); speak('Merhaba, ben Jarvis', true); });
 $('pitch').addEventListener('input', e => { setPitch(e.target.value); store.set('pitch', e.target.value); });
 $('vtest').addEventListener('click', () => speak('Merhaba efendim, ben Jarvis. Tüm sistemler çalışıyor.', true));
-function utter(t) { const u = new SpeechSynthesisUtterance(t); u.lang = voice?.lang || 'tr-TR'; if (voice) u.voice = voice; u.pitch = +$('pitch').value; u.rate = 1.05; u.onboundary = () => orbBump(0.55); return u; }
+function utter(t) { const u = new SpeechSynthesisUtterance(t); u.lang = voice?.lang || 'tr-TR'; if (voice) u.voice = voice; u.pitch = +$('pitch').value; u.rate = +($('prate')?.value || 1.05); u.onboundary = () => orbBump(0.55); return u; }
 // Konuşma sırası: cümleler tek tek, biri bitince diğeri okunur. iPad'deki bilinen hatalara karşı:
 // · başlamayan cümle 1,4 sn sonra bir kez yeniden denenir · takılan cümle süresi dolunca atlanır
 // · konuşma nesneleri bellekte tutulur (Safari onları erken silip "bitti" olayını kaçırmasın)
@@ -669,18 +676,21 @@ function ttsLabel(on) { const el = $('stxt'); if (!el) return; el.textContent = 
 function ttsCancel() {
   tts.gen++; tts.q = []; tts.cur = null; tts.timers.forEach(clearTimeout); tts.timers = [];
   try { window.speechSynthesis?.cancel(); } catch {}
+  try { tts.src?.stop(); } catch {} tts.src = null;
   ttsLabel(false);
 }
 function ttsPush(t, force, cb) {
-  if ((!$('voice').checked && !force) || !('speechSynthesis' in window)) { cb?.(); return; }
+  if ((!$('voice').checked && !force) || (!('speechSynthesis' in window) && !piperReady())) { cb?.(); return; }
   t = speechText(t); if (!t || !/[\p{L}\p{N}]/u.test(t)) { cb?.(); return; }
-  ttsSplit(t).forEach((c, i) => tts.q.push({ t: c, tries: 0, cb: i ? null : cb }));
+  const parts = piperReady() ? t.split(/(?<=[.!?…])\s+/).flatMap(ttsSplit) : ttsSplit(t);   // Piper: cümle cümle üret, ilk cümle hemen başlasın
+  parts.forEach((c, i) => tts.q.push({ t: c, tries: 0, cb: i ? null : cb }));
   if (!tts.cur) ttsNext();
 }
 function ttsNext() {
   tts.timers.forEach(clearTimeout); tts.timers = [];
   const item = tts.q.shift();
   if (!item) { tts.cur = null; ttsLabel(false); return; }
+  if (piperReady()) { piperSpeak(item); return; }
   const g = tts.gen, u = utter(item.t); let started = false, done = false;
   tts.cur = u; tts.hold = [u]; ttsLabel(true);
   const next = () => { if (done || g !== tts.gen) return; done = true; tts.cur = null; tts.timers.forEach(clearTimeout); tts.timers = []; setTimeout(() => { if (g === tts.gen) ttsNext(); }, 40); };
@@ -700,6 +710,129 @@ function ttsNext() {
 }
 function speak(t, force) { ttsCancel(); ttsPush(t, force); }
 function speakQ(t) { ttsPush(t); }
+
+/* ---------- 🧠 Piper: Türkçe erkek sinir ağı sesi, tamamen iPad'in içinde ----------
+   ONNX Runtime (WebAssembly) + Piper'ın eSpeak fonem çeviricisi. Model ilk kullanımda Hugging Face'ten bir kez iner,
+   tarayıcı önbelleğinde saklanır. Konuşulan metin dışarı gönderilmez. Yüklenemezse iPad'in kendi sesine düşer. */
+const PIPER = {
+  ort: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/',
+  ph: 'https://cdn.jsdelivr.net/npm/@diffusionstudio/piper-wasm@1.0.0/build/piper_phonemize',
+  hf: 'https://huggingface.co/rhasspy/piper-voices/resolve/main/tr/tr_TR/',
+};
+const piper = { id: null, session: null, cfg: null, phMod: null, phWait: null, loading: null, failed: false, chain: Promise.resolve(), an: null, gain: null, lvl: 0 };
+const piperWanted = () => { const v = $('ttseng')?.value || ''; return v.startsWith('piper:') ? v.slice(6) : null; };
+const piperReady = () => !!(piper.session && piper.id === piperWanted() && actx);
+function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => no(new Error('yüklenemedi: ' + src)); document.head.append(s); }); }
+async function cachedFetch(url, onProg) {   // modeli bir kez indir, sonra önbellekten oku
+  let cache = null; try { cache = await caches.open('jarvis-piper-v1'); const hit = await cache.match(url); if (hit) return hit.arrayBuffer(); } catch {}
+  const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
+  const total = +r.headers.get('content-length') || 63e6, rd = r.body?.getReader?.();
+  let buf;
+  if (rd) {
+    const parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; onProg?.(Math.min(0.99, got / total)); }
+    const out = new Uint8Array(got); let o = 0; for (const c of parts) { out.set(c, o); o += c.length; } buf = out.buffer; onProg?.(1);
+  } else buf = await r.arrayBuffer();
+  try { await cache?.put(url, new Response(buf.slice(0), { headers: { 'content-type': 'application/octet-stream' } })); } catch (e) { console.warn('Önbelleğe yazılamadı', e); }
+  return buf;
+}
+async function piperLoad(id) {
+  if (piper.id === id && piper.session) return true;
+  if (piper.loading?.id === id) return piper.loading.p;
+  const pstat = $('pstat'), set = t => { if (pstat) pstat.textContent = t; };
+  const p = (async () => {
+    try {
+      set('🧠 Ses motoru hazırlanıyor…');
+      if (!window.ort) await loadScript(PIPER.ort + 'ort.wasm.min.js');
+      ort.env.wasm.wasmPaths = PIPER.ort; ort.env.wasm.numThreads = 1;   // GitHub Pages'te çoklu iş parçacığı yok
+      if (!window.createPiperPhonemize) await loadScript(PIPER.ph + '.js');
+      const [name, q] = id.split('-').slice(1), base = `${PIPER.hf}${name}/${q}/${id}`;
+      piper.cfg = await (await fetch(base + '.onnx.json')).json();
+      let last = 0;
+      const model = await cachedFetch(base + '.onnx', f => { const pc = Math.round(f * 100); if (pc !== last) { last = pc; set(`⬇️ ${name} sesi indiriliyor… %${pc}`); if (pc % 25 === 0) toast(`🧠 Jarvis sesi indiriliyor %${pc}`, 1200); } });
+      set('🧠 Ses yükleniyor…');
+      piper.session = await ort.InferenceSession.create(new Uint8Array(model), { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
+      piper.id = id; piper.failed = false;
+      await piperPhonemes('merhaba');   // fonem motorunu ısıt
+      set(`✅ ${name.charAt(0).toUpperCase() + name.slice(1)} hazır · iPad'in içinde çalışıyor`);
+      return true;
+    } catch (e) {
+      console.warn('Piper', e); piper.failed = true; piper.session = null;
+      set('⚠️ Piper sesi yüklenemedi (' + (e.message || e) + '). iPad sesi kullanılıyor.');
+      return false;
+    } finally { piper.loading = null; }
+  })();
+  piper.loading = { id, p }; return p;
+}
+function piperPhonemes(text) {   // eSpeak ile metni fonem kimliklerine çevir
+  return new Promise(async (ok, no) => {
+    const args = ['-l', piper.cfg.espeak.voice, '--input', JSON.stringify([{ text }]), '--espeak_data', '/espeak-ng-data'];
+    const make = () => createPiperPhonemize({
+      noExitRuntime: true,   // aynı modül tekrar tekrar kullanılabilsin
+      print: line => { try { const ids = JSON.parse(line).phoneme_ids; const w = piper.phWait; piper.phWait = null; w?.ok(ids); } catch {} },
+      printErr: m => console.warn('phonemize', m),
+      locateFile: u => u.endsWith('.wasm') ? PIPER.ph + '.wasm' : u.endsWith('.data') ? PIPER.ph + '.data' : u,
+    });
+    try {
+      for (let attempt = 0; ; attempt++) {
+        if (!piper.phMod) piper.phMod = await make();
+        try { piper.phWait = { ok, no }; piper.phMod.callMain(args); break; }
+        catch (e) { piper.phMod = null; if (!piper.phWait) break; if (attempt) throw e; }   // modül bozulduysa bir kez yeniden kur
+      }
+      setTimeout(() => { if (piper.phWait?.ok === ok) { piper.phWait = null; no(new Error('fonem zaman aşımı')); } }, 4000);
+    } catch (e) { no(e); }
+  });
+}
+function piperSynth(text) {   // sırayla çalışır (ONNX oturumu aynı anda tek iş yapar)
+  const job = piper.chain.then(async () => {
+    const ids = await piperPhonemes(text), c = piper.cfg, inf = c.inference || {};
+    const rate = +($('prate')?.value || 1.05);
+    const feeds = {
+      input: new ort.Tensor('int64', BigInt64Array.from(ids, BigInt), [1, ids.length]),
+      input_lengths: new ort.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),
+      scales: new ort.Tensor('float32', Float32Array.from([inf.noise_scale ?? 0.667, (inf.length_scale ?? 1) / rate, inf.noise_w ?? 0.8]), [3]),
+    };
+    if (c.num_speakers > 1) feeds.sid = new ort.Tensor('int64', BigInt64Array.from([0n]), [1]);
+    const out = await piper.session.run(feeds), pcm = out.output?.data || Object.values(out)[0].data;
+    const sr = c.audio?.sample_rate || 22050, ab = actx.createBuffer(1, pcm.length, sr); ab.copyToChannel(pcm instanceof Float32Array ? pcm : Float32Array.from(pcm), 0);
+    return ab;
+  });
+  piper.chain = job.catch(() => {});
+  return job;
+}
+function piperSpeak(item) {
+  const g = tts.gen; tts.cur = { piper: true }; ttsLabel(true);
+  if (!piper.an) { piper.gain = actx.createGain(); piper.an = actx.createAnalyser(); piper.an.fftSize = 512; piper.gain.connect(piper.an); piper.an.connect(actx.destination); piper.buf = new Float32Array(512); }
+  (item.p ||= piperSynth(item.t)).then(ab => {
+    if (g !== tts.gen) return;
+    if (actx.state !== 'running') actx.resume();
+    const src = actx.createBufferSource(); src.buffer = ab; src.connect(piper.gain); tts.src = src;
+    src.onended = () => { if (g !== tts.gen || tts.src !== src) return; tts.src = null; tts.cur = null; setTimeout(() => { if (g === tts.gen) ttsNext(); }, 60); };
+    src.start(); orbBump(0.8); const f = item.cb; item.cb = null; f?.();
+    if (tts.q[0] && !tts.q[0].p) tts.q[0].p = piperSynth(tts.q[0].t);   // sıradaki cümleyi şimdiden hazırla
+  }).catch(e => {   // bu cümle üretilemedi: iPad sesine düş
+    console.warn('Piper cümle', e); if (g !== tts.gen) return;
+    piper.session = null; piper.failed = true; $('pstat').textContent = '⚠️ Piper hata verdi, iPad sesine geçildi. Ayarlardan sesi yeniden seçebilirsin.';
+    tts.cur = null; tts.q.unshift({ t: item.t, tries: 0, cb: item.cb }); ttsNext();
+  });
+}
+function piperLevel() {   // küre konuşurken gerçek ses şiddetiyle atsın
+  if (!piper.an || !tts.src) return 0;
+  piper.an.getFloatTimeDomainData(piper.buf); let s = 0; for (const v of piper.buf) s += v * v;
+  return piper.lvl = piper.lvl * 0.6 + Math.sqrt(s / piper.buf.length) * 0.4;
+}
+$('ttseng').value = store.get('ttseng', 'piper:tr_TR-fahrettin-medium');
+if (!$('ttseng').value) $('ttseng').value = 'piper:tr_TR-fahrettin-medium';
+$('ttseng').addEventListener('change', async e => {
+  store.set('ttseng', e.target.value); ttsCancel();
+  const id = piperWanted();
+  if (!id) { $('pstat').textContent = '📱 iPad\'in kendi sesi kullanılıyor.'; speak('Merhaba efendim, ben Jarvis.', true); return; }
+  unlockAudio(); if (await piperLoad(id)) speak('Merhaba efendim, ben Jarvis. Yeni sesim nasıl?', true);
+});
+$('prate').value = store.get('prate', '1.05'); $('pratev').textContent = (+$('prate').value).toFixed(2);
+$('prate').addEventListener('input', e => { store.set('prate', e.target.value); $('pratev').textContent = (+e.target.value).toFixed(2); });
+// açılıştan kısa süre sonra seçili Piper sesini arka planda hazırla (hazır olana kadar iPad sesi konuşur)
+setTimeout(() => { const id = piperWanted(); if (id) piperLoad(id); }, 2500);
 
 /* ================= Arayüz yardımcıları ================= */
 function setState(s) {
@@ -3127,7 +3260,8 @@ function orbFrame(now) {
   o.uni.uSwirl.value += (S.swirl - o.uni.uSwirl.value) * 0.05;
   // ses seviyesi: konuşurken titreşim, dinlerken nefes, beklemede mikrofon
   let lv;
-  if (speaking) lv = 0.28 + 0.4 * Math.abs(Math.sin(t * 8.3)) * Math.abs(Math.sin(t * 3.1));
+  if (speaking && tts.src) lv = 0.2 + Math.min(0.7, piperLevel() * 5);
+  else if (speaking) lv = 0.28 + 0.4 * Math.abs(Math.sin(t * 8.3)) * Math.abs(Math.sin(t * 3.1));
   else if (key === 'listen') lv = 0.2 + 0.1 * Math.sin(t * 3.2);
   else if (key === 'think') lv = 0.16 + 0.08 * Math.sin(t * 6);
   else if (standbyOn && clap.on) lv = Math.min(0.8, (clap.lastRms || 0) * 6);
