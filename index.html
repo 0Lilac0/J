@@ -369,6 +369,17 @@ canvas#cv.camin{animation:camIn 1.3s cubic-bezier(.22,.8,.24,1) both}
 #artclock i{display:block;font:200 88px/1 Rajdhani,sans-serif;font-style:normal;letter-spacing:.02em;text-shadow:0 0 30px rgba(120,220,255,.35)}
 #artclock small{font:500 15px Inter,sans-serif;color:rgba(223,246,255,.7);letter-spacing:.06em}
 #sleep:not(.art) #artclock{display:none}
+/* Oda taraması 3B */
+#scan3d{position:fixed;inset:0;z-index:87;background:radial-gradient(ellipse at 50% 45%,#06202c,#01060a 75%);transition:opacity .6s,display .6s allow-discrete}
+#scan3d[hidden]{opacity:0}
+@starting-style{#scan3d{opacity:0}}
+#scan3d canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#scan3d .st{position:absolute;left:24px;top:76px;font:700 20px Rajdhani,sans-serif;letter-spacing:.14em;color:var(--acc);text-shadow:0 0 16px rgba(62,230,255,.45);pointer-events:none}
+#scan3d .sh{position:absolute;left:24px;top:104px;color:var(--dim);font-size:13px;pointer-events:none}
+#scan3d .sx{position:absolute;right:22px;top:76px;padding:8px 14px;border-radius:999px;background:rgba(4,18,26,.8);border:1px solid var(--acc);color:var(--ink);font:600 13px Inter,sans-serif}
+/* Yetkili kullanıcı kilidi */
+body.locked #chat li,body.locked .hp[data-type="notes"] .hp-b,body.locked .hp[data-type="cal"] .hp-b,body.locked #thingcard{filter:blur(9px);pointer-events:none;user-select:none}
+#lockbar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:90;padding:10px 18px;border-radius:999px;background:rgba(40,4,8,.85);border:1px solid #ff4d5e;color:#ffd5da;font:600 13px Inter,sans-serif;box-shadow:0 0 26px rgba(255,60,80,.35)}
 #fxcv{position:fixed;inset:0;width:100%;height:100%;z-index:84;pointer-events:none}
 /* Jarvis küresi */
 #orbcv{position:fixed;inset:0;width:100%;height:100%;z-index:86;pointer-events:none;display:block}
@@ -504,6 +515,9 @@ body:not(.orbon) #orbmini{background:radial-gradient(circle,var(--acc),rgba(62,2
       <label class="chk"><input type="checkbox" id="presence" checked> Beni görünce selamla, gidince uyu</label>
       <label class="chk"><input type="checkbox" id="briefauto" checked> ☀️ Sabah ilk görüşte brifing ver</label>
       <label class="chk"><input type="checkbox" id="wakeset" checked> 👂 "Jarvis" diye seslenince dinle (mikrofon açık kalır, ses cihazda işlenir)</label>
+      <label class="chk"><input type="checkbox" id="authset"> 🛡️ Yetkili kullanıcı modu (yalnızca seni tanır; başkası gelince kişisel verileri kilitler)</label>
+      <div class="row"><button type="button" class="ghost" id="authenroll">🙂 Yüzümü kaydet</button><button type="button" class="ghost" id="authclear">Kaydı sil</button></div>
+      <p class="note" id="authstat">Yüz kaydı yalnızca bu iPad'de saklanır. Şov amaçlıdır, gerçek bir güvenlik kilidi değildir.</p>
       <label class="chk"><input type="checkbox" id="artset" checked> 🌌 Uyku modunda yaşayan tablo (saate, havaya ve sese göre değişir)</label>
       <label class="chk"><input type="checkbox" id="wxlayer" checked> 🌦️ Hava katmanı (yağmur, kar, sis, güneş kamerada)</label>
       <label class="chk"><input type="checkbox" id="convoset" checked> 🗣️ Sürekli sohbet (cevaptan sonra dinlemeye devam eder · "teşekkürler Jarvis" deyince biter)</label>
@@ -591,6 +605,8 @@ body:not(.orbon) #orbmini{background:radial-gradient(circle,var(--acc),rgba(62,2
   </nav>
 </div>
 <div id="brief" hidden><div class="bwrap"><h3 id="btitle">SABAH BRİFİNGİ</h3><div class="bdate" id="bdate"></div><div id="bcards"></div><div class="bfoot">Kapatmak için dokun · ✊ sustur</div></div></div>
+<div id="scan3d" hidden><div class="st">ODA TARAMASI · 3B</div><div class="sh">Elini sağa-sola, yukarı-aşağı hareket ettir: bakış açısı değişir · iki el: yakınlaş · iki yumruk ya da ✕: kapat</div><button type="button" class="sx" id="scanx">✕ Kapat</button></div>
+<div id="lockbar" hidden>🛡️ Yetkisiz kullanıcı · kişisel veriler kilitli</div>
 <div id="thingcard" hidden><img id="thingimg" alt=""><b id="thingname"></b><span id="thingtime"></span></div>
 <button type="button" id="thrx" hidden>🎻 Hava enstrümanı · kapatmak için dokun ya da iki yumruk</button>
 <div id="sleep" hidden><div id="artclock"><i></i><small></small></div><div class="orbslot"><div class="reactor"></div></div><b>Uyku modu</b><span>Seni görünce uyanacağım · uyandırmak için dokun</span></div>
@@ -1009,6 +1025,12 @@ const sayNum = v => v >= 100 ? Math.round(v).toLocaleString('tr-TR') : v.toFixed
 function intent(t) {
   const s = t.toLocaleLowerCase('tr').trim();
   let m;
+  // Yetkili kullanıcı kilidi: kişisel bilgiler yalnızca sahibine
+  if (auth.locked && /(eşya|nerede|not(lar|um)|yapılacak|takvim|etkinli|hatırla|adım ne|benim ad|brifing|günaydın|hafıza|ajanda)/.test(s)) return 'Bu bilgiyi yalnızca yetkili kullanıcıyla paylaşabilirim.';
+  if (/(yüzümü (kaydet|tanı|öğren)|beni tanı|yetkili kullanıcı olarak)/.test(s)) { authEnroll(); return { silent: true }; }
+  if (/yetkili kullanıcı mod/.test(s)) { const on = !/kapat|kapa/.test(s); $('authset').checked = on; store.set('authset', on ? '1' : '0'); if (!on) authUnlock(true); return on ? (auth.emb.length ? 'Yetkili kullanıcı modu açık efendim.' : 'Önce yüzünüzü kaydetmem gerekiyor. Yüzümü kaydet demeniz yeterli.') : 'Yetkili kullanıcı modu kapalı efendim.'; }
+  if (/(oda(yı)? tara|ortamı tara|etrafı tara|3 ?b tara|odanın 3)/.test(s)) { roomScan(); return { silent: true }; }
+  if (scan.on && /(taramayı kapat|kapat)/.test(s)) { scanClose(); return 'Tarama kapandı efendim.'; }
   // Eşya hafızası, hava enstrümanı, yaşayan tablo
   { const r = thingIntent(t, s); if (r) return r; }
   if (/(hava )?enstrüman|theremin/.test(s) && /(aç|başlat|çal|kapat|kapa|durdur|mod)/.test(s)) { if (/kapat|kapa|durdur/.test(s)) { thrStop(); return 'Enstrüman kapandı efendim.'; } thrStart(); return 'Hava enstrümanı hazır efendim. Elinizi yukarı kaldırdıkça nota incelir, avucunuzu açtıkça ses yükselir. Kapatmak için iki yumruk yapın.'; }
@@ -2031,7 +2053,7 @@ function openPanel(type, opts = {}) {
   const def = PTYPES[type];
   if (def.single) { const ex = findPanel(type); if (ex) { if (opts.state) { Object.assign(ex.state, opts.state); def.render?.(ex); } front(ex); return ex; } }
   const id = opts.id || type + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  const el = document.createElement('div'); el.className = 'hp'; el.dataset.id = id;
+  const el = document.createElement('div'); el.className = 'hp'; el.dataset.id = id; el.dataset.type = type;
   el.innerHTML = '<div class="hp-h"><span></span><b class="grip">⠿</b><button class="hp-x" type="button">✕</button></div><div class="hp-b"></div>';
   el.querySelector('.hp-h span').textContent = def.title;
   plane.append(el);
@@ -3113,7 +3135,7 @@ function loop() {
   camWatch(now);
   if (video.readyState >= 2 && video.currentTime !== lastVT) {
     lastVT = video.currentTime;
-    const hudNeed = faceDet && !asleep && fxOn('hud') && fxFree() && now - fx.faceT > (fx.scanOn ? 66 : 400);
+    const hudNeed = faceDet && !asleep && ((fxOn('hud') && fxFree() && now - fx.faceT > (fx.scanOn ? 66 : 400)) || (authActive() && now - fx.faceT > 500));
     if (faceDet && (hudNeed || ($('presence').checked && now - lastFaceCheck > (asleep ? 700 : 350)))) {
       try {
         const det = faceDet.detectForVideo(video, now).detections;
@@ -3137,6 +3159,8 @@ function loop() {
   const { g: raw, s, lm } = h0 || { g: 'None', s: 0 };
   draw(hands);
   try { fxFrame(hands, now); } catch (e) { console.warn('fx', e); }
+  if (scan.on) scanHands(hands, now);
+  if (authActive()) authTick(now);
   votes.push(raw); if (votes.length > 3) votes.shift();
   const g = votes.filter(v => v === raw).length >= 2 ? raw : cur;
   const mouseOn = $('mouse').checked || holoOn || globeOn;
@@ -3175,7 +3199,7 @@ function loop() {
   if (g !== cur) { fired = false; cur = g; holdStart = now; }
   else if (moving) holdStart = now;
   const c = CMDS[g], HOLD = g === 'Open_Palm' && fx.palmShow ? 1100 : SENS.hold[lvl];   // avuçta Jarvis varken: biraz tut → dinler
-  const suppressed = g === 'Pinch' || (mouseOn && g === 'Pointing_Up') || dragging || two || anyPress() || joinActive || now < fx.quietUntil || thr.on;
+  const suppressed = g === 'Pinch' || (mouseOn && g === 'Pointing_Up') || dragging || two || anyPress() || joinActive || now < fx.quietUntil || thr.on || scan.on;
   $('gesture').textContent = two ? '🙌 İki el' : c ? `${c.icon} ${c.name}` : (lm ? 'El görüldü' : '—');
   $('conf').textContent = mouseOn && lm && (g === 'Pointing_Up' || g === 'Pinch' || g === 'None') ? 'Hava faresi' : c ? `${labelOf(c)} · %${Math.round(s * 100)}` : (lm ? 'Bir hareket yap' : 'El bekleniyor');
   const ready = g !== 'None' && !fired && now > cool && !suppressed;
@@ -3991,7 +4015,7 @@ const fx = { cv: null, g: null, w: 0, h: 0, dpr: 1, last: 0, dirty: false, sprit
   face: null, faceT: 0, faceSeen: 0, box: null, hudA: 0, lockT: 0, eyes: null,
   quietUntil: 0, scanOn: false, scanT: 0, scanEnd: 0 };
 const fxOn = k => !!$('fx' + k)?.checked;
-const fxFree = () => !holoOn && !globeOn && !pdfDoc;   // masa, dünya ve PDF açıkken şov efektleri araya girmez
+const fxFree = () => !holoOn && !globeOn && !pdfDoc && !scan.on;   // masa, dünya ve PDF açıkken şov efektleri araya girmez
 ['palm', 'hud'].forEach(k => { const el = $('fx' + k); el.checked = store.get('fx' + k, '1') === '1'; el.addEventListener('change', e => { store.set('fx' + k, e.target.checked ? '1' : '0'); if (!e.target.checked) fxClear(); }); });
 const L2S = p => view ? [view.left + (view.cw - (view.dx + p.x * view.dw)) / view.k, view.top + (view.dy + p.y * view.dh) / view.k] : [-999, -999];
 const FXC = { cyan: '#3ee6ff', white: '#eaffff', gold: '#ffc45a', blue: '#4d7cff', violet: '#c59bff' };
@@ -4031,9 +4055,210 @@ function fxFrame(hands, now) {
   if (thr.on) thrFrame(g, hands, now, dt, free);
   palmHolo(g, hands, now, dt, free && fxOn('palm') && !thr.on);
   if (free && fxOn('hud')) faceHud(g, now, dt); else fx.hudA = 0;
+  if (auth.alert > 0.02) authHud(g, now, dt);
+  if (scan.sweep) scanSweep(g, now);
   g.restore();
   fx.dirty = true;
 }
+
+/* ---- 🧊 Oda taraması: tek kareden yapay zekâ ile derinlik → havada dönen 3B nokta bulutu (Depth Anything, cihazda) ---- */
+const scan = { on: false, busy: false, pipe: null, T: null, renderer: null, scene: null, cam: null, pts: null, mat: null, raf: 0, yaw: 0, pitch: 0, ty: 0, tp: 0, dist: 3.2, tdist: 3.2, t0: 0, sweep: 0, two: 0, fistT: 0, drag: null };
+async function tfLib() { if (!scan.T) scan.T = await import(TF_LIBS[0].url); scan.T.env.allowLocalModels = false; try { scan.T.env.backends.onnx.wasm.numThreads = 1; } catch {} return scan.T; }
+async function depthLoad() {
+  if (scan.pipe) return scan.pipe;
+  const T = await tfLib(); let last = -1;
+  scan.pipe = await T.pipeline('depth-estimation', 'Xenova/depth-anything-small-hf', { quantized: true,
+    progress_callback: p => { if (p.status === 'progress' && p.total > 1e6) { const pc = Math.floor(p.loaded / p.total * 100); if (pc !== last && pc % 20 === 0) { last = pc; toast(`🧊 Derinlik modeli indiriliyor %${pc}`, 1200); } } } });
+  return scan.pipe;
+}
+async function roomScan() {
+  if (scan.busy) return;
+  if (!running || !video.videoWidth) { speak('Önce kamerayı açmanız gerekiyor efendim.'); return; }
+  scan.busy = true; setState('think'); speak('Odayı tarıyorum efendim, kamerayı sabit tutun.');
+  try {
+    const pipeP = depthLoad();
+    scan.sweep = performance.now(); blip(330, 0.3);
+    await new Promise(r => setTimeout(r, 1500));   // tarama ışını geçsin
+    const w = 320, h = Math.round(w * video.videoHeight / video.videoWidth), c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.translate(w, 0); x.scale(-1, 1); x.drawImage(video, 0, 0, w, h);
+    const img = x.getImageData(0, 0, w, h); blip(880, 0.08);
+    const pipe = await pipeP, T = scan.T;
+    const out = await pipe(new T.RawImage(new Uint8ClampedArray(img.data), w, h, 4));
+    let dimg = out.depth; if (dimg.width !== w || dimg.height !== h) dimg = await dimg.resize(w, h);
+    await scanOpen(img, dimg.data, w, h);
+    speak('Tarama tamam efendim. Elinizle bakış açısını değiştirebilirsiniz.');
+  } catch (e) { console.warn('Oda taraması', e); toast('⚠️ Tarama yapılamadı: ' + String(e.message || e).slice(0, 120), 3500); speak('Taramayı tamamlayamadım efendim.'); }
+  finally { scan.busy = false; setState(running ? 'on' : 'off'); }
+}
+function scanSweep(g, now) {   // kamera üzerinde aşağı inen tarama ışını
+  const q = (now - scan.sweep) / 1500; if (q > 1) { scan.sweep = 0; return; }
+  const r = cvRect, y = r.top + r.height * q;
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const gr = g.createLinearGradient(0, y - 60, 0, y); gr.addColorStop(0, 'rgba(62,230,255,0)'); gr.addColorStop(1, 'rgba(62,230,255,.35)');
+  g.fillStyle = gr; g.fillRect(r.left, y - 60, r.width, 60); g.fillStyle = '#bff6ff'; g.fillRect(r.left, y - 1, r.width, 2);
+  g.globalAlpha = 0.25; g.strokeStyle = '#3ee6ff'; g.lineWidth = 1;
+  for (let i = 0; i < 18; i++) { const xx = r.left + (i + 0.5) * r.width / 18; g.beginPath(); g.moveTo(xx, r.top); g.lineTo(xx, y); g.stroke(); }
+  g.restore();
+}
+async function scanOpen(img, depth, w, h) {
+  if (!THREE) THREE = await import(THREE_URL);
+  const N = w * h, pos = new Float32Array(N * 3), col = new Float32Array(N * 3), rnd = new Float32Array(N); let n = 0, zs = 0;
+  for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) {
+    const i = v * w + u, d = depth[i] / 255;
+    const dn = Math.max(Math.abs(d * 255 - (depth[i + 1] ?? depth[i])), Math.abs(d * 255 - (depth[i + w] ?? depth[i])));
+    if (dn > 14) continue;   // kenarlardaki "uçan noktaları" at
+    const Z = 0.7 + Math.pow(1 - d, 1.25) * 3.2;
+    pos[n * 3] = (u / w - 0.5) * (w / h) * Z * 0.95; pos[n * 3 + 1] = (0.5 - v / h) * Z * 0.95; pos[n * 3 + 2] = -Z;
+    col[n * 3] = img.data[i * 4] / 255; col[n * 3 + 1] = img.data[i * 4 + 1] / 255; col[n * 3 + 2] = img.data[i * 4 + 2] / 255;
+    rnd[n] = Math.random(); zs += Z; n++;
+  }
+  const zc = zs / n; for (let i = 0; i < n; i++) pos[i * 3 + 2] += zc;   // bulutu merkeze al
+  if (!scan.renderer) {
+    scan.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); scan.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    $('scan3d').prepend(scan.renderer.domElement);
+    scan.scene = new THREE.Scene(); scan.cam = new THREE.PerspectiveCamera(50, 1, 0.01, 100);
+    scan.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uT: { value: 0 }, uReveal: { value: 0 }, uSize: { value: 3.2 * Math.min(devicePixelRatio, 2) } },
+      vertexShader: `attribute vec3 color; attribute float aR; uniform float uT, uReveal, uSize; varying vec3 vC; varying float vA;
+        void main(){ vec3 p=position; float depthN=clamp((-p.z+2.0)/4.0,0.0,1.0); float edge=uReveal*1.25-depthN;
+          float on=smoothstep(0.0,0.08,edge); p+= (1.0-on)*vec3(0.0,0.0,0.6+aR*0.8);
+          vec4 mv=modelViewMatrix*vec4(p,1.0); gl_Position=projectionMatrix*mv; gl_PointSize=uSize*(2.2/-mv.z)*(1.0+0.6*(1.0-on));
+          float front=exp(-pow((edge-0.04)*30.0,2.0)); vC=mix(color,vec3(0.25,0.9,1.0),front*0.9+0.08); vA=on*0.9+front*0.6; }`,
+      fragmentShader: `varying vec3 vC; varying float vA; void main(){ vec2 q=gl_PointCoord-0.5; float r=dot(q,q); if(r>0.25) discard; gl_FragColor=vec4(vC*1.1, vA*(1.0-r*3.2)); }` });
+    const grid = new THREE.GridHelper(8, 32, 0x3ee6ff, 0x0c3a48); grid.position.y = -1.6; grid.material.transparent = true; grid.material.opacity = 0.35; scan.scene.add(grid);
+    const cv = scan.renderer.domElement;   // dokunarak çevirme
+    cv.addEventListener('pointerdown', e => { scan.drag = { x: e.clientX, y: e.clientY, ty: scan.ty, tp: scan.tp }; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => { if (scan.drag) { scan.ty = scan.drag.ty + (e.clientX - scan.drag.x) * 0.006; scan.tp = clamp(scan.drag.tp + (e.clientY - scan.drag.y) * 0.004, -0.8, 0.8); } });
+    cv.addEventListener('pointerup', () => scan.drag = null);
+    cv.addEventListener('wheel', e => { scan.tdist = clamp(scan.tdist + e.deltaY * 0.003, 1.2, 7); });
+  }
+  if (scan.pts) { scan.scene.remove(scan.pts); scan.pts.geometry.dispose(); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos.subarray(0, n * 3), 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col.subarray(0, n * 3), 3));
+  geo.setAttribute('aR', new THREE.BufferAttribute(rnd.subarray(0, n), 1));
+  scan.pts = new THREE.Points(geo, scan.mat); scan.scene.add(scan.pts);
+  Object.assign(scan, { on: true, yaw: 0, pitch: 0, ty: 0.5, tp: -0.15, dist: 5, tdist: 3.2, t0: performance.now() });
+  $('scan3d').hidden = false; addLog('🧊 Oda taraması'); blip(660, 0.15);
+  cancelAnimationFrame(scan.raf); scan.raf = requestAnimationFrame(scanRender);
+}
+function scanRender(now) {
+  if (!scan.on) return;
+  const r = scan.renderer, W = innerWidth, H = innerHeight;
+  if (r.domElement.width !== Math.round(W * r.getPixelRatio())) { r.setSize(W, H, false); scan.cam.aspect = W / H; scan.cam.updateProjectionMatrix(); }
+  const T = (now - scan.t0) / 1000;
+  scan.mat.uniforms.uReveal.value = Math.min(1, T / 2.2); scan.mat.uniforms.uT.value = T;
+  if (!scan.drag && !scan.handOn) scan.ty += 0.0015;   // el yokken yavaşça dön
+  scan.yaw += (scan.ty - scan.yaw) * 0.08; scan.pitch += (scan.tp - scan.pitch) * 0.08; scan.dist += (scan.tdist - scan.dist) * 0.08;
+  const cp = Math.cos(scan.pitch);
+  scan.cam.position.set(Math.sin(scan.yaw) * cp * scan.dist, Math.sin(scan.pitch) * scan.dist, Math.cos(scan.yaw) * cp * scan.dist);
+  scan.cam.lookAt(0, 0, 0);
+  r.render(scan.scene, scan.cam);
+  scan.raf = requestAnimationFrame(scanRender);
+}
+function scanHands(hands, now) {   // tek el: bakış açısı · iki el: yakınlaştır · iki yumruk: kapat
+  scan.handOn = hands.length > 0;
+  if (hands.length >= 2 && hands.every(h => h.g === 'Closed_Fist')) { scan.fistT ||= now; if (now - scan.fistT > 900) { scanClose(); return; } } else scan.fistT = 0;
+  if (hands.length >= 2) {
+    const [a, b] = hands.map(h => handCenter(h.lm)), d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (!scan.two) scan.two = { d, dist: scan.tdist }; scan.tdist = clamp(scan.two.dist * scan.two.d / Math.max(40, d), 1.2, 7); return;
+  }
+  scan.two = 0;
+  if (hands[0]) { const [cx, cy] = handCenter(hands[0].lm), r = cvRect; scan.ty = ((cx - r.left) / r.width - 0.5) * 2.2; scan.tp = ((cy - r.top) / r.height - 0.5) * 1.4; }
+}
+function scanClose() { if (!scan.on) return; scan.on = false; $('scan3d').hidden = true; cancelAnimationFrame(scan.raf); blip(420, 0.1); }
+$('scanx').addEventListener('click', scanClose);
+
+/* ---- 🛡️ Yetkili kullanıcı modu: yüz görüntüsünden yapay zekâ özelliği çıkarıp kayıtlı yüzle karşılaştırır (DINOv2, cihazda) ---- */
+const auth = { emb: loadJSON('authEmb', []), thr: +store.get('authThr', '0.7'), model: null, proc: null, busy: false, lastT: 0, bad: 0, locked: false, alert: 0, okT: 0, mode: 'ai' };
+const authActive = () => $('authset').checked && auth.emb.length > 0 && running && !asleep;
+async function authLoad() {
+  if (auth.model) return true;
+  try {
+    const T = await tfLib(); let last = -1;
+    const pc = p => { if (p.status === 'progress' && p.total > 1e6) { const q = Math.floor(p.loaded / p.total * 100); if (q !== last && q % 25 === 0) { last = q; toast(`🛡️ Yüz modeli indiriliyor %${q}`, 1200); } } };
+    auth.proc = await T.AutoProcessor.from_pretrained('Xenova/dinov2-small');
+    auth.model = await T.AutoModel.from_pretrained('Xenova/dinov2-small', { quantized: true, progress_callback: pc });
+    auth.mode = 'ai'; return true;
+  } catch (e) { console.warn('DINOv2 yüklenemedi, basit yöntem', e); auth.mode = 'px'; auth.model = 'px'; return true; }
+}
+function faceCrop(size) {   // algılanan yüzü kare kırp (biraz genişleterek)
+  const f = fx.face; if (!f || !video.videoWidth) return null;
+  const bb = f.boundingBox, cx = bb.originX + bb.width / 2, cy = bb.originY + bb.height / 2, s = Math.max(bb.width, bb.height) * 1.25;
+  const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d');
+  x.drawImage(video, cx - s / 2, cy - s / 2, s, s, 0, 0, size, size); return c;
+}
+async function faceEmbed() {
+  const c = faceCrop(auth.mode === 'px' ? 24 : 224); if (!c) return null;
+  const id = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+  let v;
+  if (auth.mode === 'px') {   // yedek: küçük gri yüz deseni (zayıf ama modelsiz)
+    v = new Float32Array(c.width * c.height); for (let i = 0; i < v.length; i++) v[i] = id.data[i * 4] * 0.3 + id.data[i * 4 + 1] * 0.59 + id.data[i * 4 + 2] * 0.11;
+    const m = v.reduce((a, b) => a + b, 0) / v.length; for (let i = 0; i < v.length; i++) v[i] -= m;
+  } else {
+    const T = scan.T, inputs = await auth.proc(new T.RawImage(new Uint8ClampedArray(id.data), c.width, c.height, 4));
+    const out = await auth.model(inputs), h = out.last_hidden_state; v = Float32Array.from(h.data.slice(0, h.dims[2]));   // [CLS] özelliği
+  }
+  let n = 0; for (const a of v) n += a * a; n = Math.sqrt(n) || 1; return Array.from(v, a => a / n);
+}
+const cosSim = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+async function authEnroll() {
+  if (!running) { speak('Önce kamerayı açmanız gerekiyor efendim.'); return; }
+  $('authstat').textContent = '🛡️ Model hazırlanıyor…'; await authLoad();
+  speak('Yüzünüzü kaydediyorum efendim. Kameraya bakın ve başınızı yavaşça sağa sola çevirin.');
+  const prevHud = $('fxhud').checked; $('fxhud').checked = true; hudScan();
+  const embs = [];
+  for (let k = 0; k < 40 && embs.length < 10; k++) {
+    await new Promise(r => setTimeout(r, 450));
+    if (!fx.face || performance.now() - fx.faceSeen > 600) continue;
+    const e = await faceEmbed(); if (e) { embs.push(e); toast(`🛡️ Yüz örneği ${embs.length}/10`, 700); blip(700 + embs.length * 40, 0.04); }
+  }
+  $('fxhud').checked = prevHud;
+  if (embs.length < 5) { $('authstat').textContent = '⚠️ Yüz yeterince görülemedi, tekrar dene.'; speak('Yüzünüzü yeterince göremedim efendim, lütfen tekrar deneyin.'); return; }
+  let s = 0, c = 0; for (let i = 0; i < embs.length; i++) for (let j = i + 1; j < embs.length; j++) { s += cosSim(embs[i], embs[j]); c++; }
+  const intra = s / c; auth.thr = clamp(intra - (auth.mode === 'px' ? 0.15 : 0.1), 0.35, 0.93);
+  auth.emb = embs; store.set('authEmb', JSON.stringify(embs)); store.set('authThr', String(auth.thr));
+  $('authset').checked = true; store.set('authset', '1'); auth.locked = false; auth.bad = 0;
+  $('authstat').textContent = `✅ Yüzün kayıtlı (${embs.length} örnek · ${auth.mode === 'ai' ? 'yapay zekâ' : 'basit'} eşleşme · eşik ${auth.thr.toFixed(2)})`;
+  speak('Kayıt tamamlandı efendim. Artık sizi tanıyorum.'); addLog('🛡️ Yüz kaydı');
+}
+async function authTick(now) {
+  if (auth.busy || now - auth.lastT < 1500) return; auth.lastT = now;
+  if (!fx.face || now - fx.faceSeen > 700) return;
+  if (!auth.model) { auth.busy = true; await authLoad(); auth.busy = false; return; }
+  auth.busy = true;
+  try {
+    const e = await faceEmbed(); if (!e) return;
+    const best = Math.max(...auth.emb.map(x => cosSim(x, e)));
+    if (best >= auth.thr) { auth.bad = 0; if (auth.locked) authUnlock(); }
+    else if (best < auth.thr - 0.04 && ++auth.bad >= 3 && !auth.locked) authLock();
+  } catch (err) { console.warn('auth', err); } finally { auth.busy = false; }
+}
+function authLock() {
+  auth.locked = true; auth.alert = 1; document.body.classList.add('locked'); $('lockbar').hidden = false;
+  speak('Yetkisiz kullanıcı tespit edildi. Kişisel veriler kilitlendi.'); blip(220, 0.4); addLog('🛡️ Kilit');
+}
+function authUnlock(silent) {
+  if (!auth.locked) return; auth.locked = false; document.body.classList.remove('locked'); $('lockbar').hidden = true; auth.okT = performance.now();
+  if (!silent) { speak('Yetki doğrulandı. Tekrar hoş geldiniz efendim.'); blip(880, 0.1); }
+}
+function authHud(g, now, dt) {   // yabancı yüzün etrafında kırmızı uyarı çerçevesi
+  if (!auth.locked) { auth.alert *= Math.exp(-dt * 3); }
+  const f = fx.face, vw = video.videoWidth, vh = video.videoHeight; if (!f || !vw || !view || now - fx.faceSeen > 500) return;
+  const bb = f.boundingBox, A = L2S({ x: bb.originX / vw, y: bb.originY / vh }), B = L2S({ x: (bb.originX + bb.width) / vw, y: (bb.originY + bb.height) / vh });
+  const x = Math.min(A[0], B[0]), y = Math.min(A[1], B[1]) - Math.abs(B[1] - A[1]) * 0.2, w = Math.abs(B[0] - A[0]), h = Math.abs(B[1] - A[1]) * 1.25, L = Math.min(w, h) * 0.22;
+  const blink = 0.78 + 0.22 * Math.sin(now / 90), a = auth.alert * blink;
+  g.save(); g.globalAlpha = a; g.strokeStyle = '#ff3b4e'; g.lineWidth = 3;
+  g.beginPath(); for (const [px, py, sx, sy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) { g.moveTo(px, py + sy * L); g.lineTo(px, py); g.lineTo(px + sx * L, py); } g.stroke();
+  g.strokeStyle = 'rgba(255,59,78,.5)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); g.moveTo(x + w / 2, y); g.lineTo(x + w / 2, y + h); g.stroke();
+  g.fillStyle = '#ff5a6a'; g.font = '700 15px Rajdhani, sans-serif'; g.textAlign = 'center'; g.fillText('⚠ YETKİSİZ KULLANICI', x + w / 2, y - 12);
+  g.restore();
+}
+$('authset').checked = store.get('authset', '0') === '1';
+$('authset').addEventListener('change', e => { store.set('authset', e.target.checked ? '1' : '0'); if (!e.target.checked) authUnlock(true); else if (!auth.emb.length) toast('Önce "Yüzümü kaydet"e dokun', 2200); });
+$('authenroll').addEventListener('click', authEnroll);
+$('authclear').addEventListener('click', () => { auth.emb = []; store.set('authEmb', '[]'); authUnlock(true); $('authset').checked = false; store.set('authset', '0'); $('authstat').textContent = 'Yüz kaydı silindi.'; });
+if (auth.emb.length) $('authstat').textContent = `✅ Yüzün kayıtlı (${auth.emb.length} örnek)`;
 
 /* ---- 🔍 Eşya hafızası: "X'i buraya koyuyorum" → fotoğraflı hatırlama, "X nerede?" → göster ---- */
 let things = loadJSON('things', []);
